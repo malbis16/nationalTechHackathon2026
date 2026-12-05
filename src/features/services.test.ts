@@ -79,6 +79,19 @@ describe("lot registration and editing", () => {
     await expectError(services.lots.registerLot({ ...fruit, quantity: 0 }), "invalid_lot", "quantity");
   });
 
+  it("recording the inspection of a draft evaluates it right away", async () => {
+    const lot = await services.lots.registerLot(fruit);
+    const inspected = await services.lots.recordInspection(lot.id, "approved");
+
+    expect(inspected.status).toBe("proposed");
+    expect(inspected.humanInspection).toBe("approved");
+    expect(await historyActions(lot.id)).toEqual([
+      "registered:draft",
+      "inspection_recorded:draft",
+      "evaluated:proposed",
+    ]);
+  });
+
   it("editing resets the evaluation and the inspection", async () => {
     const lot = await services.lots.registerLot(fruit);
     await services.allocation.evaluateAndPropose(lot.id);

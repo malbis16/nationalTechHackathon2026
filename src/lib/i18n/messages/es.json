@@ -432,7 +432,7 @@
     },
     "done": {
       "evaluate": "Evaluación actualizada con las reglas vigentes.",
-      "inspection": "Inspección registrada.",
+      "inspection": "Inspección registrada y lote evaluado con las reglas vigentes.",
       "reject": "Propuesta rechazada. El lote puede volver a evaluarse."
     }
   }

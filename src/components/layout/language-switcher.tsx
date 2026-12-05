@@ -2,12 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { Languages } from "lucide-react";
 import { locales, switchLocalePath } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 
+/**
+ * The current path is request-time data on dynamic routes, so it is read inside Suspense.
+ * The fallback (static shell) links to each locale's home until the path is known.
+ */
 export function LanguageSwitcher() {
-  const pathname = usePathname();
+  const { locale } = useI18n();
+  return (
+    <Suspense fallback={<LanguageLinks pathname={`/${locale}`} />}>
+      <CurrentPathLanguageLinks />
+    </Suspense>
+  );
+}
+
+function CurrentPathLanguageLinks() {
+  return <LanguageLinks pathname={usePathname()} />;
+}
+
+function LanguageLinks({ pathname }: { pathname: string }) {
   const { locale, t } = useI18n();
 
   return (

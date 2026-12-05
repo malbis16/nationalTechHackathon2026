@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { FlaskConical, Menu, Recycle, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { LanguageSwitcher } from "./language-switcher";
@@ -20,8 +20,20 @@ function Brand() {
   );
 }
 
+/** Reads the path inside Suspense (request-time data on dynamic routes); no highlight until known. */
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<NavLinkList pathname="" onNavigate={onNavigate} />}>
+      <CurrentPathNavLinks onNavigate={onNavigate} />
+    </Suspense>
+  );
+}
+
+function CurrentPathNavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return <NavLinkList pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
+function NavLinkList({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   const { locale, t } = useI18n();
 
   return (

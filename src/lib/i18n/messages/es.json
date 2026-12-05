@@ -42,7 +42,20 @@
     }
   },
   "common": {
-    "comingSoon": "Este módulo se implementará en una próxima etapa."
+    "comingSoon": "Este módulo se implementará en una próxima etapa.",
+    "loading": "Cargando…",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "back": "Volver",
+    "edit": "Editar",
+    "all": "Todos",
+    "search": "Buscar",
+    "yes": "Sí",
+    "no": "No",
+    "notAvailable": "No disponible",
+    "kg": "kg",
+    "retry": "Reintentar",
+    "clearFilters": "Limpiar filtros"
   },
   "domain": {
     "lotType": {
@@ -183,5 +196,97 @@
     "invalid_quantity": "La cantidad no es válida.",
     "invalid_operator_settings": "La configuración del operador no es válida.",
     "unexpected": "Ocurrió un error inesperado."
+  },
+  "lots": {
+    "newLot": "Nuevo lote",
+    "editLot": "Editar lote",
+    "registerTitle": "Registrar lote",
+    "list": {
+      "searchPlaceholder": "Buscar por descripción o dirección",
+      "statusFilter": "Estado",
+      "typeFilter": "Tipo",
+      "count": "{count} lotes",
+      "empty": "Todavía no hay lotes registrados.",
+      "noResults": "Ningún lote coincide con los filtros.",
+      "columns": {
+        "lot": "Lote",
+        "type": "Tipo",
+        "quantity": "Cantidad",
+        "zone": "Zona",
+        "status": "Estado",
+        "updated": "Actualizado"
+      }
+    },
+    "form": {
+      "sections": {
+        "material": "Material",
+        "dates": "Fechas y estado",
+        "location": "Ubicación",
+        "notes": "Descripción"
+      },
+      "type": "Tipo de lote",
+      "typeHint": {
+        "food_surplus": "Podría destinarse a consumo humano tras inspección.",
+        "organic_waste": "Material para compostaje u otro aprovechamiento orgánico."
+      },
+      "category": "Categoría",
+      "quantity": "Cantidad (kg)",
+      "condition": "Estado declarado",
+      "conditionHint": "El estado declarado no certifica inocuidad.",
+      "separation": "Separación",
+      "expiryDateType": "Tipo de fecha",
+      "expiryDateTypeHint": "La fecha de vencimiento bloquea la donación al pasar; la de consumo preferente depende de la política del receptor.",
+      "expiryDate": "Fecha",
+      "reportedContamination": "Se reportó contaminación",
+      "reportedContaminationHint": "Bloquea la recuperación alimentaria.",
+      "zone": "Zona",
+      "address": "Dirección o referencia",
+      "addressPlaceholder": "Mercado, calle, puesto…",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Qué contiene el lote, cómo está embalado, observaciones…",
+      "select": "Selecciona…",
+      "submitNew": "Registrar lote",
+      "submitEdit": "Guardar cambios",
+      "saving": "Guardando…",
+      "editWarning": "Al guardar, el lote vuelve a borrador: se descarta la evaluación anterior y, si es alimento, la inspección humana.",
+      "invalid": "Revisa los campos marcados.",
+      "fieldErrors": {
+        "type": "Selecciona el tipo de lote.",
+        "category": "Selecciona una categoría.",
+        "quantity": "Ingresa una cantidad mayor que 0.",
+        "condition": "Selecciona el estado declarado.",
+        "separation": "Indica si está separado o mezclado.",
+        "expiryDate": "Indica la fecha, o elige «Sin fecha».",
+        "zone": "Selecciona la zona.",
+        "address": "Ingresa una dirección o referencia.",
+        "description": "La descripción es demasiado larga."
+      }
+    },
+    "detail": {
+      "notFound": "No se encontró el lote.",
+      "data": "Datos del lote",
+      "quantities": "Cantidades",
+      "quantitiesHint": "Cada cantidad se registra por separado: una recomendación no es un resultado.",
+      "history": "Historial",
+      "registered": "Registrada",
+      "recommended": "Recomendada",
+      "assigned": "Asignada",
+      "received": "Recibida",
+      "processed": "Procesada",
+      "humanInspection": "Inspección humana",
+      "source": "Origen de los datos",
+      "contamination": "Contaminación reportada",
+      "expiry": "Fecha",
+      "noExpiry": "Sin fecha",
+      "location": "Ubicación",
+      "createdAt": "Registrado",
+      "noDescription": "Sin descripción.",
+      "cancelLot": "Cancelar lote",
+      "cancelTitle": "¿Cancelar este lote?",
+      "cancelHint": "Se cerrarán sus propuestas y se liberará la capacidad reservada. Esta acción no se puede deshacer.",
+      "cancelReason": "Motivo de la cancelación",
+      "confirmCancel": "Sí, cancelar lote",
+      "keep": "No, mantener"
+    }
   }
 }

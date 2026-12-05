@@ -1,0 +1,33 @@
+"use client";
+
+import { useCallback, useEffect, useState, type DependencyList } from "react";
+
+export type AsyncState<T> =
+  | { status: "loading" }
+  | { status: "ready"; data: T }
+  | { status: "error"; error: unknown };
+
+/**
+ * Loads client-side data (services read localStorage, which only exists in the browser).
+ * `reload()` re-runs the loader, e.g. after a mutation.
+ */
+export function useAsyncData<T>(load: () => Promise<T>, deps: DependencyList) {
+  const [state, setState] = useState<AsyncState<T>>({ status: "loading" });
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    load().then(
+      (data) => active && setState({ status: "ready", data }),
+      (error: unknown) => active && setState({ status: "error", error }),
+    );
+    return () => {
+      active = false;
+    };
+    // `load` is recreated every render; callers declare its real inputs in `deps`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...deps, version]);
+
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  return { state, reload };
+}

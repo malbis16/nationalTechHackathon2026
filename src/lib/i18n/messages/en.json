@@ -42,7 +42,20 @@
     }
   },
   "common": {
-    "comingSoon": "This module will be implemented in an upcoming stage."
+    "comingSoon": "This module will be implemented in an upcoming stage.",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "edit": "Edit",
+    "all": "All",
+    "search": "Search",
+    "yes": "Yes",
+    "no": "No",
+    "notAvailable": "Not available",
+    "kg": "kg",
+    "retry": "Retry",
+    "clearFilters": "Clear filters"
   },
   "domain": {
     "lotType": {
@@ -183,5 +196,97 @@
     "invalid_quantity": "The quantity is not valid.",
     "invalid_operator_settings": "The operator settings are not valid.",
     "unexpected": "An unexpected error occurred."
+  },
+  "lots": {
+    "newLot": "New lot",
+    "editLot": "Edit lot",
+    "registerTitle": "Register lot",
+    "list": {
+      "searchPlaceholder": "Search by description or address",
+      "statusFilter": "Status",
+      "typeFilter": "Type",
+      "count": "{count} lots",
+      "empty": "No lots registered yet.",
+      "noResults": "No lots match the filters.",
+      "columns": {
+        "lot": "Lot",
+        "type": "Type",
+        "quantity": "Quantity",
+        "zone": "Zone",
+        "status": "Status",
+        "updated": "Updated"
+      }
+    },
+    "form": {
+      "sections": {
+        "material": "Material",
+        "dates": "Dates and condition",
+        "location": "Location",
+        "notes": "Description"
+      },
+      "type": "Lot type",
+      "typeHint": {
+        "food_surplus": "Could go to human consumption after inspection.",
+        "organic_waste": "Material for composting or other organic recovery."
+      },
+      "category": "Category",
+      "quantity": "Quantity (kg)",
+      "condition": "Declared condition",
+      "conditionHint": "The declared condition does not certify food safety.",
+      "separation": "Separation",
+      "expiryDateType": "Date type",
+      "expiryDateTypeHint": "A passed use-by date blocks donation; a best-before date depends on the receiver's policy.",
+      "expiryDate": "Date",
+      "reportedContamination": "Contamination reported",
+      "reportedContaminationHint": "Blocks food recovery.",
+      "zone": "Zone",
+      "address": "Address or reference",
+      "addressPlaceholder": "Market, street, stall…",
+      "description": "Description",
+      "descriptionPlaceholder": "What the lot contains, how it is packed, notes…",
+      "select": "Select…",
+      "submitNew": "Register lot",
+      "submitEdit": "Save changes",
+      "saving": "Saving…",
+      "editWarning": "Saving moves the lot back to draft: the previous evaluation and, for food, the human inspection are discarded.",
+      "invalid": "Check the highlighted fields.",
+      "fieldErrors": {
+        "type": "Select the lot type.",
+        "category": "Select a category.",
+        "quantity": "Enter a quantity greater than 0.",
+        "condition": "Select the declared condition.",
+        "separation": "Indicate whether it is separated or mixed.",
+        "expiryDate": "Enter the date, or choose “No date”.",
+        "zone": "Select the zone.",
+        "address": "Enter an address or reference.",
+        "description": "The description is too long."
+      }
+    },
+    "detail": {
+      "notFound": "The lot was not found.",
+      "data": "Lot data",
+      "quantities": "Quantities",
+      "quantitiesHint": "Each quantity is recorded separately: a recommendation is not a result.",
+      "history": "History",
+      "registered": "Registered",
+      "recommended": "Recommended",
+      "assigned": "Assigned",
+      "received": "Received",
+      "processed": "Processed",
+      "humanInspection": "Human inspection",
+      "source": "Data source",
+      "contamination": "Reported contamination",
+      "expiry": "Date",
+      "noExpiry": "No date",
+      "location": "Location",
+      "createdAt": "Registered",
+      "noDescription": "No description.",
+      "cancelLot": "Cancel lot",
+      "cancelTitle": "Cancel this lot?",
+      "cancelHint": "Its proposals will be closed and any reserved capacity released. This cannot be undone.",
+      "cancelReason": "Cancellation reason",
+      "confirmCancel": "Yes, cancel lot",
+      "keep": "No, keep it"
+    }
   }
 }

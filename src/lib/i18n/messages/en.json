@@ -122,6 +122,66 @@
       "este": "East",
       "oeste": "West"
     },
-    "demoBadge": "Demo"
+    "demoBadge": "Demo",
+    "route": {
+      "food_recovery": "Food recovery",
+      "organic_recovery": "Organic recovery"
+    }
+  },
+  "reasons": {
+    "not_food_surplus": "The lot is not a food surplus",
+    "expired": "The use-by date has passed",
+    "contamination_reported": "Contamination was reported",
+    "condition_spoiled": "The product is spoiled",
+    "condition_damaged": "A damaged product is not proposed for donation",
+    "inspection_rejected": "The human inspection was rejected",
+    "operator_inactive": "The operator is inactive",
+    "availability_not_confirmed": "The operator's availability is not confirmed",
+    "route_not_handled": "The operator does not handle this route",
+    "category_not_accepted": "The operator does not accept this category",
+    "condition_not_accepted": "The operator does not accept this condition",
+    "separation_required": "The operator requires separated material",
+    "contamination_rejected": "The operator does not accept material with reported contamination",
+    "insufficient_capacity": "The quantity exceeds the available capacity",
+    "human_inspection_pending": "Human inspection is pending",
+    "receiver_acceptance_required": "The receiver must accept the lot",
+    "best_before_passed": "The best-before date has passed; it depends on the receiver's policy",
+    "expiry_date_missing": "The use-by date is missing",
+    "mixed_material_review": "Mixed material requires review",
+    "category_accepted": "Accepts the category",
+    "condition_accepted": "Accepts the declared condition",
+    "separation_ok": "Meets the separation requirement",
+    "capacity_available": "Has enough capacity",
+    "same_zone": "Is in the same zone",
+    "nearby_zone": "Is in a nearby zone",
+    "urgent_lot": "The lot is urgent"
+  },
+  "eventAction": {
+    "registered": "Lot registered",
+    "edited": "Lot edited",
+    "inspection_recorded": "Inspection recorded",
+    "evaluated": "Lot evaluated",
+    "proposal_rejected": "Proposal rejected",
+    "assigned": "Assignment confirmed",
+    "operator_rejected": "The operator rejected the lot",
+    "received": "Reception recorded",
+    "processed": "Processing recorded",
+    "cancelled": "Lot cancelled"
+  },
+  "errors": {
+    "invalid_lot": "The lot data is not valid.",
+    "lot_not_found": "The lot was not found.",
+    "operator_not_found": "The operator was not found.",
+    "assignment_not_found": "The assignment was not found.",
+    "invalid_transition": "This action is not allowed in the lot's current status.",
+    "lot_not_editable": "The lot can no longer be changed because it has a confirmed assignment.",
+    "inspection_not_applicable": "Human inspection only applies to food surplus.",
+    "destination_not_eligible": "The destination is not eligible for this lot.",
+    "confirmation_blocked": "The assignment cannot be confirmed yet.",
+    "review_not_acknowledged": "Confirm that you reviewed the flagged data before assigning.",
+    "reason_required": "Please provide a reason.",
+    "invalid_quantity": "The quantity is not valid.",
+    "invalid_operator_settings": "The operator settings are not valid.",
+    "unexpected": "An unexpected error occurred."
   }
 }

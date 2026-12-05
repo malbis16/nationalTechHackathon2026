@@ -12,7 +12,7 @@ function Brand() {
   const { locale, t } = useI18n();
   return (
     <Link href={`/${locale}/dashboard`} className="flex items-center gap-2.5">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-brand-600 text-white">
+      <span className="flex size-9 items-center justify-center rounded-xl bg-brand-700 text-sand">
         <Recycle className="size-5" aria-hidden />
       </span>
       <span className="text-lg font-semibold tracking-tight">{t.app.name}</span>
@@ -56,8 +56,8 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 function DemoNotice() {
   const { t } = useI18n();
   return (
-    <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-      <FlaskConical className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+    <p className="flex items-start gap-2 rounded-lg border-l-2 border-accent bg-accent-soft px-3 py-2 text-xs text-ink">
+      <FlaskConical className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden />
       {t.app.demoNotice}
     </p>
   );
@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             aria-label={t.nav.closeMenu}
             onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-black/30"
+            className="absolute inset-0 bg-night/40"
           />
           <div
             id="mobile-nav"

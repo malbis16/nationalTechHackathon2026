@@ -4,21 +4,42 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Brand palette: deep green for actions, warm neutrals for surfaces. */
-  --color-brand-50: #ecfdf3;
-  --color-brand-100: #d1fae0;
-  --color-brand-500: #16a34a;
-  --color-brand-600: #15803d;
-  --color-brand-700: #166534;
-  --color-brand-900: #052e16;
+  /*
+   * WasteFlow palette — the six official colors. Do not add others:
+   * any extra tone must be derived from these with color-mix().
+   */
+  --color-night: #0a0f14;
+  --color-pine: #0f3d3e;
+  --color-teal: #2e6f73;
+  --color-mist: #7fb3b8;
+  --color-sand: #eadcc8;
+  --color-ember: #c6601f;
+
+  /* Semantic roles used by components. */
+  --color-brand-50: color-mix(in oklab, var(--color-mist) 16%, white);
+  --color-brand-100: color-mix(in oklab, var(--color-mist) 32%, white);
+  --color-brand-500: var(--color-mist);
+  --color-brand-600: var(--color-teal);
+  --color-brand-700: var(--color-pine);
+  --color-brand-900: var(--color-night);
+
+  /* Accent for attention: demo notices, urgency, warnings. */
+  --color-accent: var(--color-ember);
+  --color-accent-soft: color-mix(in oklab, var(--color-sand) 45%, white);
+
   --color-surface: #ffffff;
-  --color-canvas: #f6f7f5;
-  --color-border: #e3e6e1;
-  --color-ink: #1b1f1c;
-  --color-muted: #5f6b63;
+  --color-canvas: color-mix(in oklab, var(--color-sand) 28%, white);
+  --color-border: color-mix(in oklab, var(--color-sand) 90%, var(--color-pine));
+  --color-ink: var(--color-night);
+  --color-muted: color-mix(in oklab, var(--color-pine) 72%, var(--color-sand));
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
 }

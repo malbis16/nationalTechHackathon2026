@@ -122,6 +122,66 @@
       "este": "Este",
       "oeste": "Oeste"
     },
-    "demoBadge": "Demo"
+    "demoBadge": "Demo",
+    "route": {
+      "food_recovery": "Recuperación alimentaria",
+      "organic_recovery": "Aprovechamiento orgánico"
+    }
+  },
+  "reasons": {
+    "not_food_surplus": "El lote no es un excedente alimentario",
+    "expired": "La fecha de vencimiento ya pasó",
+    "contamination_reported": "Se reportó contaminación",
+    "condition_spoiled": "El producto está descompuesto",
+    "condition_damaged": "Un producto deteriorado no se propone para donación",
+    "inspection_rejected": "La inspección humana fue rechazada",
+    "operator_inactive": "El operador está inactivo",
+    "availability_not_confirmed": "La disponibilidad del operador no está confirmada",
+    "route_not_handled": "El operador no atiende esta ruta",
+    "category_not_accepted": "El operador no acepta esta categoría",
+    "condition_not_accepted": "El operador no acepta este estado",
+    "separation_required": "El operador exige material separado",
+    "contamination_rejected": "El operador no recibe material con contaminación reportada",
+    "insufficient_capacity": "La cantidad supera la capacidad disponible",
+    "human_inspection_pending": "Falta la inspección humana",
+    "receiver_acceptance_required": "El receptor debe aceptar el lote",
+    "best_before_passed": "La fecha de consumo preferente ya pasó; depende de la política del receptor",
+    "expiry_date_missing": "Falta la fecha de vencimiento",
+    "mixed_material_review": "El material mezclado requiere revisión",
+    "category_accepted": "Acepta la categoría",
+    "condition_accepted": "Acepta el estado declarado",
+    "separation_ok": "Cumple la condición de separación",
+    "capacity_available": "Tiene capacidad suficiente",
+    "same_zone": "Está en la misma zona",
+    "nearby_zone": "Está en una zona cercana",
+    "urgent_lot": "El lote es urgente"
+  },
+  "eventAction": {
+    "registered": "Lote registrado",
+    "edited": "Lote editado",
+    "inspection_recorded": "Inspección registrada",
+    "evaluated": "Lote evaluado",
+    "proposal_rejected": "Propuesta rechazada",
+    "assigned": "Asignación confirmada",
+    "operator_rejected": "El operador rechazó el lote",
+    "received": "Recepción registrada",
+    "processed": "Procesamiento registrado",
+    "cancelled": "Lote cancelado"
+  },
+  "errors": {
+    "invalid_lot": "Los datos del lote no son válidos.",
+    "lot_not_found": "No se encontró el lote.",
+    "operator_not_found": "No se encontró el operador.",
+    "assignment_not_found": "No se encontró la asignación.",
+    "invalid_transition": "Esta acción no está permitida en el estado actual del lote.",
+    "lot_not_editable": "El lote ya no se puede modificar porque tiene una asignación confirmada.",
+    "inspection_not_applicable": "La inspección humana solo aplica a excedentes alimentarios.",
+    "destination_not_eligible": "El destino no es elegible para este lote.",
+    "confirmation_blocked": "No se puede confirmar la asignación todavía.",
+    "review_not_acknowledged": "Confirma que revisaste los datos marcados antes de asignar.",
+    "reason_required": "Indica un motivo.",
+    "invalid_quantity": "La cantidad no es válida.",
+    "invalid_operator_settings": "La configuración del operador no es válida.",
+    "unexpected": "Ocurrió un error inesperado."
   }
 }

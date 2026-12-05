@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import { FlaskConical, Menu, Recycle, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
+import { useWorkspace } from "@/hooks/use-workspace";
 import { LanguageSwitcher } from "./language-switcher";
+import { SimulatedBanner } from "./simulated-banner";
 import { navItems } from "./nav-items";
 
 function Brand() {
@@ -67,10 +69,11 @@ function NavLinkList({ pathname, onNavigate }: { pathname: string; onNavigate?: 
 
 function DemoNotice() {
   const { t } = useI18n();
+  const { mode } = useWorkspace();
   return (
     <p className="flex items-start gap-2 rounded-lg border-l-2 border-accent bg-accent-soft px-3 py-2 text-xs text-ink">
       <FlaskConical className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden />
-      {t.app.demoNotice}
+      {mode === "simulated" ? t.workspace.noticeSimulated : t.workspace.noticeOwn}
     </p>
   );
 }
@@ -140,6 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+        <SimulatedBanner />
         {children}
       </main>
     </div>

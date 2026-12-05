@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { buildDemoDataset } from "@/data/demo-dataset";
+import type { RepositoryData } from "./memory-repository";
 import { assignmentSchema } from "@/features/allocation/assignment.schema";
 import { lotSchema } from "@/features/lots/lot.schema";
 import { operatorSchema } from "@/features/operators/operator.schema";
@@ -9,14 +10,17 @@ import type { Repository } from "./repository";
 /** Minimal subset of the Web Storage API, so tests can inject an in-memory store. */
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-const PREFIX = "wasteflow:v1";
-const KEYS = {
-  lots: `${PREFIX}:lots`,
-  operators: `${PREFIX}:operators`,
-  assignments: `${PREFIX}:assignments`,
-  events: `${PREFIX}:events`,
-  seeded: `${PREFIX}:seeded`,
-} as const;
+/** Default key prefix: the simulated workspace. Each workspace uses its own prefix. */
+export const DEFAULT_PREFIX = "wasteflow:v2:simulated";
+
+const keysFor = (prefix: string) =>
+  ({
+    lots: `${prefix}:lots`,
+    operators: `${prefix}:operators`,
+    assignments: `${prefix}:assignments`,
+    events: `${prefix}:events`,
+    seeded: `${prefix}:seeded`,
+  }) as const;
 
 type Collection<T> = {
   read(): T[];
@@ -64,17 +68,26 @@ function collection<T extends { id: string }>(
   };
 }
 
+export type RepositoryOptions = {
+  now?: () => Date;
+  /** Storage key prefix; isolates one workspace from another. */
+  prefix?: string;
+  /** Initial data written on first use and on reset. */
+  seed?: (now: Date) => Promise<RepositoryData>;
+};
+
 export function createLocalStorageRepository(
   storage: KeyValueStorage,
-  { now = () => new Date() }: { now?: () => Date } = {},
+  { now = () => new Date(), prefix = DEFAULT_PREFIX, seed: buildSeed = buildDemoDataset }: RepositoryOptions = {},
 ): Repository {
+  const KEYS = keysFor(prefix);
   const lots = collection(storage, KEYS.lots, lotSchema);
   const operators = collection(storage, KEYS.operators, operatorSchema);
   const assignments = collection(storage, KEYS.assignments, assignmentSchema);
   const events = collection(storage, KEYS.events, lotEventSchema);
 
   const seed = async () => {
-    const data = await buildDemoDataset(now());
+    const data = await buildSeed(now());
     lots.write(data.lots);
     operators.write(data.operators);
     assignments.write(data.assignments);

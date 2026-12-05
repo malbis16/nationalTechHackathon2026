@@ -14,6 +14,6 @@ export interface Repository {
   saveAssignment(assignment: Assignment): Promise<void>;
   getEvents(): Promise<LotEvent[]>;
   saveEvent(event: LotEvent): Promise<void>;
-  /** Wipes all data and restores the demo dataset. */
+  /** Wipes this workspace and restores its initial data (regenerated for today). */
   resetDemoData(): Promise<void>;
 }

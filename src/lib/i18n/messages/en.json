@@ -1,8 +1,7 @@
 {
   "app": {
     "name": "WasteFlow",
-    "tagline": "Smart surplus and organic waste allocation",
-    "demoNotice": "Demo environment: operators and lots are fictitious."
+    "tagline": "Smart surplus and organic waste allocation"
   },
   "nav": {
     "label": "Main navigation",
@@ -320,5 +319,17 @@
       "confirm": "Yes, reset",
       "done": "Demo data restored."
     }
+  },
+  "workspace": {
+    "ownTitle": "You are using your own data",
+    "ownHint": "Presenting WasteFlow? Load simulated lots, assignments and history to walk through every module. Your own data is kept separately.",
+    "show": "Show simulated data",
+    "simulatedTitle": "You are viewing simulated data",
+    "simulatedHint": "Lots, assignments and indicators are fictitious and regenerated with today's dates every time you turn this mode on. Your own data is kept separately.",
+    "hide": "Back to my data",
+    "switching": "Switching…",
+    "banner": "Simulated data: everything you see is fictitious and for demonstration only.",
+    "noticeOwn": "Your data. Operators are demo (fictitious).",
+    "noticeSimulated": "Simulated data mode: lots, operators and history are fictitious."
   }
 }

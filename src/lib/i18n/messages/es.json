@@ -1,8 +1,7 @@
 {
   "app": {
     "name": "WasteFlow",
-    "tagline": "Asignación inteligente de excedentes y residuos orgánicos",
-    "demoNotice": "Entorno de demostración: los operadores y lotes son ficticios."
+    "tagline": "Asignación inteligente de excedentes y residuos orgánicos"
   },
   "nav": {
     "label": "Navegación principal",
@@ -320,5 +319,17 @@
       "confirm": "Sí, reiniciar",
       "done": "Datos de demostración restaurados."
     }
+  },
+  "workspace": {
+    "ownTitle": "Estás usando tus datos",
+    "ownHint": "¿Vas a presentar WasteFlow? Carga lotes, asignaciones e historial simulados para recorrer todos los módulos. Tus datos se conservan aparte.",
+    "show": "Mostrar datos simulados",
+    "simulatedTitle": "Estás viendo datos simulados",
+    "simulatedHint": "Lotes, asignaciones e indicadores son ficticios y se generan de nuevo con fechas de hoy cada vez que activas este modo. Tus datos se conservan aparte.",
+    "hide": "Volver a mis datos",
+    "switching": "Cambiando…",
+    "banner": "Datos simulados: todo lo que ves es ficticio y solo sirve para demostración.",
+    "noticeOwn": "Tus datos. Los operadores son de demostración (ficticios).",
+    "noticeSimulated": "Modo de datos simulados: lotes, operadores e historial son ficticios."
   }
 }

@@ -26,7 +26,7 @@ describe("localStorage repository", () => {
   it("does not reseed once the user has emptied data", async () => {
     const repo = createLocalStorageRepository(storage, { now });
     await repo.getLots();
-    storage.setItem("wasteflow:v1:lots", "[]");
+    storage.setItem("wasteflow:v2:simulated:lots", "[]");
     expect(await createLocalStorageRepository(storage, { now }).getLots()).toEqual([]);
   });
 
@@ -93,10 +93,10 @@ describe("localStorage repository", () => {
   it("skips corrupted records and survives invalid JSON", async () => {
     const repo = createLocalStorageRepository(storage, { now });
     const lots = await repo.getLots();
-    storage.setItem("wasteflow:v1:lots", JSON.stringify([...lots, { id: "broken" }]));
+    storage.setItem("wasteflow:v2:simulated:lots", JSON.stringify([...lots, { id: "broken" }]));
     expect(await repo.getLots()).toHaveLength(lots.length);
 
-    storage.setItem("wasteflow:v1:operators", "{not json");
+    storage.setItem("wasteflow:v2:simulated:operators", "{not json");
     expect(await repo.getOperators()).toEqual([]);
   });
 

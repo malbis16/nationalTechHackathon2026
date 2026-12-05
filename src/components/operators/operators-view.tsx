@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Building2, Check, RotateCcw } from "lucide-react";
 import { getServices } from "@/features/app-services";
 import { useAsyncData } from "@/hooks/use-async-data";
+import { useWorkspace } from "@/hooks/use-workspace";
 import { useI18n } from "@/lib/i18n/client";
 import { interpolate } from "@/lib/i18n/format";
 import { ErrorBanner, ErrorState, LoadingState } from "@/components/ui/async-state";
@@ -15,6 +16,7 @@ import { OperatorCard } from "./operator-card";
 export function OperatorsView() {
   const { t } = useI18n();
   const { state, reload } = useAsyncData(() => getServices().operators.listOperators(), []);
+  const { mode } = useWorkspace();
 
   if (state.status === "loading") return <LoadingState />;
   if (state.status === "error") return <ErrorState error={state.error} onRetry={reload} />;
@@ -23,7 +25,8 @@ export function OperatorsView() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <p className="text-xs text-muted">{interpolate(t.operators.count, { count: state.data.length })}</p>
-        <ResetDemoData onReset={reload} />
+        {/* Reset regenerates the simulated history; it never touches the user's own data. */}
+        {mode === "simulated" && <ResetDemoData onReset={reload} />}
       </div>
       {state.data.length === 0 ? (
         <EmptyState icon={Building2} message={t.operators.empty} />

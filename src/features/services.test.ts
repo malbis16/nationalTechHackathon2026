@@ -320,3 +320,52 @@ describe("operator settings", () => {
     );
   });
 });
+
+describe("tracking list", () => {
+  const stages = async () =>
+    Object.groupBy(await services.tracking.listTracking(), (entry) => entry.stage);
+
+  it("groups the demo history by follow-up stage, with the operator's name", async () => {
+    const byStage = await stages();
+    expect(byStage.to_receive?.length).toBe(2);
+    expect(byStage.to_process?.length).toBe(1);
+    expect(byStage.processed?.length).toBe(3);
+    expect(byStage.returned?.length).toBe(1);
+    for (const entry of Object.values(byStage).flat()) {
+      expect(entry!.operatorName).toMatch(/Demo$/);
+      expect(entry!.assignment.lotId).toBe(entry!.lot.id);
+    }
+  });
+
+  it("follows a lot from confirmation to processing", async () => {
+    const lot = await services.lots.registerLot(scraps);
+    const { proposal } = await services.allocation.evaluateAndPropose(lot.id);
+    const assignment = await services.allocation.confirmAssignment(lot.id, proposal!.operatorId);
+    const stageOf = async () =>
+      (await services.tracking.listTracking()).find((entry) => entry.lot.id === lot.id)?.stage;
+
+    expect(await stageOf()).toBe("to_receive");
+    await services.tracking.recordReception(assignment.id, 180);
+    expect(await stageOf()).toBe("to_process");
+    await services.tracking.recordProcessing(assignment.id, 150);
+    expect(await stageOf()).toBe("processed");
+  });
+
+  it("shows operator refusals until the lot is evaluated again, but never refused proposals", async () => {
+    const refused = await services.lots.registerLot(scraps);
+    const { proposal } = await services.allocation.evaluateAndPropose(refused.id);
+    const assignment = await services.allocation.confirmAssignment(refused.id, proposal!.operatorId);
+    await services.tracking.recordOperatorRejection(assignment.id, "Sin espacio");
+
+    const notConfirmed = await services.lots.registerLot({ ...scraps, quantity: 50 });
+    await services.allocation.evaluateAndPropose(notConfirmed.id);
+    await services.allocation.rejectProposal(notConfirmed.id, "El generador lo retiró");
+
+    const ids = async () => (await services.tracking.listTracking()).map((entry) => entry.lot.id);
+    expect(await ids()).toContain(refused.id);
+    expect(await ids()).not.toContain(notConfirmed.id);
+
+    await services.allocation.evaluateAndPropose(refused.id);
+    expect(await ids()).not.toContain(refused.id);
+  });
+});

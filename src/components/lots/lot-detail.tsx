@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, Ban, Pencil, Route } from "lucide-react";
+import { Activity, ArrowLeft, Ban, Pencil, Route } from "lucide-react";
 import { getServices } from "@/features/app-services";
 import { canTransition, isOpen } from "@/features/lots/lot-status";
-import type { LotHistory } from "@/features/tracking/tracking.service";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { useI18n } from "@/lib/i18n/client";
 import { formatCalendarDate, formatDateTime, formatKg } from "@/lib/i18n/format";
@@ -13,8 +12,12 @@ import { ErrorBanner, ErrorState, LoadingState } from "@/components/ui/async-sta
 import { Button, LinkButton } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { controlClasses } from "@/components/ui/field";
-import type { Assignment } from "@/types";
+import type { Assignment, Lot } from "@/types";
+import { LotTimeline } from "@/components/tracking/lot-timeline";
 import { DemoBadge, LotStatusBadge } from "./lot-badges";
+
+/** Statuses followed in the tracking module. */
+const TRACKED: readonly Lot["status"][] = ["assigned", "received", "processed"];
 
 /** The assignment that best represents the lot's outcome: the confirmed one, else the open proposal. */
 function currentAssignment(assignments: Assignment[]): Assignment | undefined {
@@ -55,6 +58,12 @@ export function LotDetail({ lotId }: { lotId: string }) {
               {lot.source === "demo" && <DemoBadge />}
             </div>
           </div>
+          {TRACKED.includes(lot.status) && (
+            <LinkButton href={`/${locale}/tracking/${lot.id}`} className="self-start">
+              <Activity className="size-4" aria-hidden />
+              {t.tracking.viewTracking}
+            </LinkButton>
+          )}
           {isOpen(lot.status) && (
             <div className="flex flex-wrap gap-2">
               <LinkButton href={`/${locale}/lots/${lot.id}/edit`} variant="secondary">
@@ -95,7 +104,7 @@ export function LotDetail({ lotId }: { lotId: string }) {
             </dl>
           </Card>
 
-          <HistoryCard events={events} />
+          <LotTimeline events={events} />
         </div>
 
         <div className="flex flex-col gap-6">
@@ -132,31 +141,6 @@ function Item({ label, children, wide }: { label: string; children: ReactNode; w
       <dt className="text-xs text-muted">{label}</dt>
       <dd className="mt-0.5 text-sm">{children}</dd>
     </div>
-  );
-}
-
-function HistoryCard({ events }: { events: LotHistory["events"] }) {
-  const { locale, t } = useI18n();
-  return (
-    <Card>
-      <CardHeader title={t.lots.detail.history} />
-      <ol className="flex flex-col gap-4 p-5">
-        {events.toReversed().map((event) => (
-          <li key={event.id} className="flex gap-3">
-            <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-500" aria-hidden />
-            <div className="min-w-0">
-              <p className="text-sm font-medium">{t.eventAction[event.action]}</p>
-              <p className="text-xs text-muted">
-                {formatDateTime(locale, event.createdAt)}
-                {event.previousStatus !== event.newStatus &&
-                  ` · ${event.previousStatus ? `${t.domain.lotStatus[event.previousStatus]} → ` : ""}${t.domain.lotStatus[event.newStatus]}`}
-              </p>
-              {event.note && <p className="mt-1 text-sm break-words">{event.note}</p>}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </Card>
   );
 }
 

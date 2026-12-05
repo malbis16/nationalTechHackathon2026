@@ -2,16 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { Ban, CircleCheck, CircleX, Lightbulb, Star } from "lucide-react";
-import type {
-  BlockedDestination,
-  EligibleDestination,
-  LotEvaluation,
-} from "@/features/allocation/evaluate";
+import type { BlockedDestination, EligibleDestination, LotEvaluation } from "@/features/allocation/evaluate";
 import type { RuleExplanation } from "@/features/allocation/explanation";
-import {
-  SCORING_WEIGHTS,
-  type ScoreBreakdown,
-} from "@/features/allocation/scoring";
+import { SCORING_WEIGHTS, type ScoreBreakdown } from "@/features/allocation/scoring";
 import { useI18n } from "@/lib/i18n/client";
 import { formatKg, interpolate } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils/cn";
@@ -30,21 +23,12 @@ export function RoutesCard({ evaluation }: { evaluation: LotEvaluation }) {
       <div className="@container p-5">
         <ul className="grid gap-4 @md:grid-cols-2">
           {Object.values(evaluation.routes).map((route) => (
-            <li
-              key={route.route}
-              className="flex flex-col gap-2 rounded-xl border border-border p-4"
-            >
+            <li key={route.route} className="flex flex-col gap-2 rounded-xl border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="min-w-0 text-sm font-medium">
-                  {t.domain.route[route.route]}
-                </span>
-                <Badge tone={route.open ? "info" : "warning"}>
-                  {route.open ? r.open : r.closed}
-                </Badge>
+                <span className="min-w-0 text-sm font-medium">{t.domain.route[route.route]}</span>
+                <Badge tone={route.open ? "info" : "warning"}>{route.open ? r.open : r.closed}</Badge>
               </div>
-              {route.blockers.length > 0 && (
-                <ReasonList codes={route.blockers} kind="block" />
-              )}
+              {route.blockers.length > 0 && <ReasonList codes={route.blockers} kind="block" />}
               {route.open && route.pending.length > 0 && (
                 <div>
                   <p className="mb-1 text-xs text-muted">{r.pending}</p>
@@ -68,17 +52,13 @@ export function ReasonList({
 }) {
   const { t } = useI18n();
   const reasons = t.reasons as Record<string, string>;
-  const Icon =
-    kind === "block" ? CircleX : kind === "pending" ? Lightbulb : CircleCheck;
+  const Icon = kind === "block" ? CircleX : kind === "pending" ? Lightbulb : CircleCheck;
   return (
     <ul className="flex flex-col gap-1">
       {codes.map((code) => (
         <li key={code} className="flex items-start gap-1.5 text-xs">
           <Icon
-            className={cn(
-              "mt-px size-3.5 shrink-0",
-              kind === "match" ? "text-brand-600" : "text-accent",
-            )}
+            className={cn("mt-px size-3.5 shrink-0", kind === "match" ? "text-brand-600" : "text-accent")}
             aria-hidden
           />
           {reasons[code] ?? code}
@@ -100,18 +80,10 @@ export function ScoreBars({ score }: { score: ScoreBreakdown }) {
             <span>×{SCORING_WEIGHTS[part].toFixed(2)}</span>
           </dt>
           <dd>
-            <div
-              className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-50"
-              aria-hidden
-            >
-              <div
-                className="h-full rounded-full bg-brand-500"
-                style={{ width: `${score[part]}%` }}
-              />
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-50" aria-hidden>
+              <div className="h-full rounded-full bg-brand-500" style={{ width: `${score[part]}%` }} />
             </div>
-            <span className="text-xs font-medium tabular-nums">
-              {Math.round(score[part])}
-            </span>
+            <span className="text-xs font-medium tabular-nums">{Math.round(score[part])}</span>
           </dd>
         </div>
       ))}
@@ -156,9 +128,7 @@ export function DestinationCard({
           </p>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-semibold tabular-nums leading-none">
-            {destination.score.total}
-          </p>
+          <p className="text-2xl font-semibold tabular-nums leading-none">{destination.score.total}</p>
           <p className="text-[11px] text-muted">{e.outOf}</p>
         </div>
       </div>
@@ -180,10 +150,7 @@ export function BlockedCard({ blocked }: { blocked: BlockedDestination[] }) {
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {blocked.map((d) => (
-            <li
-              key={d.operatorId}
-              className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:gap-6"
-            >
+            <li key={d.operatorId} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:gap-6">
               <div className="sm:w-48 sm:shrink-0">
                 <p className="flex items-center gap-1.5 text-sm font-medium">
                   <Ban className="size-3.5 text-muted" aria-hidden />
@@ -200,11 +167,7 @@ export function BlockedCard({ blocked }: { blocked: BlockedDestination[] }) {
   );
 }
 
-export function ExplanationCard({
-  explanation,
-}: {
-  explanation: RuleExplanation;
-}) {
+export function ExplanationCard({ explanation }: { explanation: RuleExplanation }) {
   const { t } = useI18n();
   const x = t.allocation.explanation;
   const reasons = t.reasons as Record<string, string>;
@@ -246,9 +209,7 @@ export function ExplanationCard({
             <ul className="flex flex-col gap-1 text-xs">
               {explanation.closedRoutes.map((route) => (
                 <li key={route.route}>
-                  <span className="font-medium">
-                    {t.domain.route[route.route]}:
-                  </span>{" "}
+                  <span className="font-medium">{t.domain.route[route.route]}:</span>{" "}
                   {route.blockers.map((code) => reasons[code]).join("; ")}
                 </li>
               ))}
@@ -261,17 +222,13 @@ export function ExplanationCard({
               {explanation.restrictions.map(({ code, count }) => (
                 <li key={code} className="flex justify-between gap-3">
                   <span>{reasons[code]}</span>
-                  <span className="shrink-0 text-muted">
-                    {interpolate(x.timesExcluded, { count })}
-                  </span>
+                  <span className="shrink-0 text-muted">{interpolate(x.timesExcluded, { count })}</span>
                 </li>
               ))}
             </ul>
           </Section>
         )}
-        <p className="border-t border-border pt-3 text-xs text-muted">
-          {x.disclaimer}
-        </p>
+        <p className="border-t border-border pt-3 text-xs text-muted">{x.disclaimer}</p>
       </div>
     </Card>
   );
@@ -280,9 +237,7 @@ export function ExplanationCard({
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h3 className="mb-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
-        {title}
-      </h3>
+      <h3 className="mb-1.5 text-xs font-semibold tracking-wide text-muted uppercase">{title}</h3>
       {children}
     </div>
   );
@@ -292,6 +247,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function ReasonConfirm({
   buttonLabel,
   title,
+  hint,
   reasonLabel,
   confirmLabel,
   onConfirm,
@@ -299,6 +255,7 @@ export function ReasonConfirm({
 }: {
   buttonLabel: string;
   title: string;
+  hint?: string;
   reasonLabel: string;
   confirmLabel: string;
   onConfirm: (reason: string) => Promise<void>;
@@ -313,11 +270,7 @@ export function ReasonConfirm({
 
   if (!open) {
     return (
-      <Button
-        variant="ghost"
-        onClick={() => setOpen(true)}
-        className="self-start"
-      >
+      <Button variant="ghost" onClick={() => setOpen(true)} className="self-start">
         <Ban className="size-4" aria-hidden />
         {buttonLabel}
       </Button>
@@ -327,6 +280,7 @@ export function ReasonConfirm({
     <Card className="border-accent/50">
       <div className="flex flex-col gap-3 p-5">
         <h2 className="text-sm font-semibold">{title}</h2>
+        {hint && <p className="text-xs text-muted">{hint}</p>}
         <label htmlFor={fieldId} className="text-sm font-medium">
           {reasonLabel}
         </label>
@@ -372,11 +326,7 @@ export function ReasonConfirm({
           >
             {confirmLabel}
           </Button>
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() => setOpen(false)}
-          >
+          <Button variant="secondary" disabled={busy} onClick={() => setOpen(false)}>
             {t.lots.detail.keep}
           </Button>
         </div>

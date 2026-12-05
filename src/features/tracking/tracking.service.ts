@@ -5,7 +5,7 @@ import {
 } from "@/features/allocation/assignment-store";
 import { applyLotChange, requireLot } from "@/features/lots/lot-status";
 import { requireReason, ServiceError, type ServiceContext } from "@/features/shared/service";
-import type { Assignment, Lot, LotEvent } from "@/types";
+import type { Assignment, Lot, LotEvent, Operator } from "@/types";
 
 function requireStatus(assignment: Assignment, status: Assignment["status"]) {
   if (assignment.status !== status) {
@@ -87,4 +87,66 @@ export async function getLotHistory(ctx: ServiceContext, lotId: string): Promise
     .filter((event) => event.lotId === lotId)
     .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt));
   return { lot, events, assignments: await assignmentsOfLot(ctx, lotId) };
+}
+
+/** Where a lot stands after allocation, in the order a person follows it up. */
+export const TRACKING_STAGES = ["to_receive", "to_process", "processed", "returned"] as const;
+export type TrackingStage = (typeof TRACKING_STAGES)[number];
+
+export type TrackingEntry = {
+  lot: Lot;
+  stage: TrackingStage;
+  /** The assignment being followed: the active one, or the one the operator refused. */
+  assignment: Assignment;
+  operatorName: string;
+};
+
+const STAGE_BY_STATUS: Partial<Record<Lot["status"], { stage: TrackingStage; assignment: Assignment["status"] }>> = {
+  assigned: { stage: "to_receive", assignment: "confirmed" },
+  received: { stage: "to_process", assignment: "received" },
+  processed: { stage: "processed", assignment: "processed" },
+  // Only while the lot is still waiting for a new destination after the operator refused it.
+  rejected: { stage: "returned", assignment: "rejected" },
+};
+
+/** The tracking entry of a lot, or null while it has no confirmed allocation to follow. */
+export function trackingEntryFor(
+  lot: Lot,
+  assignments: readonly Assignment[],
+  operators: readonly Operator[],
+): TrackingEntry | null {
+  const match = STAGE_BY_STATUS[lot.status];
+  if (!match) return null;
+  const assignment = assignments.filter((a) => a.lotId === lot.id && a.status === match.assignment).at(-1);
+  if (!assignment) return null;
+  // A refused proposal was never confirmed: only an operator refusal belongs to tracking.
+  if (match.stage === "returned" && assignment.confirmedAt === null) return null;
+  const operatorName = operators.find((op) => op.id === assignment.operatorId)?.name ?? assignment.operatorId;
+  return { lot, stage: match.stage, assignment, operatorName };
+}
+
+/**
+ * Lots that left allocation: waiting for delivery, waiting for processing, processed,
+ * or returned by the operator. Most recent activity first.
+ */
+export async function listTracking(ctx: ServiceContext): Promise<TrackingEntry[]> {
+  const [lots, assignments, operators] = await Promise.all([
+    ctx.repository.getLots(),
+    ctx.repository.getAssignments(),
+    ctx.repository.getOperators(),
+  ]);
+  return lots
+    .map((lot) => trackingEntryFor(lot, assignments, operators))
+    .filter((entry) => entry !== null)
+    .toSorted((a, b) => b.lot.updatedAt.localeCompare(a.lot.updatedAt));
+}
+
+/** Everything the tracking screen of one lot needs. */
+export async function getLotTracking(
+  ctx: ServiceContext,
+  lotId: string,
+): Promise<LotHistory & { entry: TrackingEntry | null }> {
+  const history = await getLotHistory(ctx, lotId);
+  const entry = trackingEntryFor(history.lot, history.assignments, await ctx.repository.getOperators());
+  return { ...history, entry };
 }

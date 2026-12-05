@@ -435,5 +435,77 @@
       "inspection": "Inspección registrada y lote evaluado con las reglas vigentes.",
       "reject": "Propuesta rechazada. El lote puede volver a evaluarse."
     }
+  },
+  "tracking": {
+    "back": "Seguimiento",
+    "viewTracking": "Ver seguimiento",
+    "inbox": {
+      "count": "{count} lotes en seguimiento",
+      "empty": "Todavía no hay lotes asignados. Cuando confirmes una asignación, aquí podrás seguir su entrega y procesamiento.",
+      "stages": {
+        "to_receive": "Por recibir",
+        "to_process": "Por procesar",
+        "processed": "Procesados",
+        "returned": "Devueltos por el operador"
+      },
+      "hints": {
+        "to_receive": "Asignados: falta que el operador confirme la entrega.",
+        "to_process": "Recibidos: falta registrar cuánto se aprovechó.",
+        "processed": "Ciclo completo.",
+        "returned": "El operador los rechazó: necesitan otro destino."
+      },
+      "assignedOn": "Asignado el {date}",
+      "recovered": "{pct} aprovechado"
+    },
+    "flow": {
+      "title": "Cantidades",
+      "hint": "Cada etapa registra lo que realmente ocurrió.",
+      "registered": "Registrado",
+      "assigned": "Asignado",
+      "received": "Recibido",
+      "processed": "Procesado",
+      "notDelivered": "No entregado: {kg}",
+      "notRecovered": "No aprovechado: {kg}",
+      "rate": "Aprovechamiento"
+    },
+    "assignment": {
+      "title": "Operador asignado",
+      "operator": "Operador",
+      "score": "Puntuación",
+      "confirmedAt": "Confirmada",
+      "status": "Estado de la asignación",
+      "rejectionReason": "Motivo del rechazo"
+    },
+    "reception": {
+      "title": "Registrar recepción",
+      "hint": "Indica los kg que el operador recibió. Si son menos que lo asignado, la diferencia se libera de su capacidad.",
+      "quantity": "Cantidad recibida (kg)",
+      "note": "Observaciones",
+      "submit": "Registrar recepción",
+      "done": "Recepción registrada.",
+      "released": "Recepción registrada. Se liberaron {kg} de la capacidad de {operator}."
+    },
+    "processing": {
+      "title": "Registrar procesamiento",
+      "hint": "Indica los kg que el operador aprovechó realmente (donados, compostados o transformados).",
+      "quantity": "Cantidad procesada (kg)",
+      "note": "Observaciones",
+      "submit": "Registrar procesamiento",
+      "done": "Procesamiento registrado. El lote completó su ciclo."
+    },
+    "quantityError": "Ingresa un valor mayor que 0 y no mayor que {max}.",
+    "refusal": {
+      "button": "El operador rechazó el lote",
+      "title": "¿Registrar el rechazo del operador?",
+      "hint": "Se liberará la capacidad reservada y el lote volverá a Asignación para buscar otro destino.",
+      "reason": "Motivo del rechazo",
+      "confirm": "Sí, registrar rechazo",
+      "done": "Rechazo registrado: se liberó la capacidad y el lote volvió a Asignación."
+    },
+    "returned": "El operador rechazó este lote y su capacidad ya se liberó. Búscale otro destino en Asignación.",
+    "findDestination": "Buscar otro destino",
+    "completed": "Este lote completó su ciclo. Ya no admite cambios.",
+    "notTracked": "Este lote todavía no tiene una asignación confirmada.",
+    "goToAllocation": "Ir a Asignación"
   }
 }

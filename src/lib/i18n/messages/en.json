@@ -435,5 +435,77 @@
       "inspection": "Inspection recorded and lot evaluated with the current rules.",
       "reject": "Proposal rejected. The lot can be evaluated again."
     }
+  },
+  "tracking": {
+    "back": "Tracking",
+    "viewTracking": "View tracking",
+    "inbox": {
+      "count": "{count} lots being tracked",
+      "empty": "No lots have been assigned yet. Once you confirm an allocation, you can follow its delivery and processing here.",
+      "stages": {
+        "to_receive": "To receive",
+        "to_process": "To process",
+        "processed": "Processed",
+        "returned": "Returned by the operator"
+      },
+      "hints": {
+        "to_receive": "Assigned: waiting for the operator to confirm delivery.",
+        "to_process": "Received: record how much was recovered.",
+        "processed": "Cycle complete.",
+        "returned": "Refused by the operator: they need another destination."
+      },
+      "assignedOn": "Assigned on {date}",
+      "recovered": "{pct} recovered"
+    },
+    "flow": {
+      "title": "Quantities",
+      "hint": "Each stage records what actually happened.",
+      "registered": "Registered",
+      "assigned": "Assigned",
+      "received": "Received",
+      "processed": "Processed",
+      "notDelivered": "Not delivered: {kg}",
+      "notRecovered": "Not recovered: {kg}",
+      "rate": "Recovery rate"
+    },
+    "assignment": {
+      "title": "Assigned operator",
+      "operator": "Operator",
+      "score": "Score",
+      "confirmedAt": "Confirmed",
+      "status": "Assignment status",
+      "rejectionReason": "Rejection reason"
+    },
+    "reception": {
+      "title": "Record reception",
+      "hint": "Enter the kg the operator received. If it is less than assigned, the difference is released from their capacity.",
+      "quantity": "Quantity received (kg)",
+      "note": "Notes",
+      "submit": "Record reception",
+      "done": "Reception recorded.",
+      "released": "Reception recorded. {kg} of {operator}'s capacity was released."
+    },
+    "processing": {
+      "title": "Record processing",
+      "hint": "Enter the kg the operator actually recovered (donated, composted or transformed).",
+      "quantity": "Quantity processed (kg)",
+      "note": "Notes",
+      "submit": "Record processing",
+      "done": "Processing recorded. The lot completed its cycle."
+    },
+    "quantityError": "Enter a value greater than 0 and no more than {max}.",
+    "refusal": {
+      "button": "The operator refused the lot",
+      "title": "Record the operator's refusal?",
+      "hint": "The reserved capacity will be released and the lot will go back to Allocation to find another destination.",
+      "reason": "Reason for refusal",
+      "confirm": "Yes, record refusal",
+      "done": "Refusal recorded: capacity released and the lot went back to Allocation."
+    },
+    "returned": "The operator refused this lot and its capacity has been released. Find another destination in Allocation.",
+    "findDestination": "Find another destination",
+    "completed": "This lot completed its cycle. It no longer accepts changes.",
+    "notTracked": "This lot does not have a confirmed allocation yet.",
+    "goToAllocation": "Go to Allocation"
   }
 }

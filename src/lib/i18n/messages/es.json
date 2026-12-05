@@ -486,5 +486,67 @@
       "invalidDate": "Elige hoy o una fecha futura.",
       "fixSelection": "Separa las pilas del resto para ver qué destinos pueden recibirlos."
     }
+  },
+  "admin": {
+    "notice": "Panel de demostración: aquí respondes en nombre de los operadores ficticios. En un servicio real, cada operador respondería desde su propia cuenta.",
+    "tabs": {
+      "requests": "Solicitudes",
+      "operators": "Operadores"
+    },
+    "operatorFilter": "Operador",
+    "allOperators": "Todos los operadores",
+    "groups": {
+      "inbox": "Por responder",
+      "inProgress": "Aceptadas y programadas",
+      "closed": "Finalizadas"
+    },
+    "groupEmpty": {
+      "inbox": "No hay solicitudes esperando respuesta.",
+      "inProgress": "No hay solicitudes aceptadas ni programadas.",
+      "closed": "Aún no hay solicitudes finalizadas."
+    },
+    "empty": "Todavía no hay solicitudes. Cuando un hogar envíe una, aparecerá aquí.",
+    "household": "Hogar",
+    "viewDetail": "Ver detalle e historial",
+    "actions": {
+      "review": "Marcar en evaluación",
+      "accept": "Aceptar",
+      "schedule": "Programar",
+      "reschedule": "Reprogramar",
+      "complete": "Registrar entrega",
+      "reject": "Rechazar"
+    },
+    "scheduleTitle": "Programar la entrega",
+    "scheduleWhen": "Fecha y hora",
+    "scheduleNote": "Indicaciones para el hogar (opcional)",
+    "scheduleConfirm": "Guardar programación",
+    "completeTitle": "Registrar la entrega",
+    "completeReceipt": "Registro de recepción",
+    "completeHint": "Por ejemplo: quién la recibió o el número de comprobante. Registrar la entrega no certifica el reciclaje.",
+    "completeConfirm": "Registrar entrega",
+    "rejectTitle": "Rechazar la solicitud",
+    "rejectReason": "Motivo (lo verá el hogar)",
+    "rejectHint": "Es opcional, pero ayuda al hogar a buscar otra alternativa.",
+    "rejectConfirm": "Rechazar solicitud",
+    "acceptHint": "Aceptar no programa la entrega: después indica la fecha.",
+    "done": {
+      "review": "Solicitud marcada en evaluación.",
+      "accept": "Solicitud aceptada.",
+      "schedule": "Entrega programada.",
+      "complete": "Entrega registrada.",
+      "reject": "Solicitud rechazada."
+    },
+    "invalidWhen": "Indica la fecha y la hora.",
+    "operators": {
+      "hint": "Cambiar la disponibilidad o desactivar un destino modifica al instante los resultados de compatibilidad. Las solicitudes ya enviadas conservan su destino.",
+      "availability": "Disponibilidad",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "saved": "Cambios guardados en {name}.",
+      "activeRequests": {
+        "one": "{count} solicitud en curso",
+        "other": "{count} solicitudes en curso"
+      }
+    }
   }
 }

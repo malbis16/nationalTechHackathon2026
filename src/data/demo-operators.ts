@@ -3,6 +3,9 @@ import type { Operator } from "@/types";
 /**
  * Fictitious operators for the demo. They do not represent real organizations,
  * and their capacities are illustrative values, not real availability.
+ *
+ * `committedKg` is the state AFTER the demo history (see demo-dataset.ts), which
+ * replays assignments starting from zero; a test checks both stay in sync.
  */
 export const demoOperators: Operator[] = [
   {
@@ -57,5 +60,53 @@ export const demoOperators: Operator[] = [
     active: true,
     isDemo: true,
     zone: "norte",
+  },
+  {
+    // Unconfirmed availability: always blocked, shows the "availability" rule.
+    id: "demo-op-red-comedores",
+    name: "Red de Comedores Demo",
+    type: "food_recovery",
+    acceptedCategories: ["fruits", "vegetables", "bakery", "prepared_food"],
+    acceptedConditions: ["good"],
+    requiresSeparatedMaterial: true,
+    rejectsReportedContamination: true,
+    maxCapacityKg: 300,
+    committedKg: 0,
+    availability: "unconfirmed",
+    active: true,
+    isDemo: true,
+    zone: "oeste",
+  },
+  {
+    // Small vermicomposting site: only clean, separated plant material.
+    id: "demo-op-lombricultura",
+    name: "Lombricultura Este Demo",
+    type: "organic_processing",
+    acceptedCategories: ["fruits", "vegetables", "vegetable_scraps"],
+    acceptedConditions: ["good", "near_expiry", "damaged"],
+    requiresSeparatedMaterial: true,
+    rejectsReportedContamination: true,
+    maxCapacityKg: 300,
+    committedKg: 0,
+    availability: "confirmed",
+    active: true,
+    isDemo: true,
+    zone: "este",
+  },
+  {
+    // Inactive operator: shows the "operator inactive" rule.
+    id: "demo-op-vivero",
+    name: "Vivero Comunitario Demo",
+    type: "composting",
+    acceptedCategories: ["garden_waste", "vegetable_scraps"],
+    acceptedConditions: ["good", "near_expiry", "damaged", "spoiled"],
+    requiresSeparatedMaterial: true,
+    rejectsReportedContamination: true,
+    maxCapacityKg: 400,
+    committedKg: 0,
+    availability: "confirmed",
+    active: false,
+    isDemo: true,
+    zone: "oeste",
   },
 ];

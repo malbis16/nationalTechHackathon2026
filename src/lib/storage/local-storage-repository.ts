@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { createDemoLots } from "@/data/demo-lots";
-import { demoOperators } from "@/data/demo-operators";
+import { buildDemoDataset } from "@/data/demo-dataset";
 import { assignmentSchema } from "@/features/allocation/assignment.schema";
 import { lotSchema } from "@/features/lots/lot.schema";
 import { operatorSchema } from "@/features/operators/operator.schema";
@@ -74,54 +73,61 @@ export function createLocalStorageRepository(
   const assignments = collection(storage, KEYS.assignments, assignmentSchema);
   const events = collection(storage, KEYS.events, lotEventSchema);
 
-  const seed = () => {
-    lots.write(createDemoLots(now()));
-    operators.write(demoOperators);
-    assignments.write([]);
-    events.write([]);
+  const seed = async () => {
+    const data = await buildDemoDataset(now());
+    lots.write(data.lots);
+    operators.write(data.operators);
+    assignments.write(data.assignments);
+    events.write(data.events);
     storage.setItem(KEYS.seeded, now().toISOString());
   };
 
   // Seed demo data once; afterwards an empty collection is a legitimate state.
-  const ensureSeeded = () => {
-    if (!storage.getItem(KEYS.seeded)) seed();
+  // Concurrent first reads share the same seeding run.
+  let seeding: Promise<void> | null = null;
+  const ensureSeeded = async () => {
+    if (storage.getItem(KEYS.seeded)) return;
+    seeding ??= seed().finally(() => {
+      seeding = null;
+    });
+    await seeding;
   };
 
   return {
     async getLots() {
-      ensureSeeded();
+      await ensureSeeded();
       return lots.read();
     },
     async saveLot(lot) {
-      ensureSeeded();
+      await ensureSeeded();
       lots.upsert(lot);
     },
     async getOperators() {
-      ensureSeeded();
+      await ensureSeeded();
       return operators.read();
     },
     async saveOperator(operator) {
-      ensureSeeded();
+      await ensureSeeded();
       operators.upsert(operator);
     },
     async getAssignments() {
-      ensureSeeded();
+      await ensureSeeded();
       return assignments.read();
     },
     async saveAssignment(assignment) {
-      ensureSeeded();
+      await ensureSeeded();
       assignments.upsert(assignment);
     },
     async getEvents() {
-      ensureSeeded();
+      await ensureSeeded();
       return events.read();
     },
     async saveEvent(event) {
-      ensureSeeded();
+      await ensureSeeded();
       events.upsert(event);
     },
     async resetDemoData() {
-      seed();
+      await seed();
     },
   };
 }

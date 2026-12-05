@@ -288,5 +288,37 @@
       "confirmCancel": "Yes, cancel lot",
       "keep": "No, keep it"
     }
+  },
+  "operators": {
+    "count": "{count} operators",
+    "empty": "No operators configured.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "availability": "Availability",
+    "capacity": "Capacity",
+    "capacitySummary": "{available} available of {max}",
+    "committed": "Committed: {committed}",
+    "committedHint": "Committed capacity is reserved and released by assignments; it is not edited by hand.",
+    "acceptedCategories": "Accepted categories",
+    "acceptedConditions": "Accepted conditions",
+    "requirements": "Requirements",
+    "requiresSeparated": "Requires separated material",
+    "acceptsMixed": "Accepts mixed material",
+    "rejectsContamination": "Rejects reported contamination",
+    "acceptsContamination": "Accepts reported contamination",
+    "edit": "Edit parameters",
+    "editTitle": "Demo parameters",
+    "maxCapacity": "Maximum capacity (kg)",
+    "maxCapacityHint": "Cannot be lower than the committed capacity ({committed}).",
+    "activeLabel": "Active operator",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "reset": {
+      "button": "Reset demo data",
+      "title": "Reset the demo data?",
+      "hint": "All lots, assignments and history will be deleted and the sample data restored. This cannot be undone.",
+      "confirm": "Yes, reset",
+      "done": "Demo data restored."
+    }
   }
 }

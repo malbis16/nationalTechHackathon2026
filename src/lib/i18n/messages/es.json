@@ -288,5 +288,37 @@
       "confirmCancel": "Sí, cancelar lote",
       "keep": "No, mantener"
     }
+  },
+  "operators": {
+    "count": "{count} operadores",
+    "empty": "No hay operadores configurados.",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "availability": "Disponibilidad",
+    "capacity": "Capacidad",
+    "capacitySummary": "{available} disponibles de {max}",
+    "committed": "Comprometida: {committed}",
+    "committedHint": "La capacidad comprometida la reservan y liberan las asignaciones; no se edita a mano.",
+    "acceptedCategories": "Categorías aceptadas",
+    "acceptedConditions": "Estados aceptados",
+    "requirements": "Requisitos",
+    "requiresSeparated": "Exige material separado",
+    "acceptsMixed": "Acepta material mezclado",
+    "rejectsContamination": "Rechaza contaminación reportada",
+    "acceptsContamination": "Acepta contaminación reportada",
+    "edit": "Editar parámetros",
+    "editTitle": "Parámetros de demostración",
+    "maxCapacity": "Capacidad máxima (kg)",
+    "maxCapacityHint": "No puede ser menor que la capacidad comprometida ({committed}).",
+    "activeLabel": "Operador activo",
+    "saving": "Guardando…",
+    "saved": "Cambios guardados.",
+    "reset": {
+      "button": "Reiniciar datos de demostración",
+      "title": "¿Reiniciar los datos de demostración?",
+      "hint": "Se borrarán todos los lotes, asignaciones e historial, y se restaurarán los datos de ejemplo. Esta acción no se puede deshacer.",
+      "confirm": "Sí, reiniciar",
+      "done": "Datos de demostración restaurados."
+    }
   }
 }

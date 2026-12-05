@@ -19,10 +19,13 @@ const STATUS_TONE: Record<WasteItemStatus, BadgeTone> = {
 
 export function WasteItemCard({
   item,
+  requestId,
   busy,
   onDelete,
 }: {
   item: WasteItem;
+  /** Request that holds the item, when it is reserved or delivered. */
+  requestId?: string;
   busy: boolean;
   onDelete: () => void;
 }) {
@@ -107,10 +110,17 @@ export function WasteItemCard({
             {interpolate(w.registeredOn, { date: formatDateTime(locale, item.createdAt) })}
           </p>
           {!editable ? (
-            <p className="flex items-center gap-1.5 text-xs text-muted">
-              <Lock className="size-3.5" aria-hidden />
-              {w.locked}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="flex items-center gap-1.5 text-xs text-muted">
+                <Lock className="size-3.5" aria-hidden />
+                {w.locked}
+              </p>
+              {requestId && (
+                <LinkButton variant="secondary" size="sm" href={`/${locale}/requests/${encodeURIComponent(requestId)}`}>
+                  {t.requests.viewRequest}
+                </LinkButton>
+              )}
+            </div>
           ) : confirming ? (
             <div role="group" className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium">{interpolate(w.deleteConfirm, { name: item.name })}</span>

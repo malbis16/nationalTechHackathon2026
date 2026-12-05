@@ -56,7 +56,7 @@ describe("localStorage repository", () => {
       id: "ev-1",
       subjectType: "request",
       subjectId: "req-1",
-      action: "submitted",
+      action: "submit",
       previousStatus: "draft",
       newStatus: "pending",
       note: "",
@@ -64,7 +64,7 @@ describe("localStorage repository", () => {
       createdAt: now().toISOString(),
     };
     await repo.save("events", event);
-    expect(await repo.list("events")).toEqual([event]);
+    expect((await repo.list("events")).find((e) => e.id === "ev-1")).toEqual(event);
   });
 
   it("skips corrupted records and survives invalid JSON", async () => {

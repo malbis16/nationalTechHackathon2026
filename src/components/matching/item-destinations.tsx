@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowLeft, CircleHelp, Info, ShieldAlert } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ArrowLeft, CircleHelp, Info, Send, ShieldAlert } from "lucide-react";
 import { getServices } from "@/features/app-services";
 import type { CompatibilityLevel, Evaluation, MatchContext } from "@/features/matching/evaluate";
 import { isHazardous, WASTE_CATALOG } from "@/features/waste/catalog";
@@ -132,7 +132,7 @@ function Finder({ item }: { item: WasteItem }) {
           ) : state.status === "error" ? (
             <ErrorState error={state.error} onRetry={reload} />
           ) : (
-            <Results evaluations={state.data} />
+            <Results evaluations={state.data} item={item} context={context} />
           )}
         </>
       )}
@@ -140,9 +140,25 @@ function Finder({ item }: { item: WasteItem }) {
   );
 }
 
-function Results({ evaluations }: { evaluations: Evaluation[] }) {
+function Results({ evaluations, item, context }: { evaluations: Evaluation[]; item: WasteItem; context: MatchContext }) {
   const { locale, t } = useI18n();
   const m = t.matching;
+  // Only an available item can go into a new request.
+  const requestLink = (operatorId: string) =>
+    item.status === "available" ? (
+      <LinkButton
+        size="sm"
+        href={`/${locale}/requests/new?${new URLSearchParams({
+          items: item.id,
+          mode: context.mode,
+          neighborhood: context.neighborhood,
+          operator: operatorId,
+        })}`}
+      >
+        <Send className="size-3.5" aria-hidden />
+        {t.requests.requestHere}
+      </LinkButton>
+    ) : undefined;
   const by = (level: CompatibilityLevel) => evaluations.filter((e) => e.level === level);
   const compatible = by("compatible");
   const pending = by("needs_confirmation");
@@ -151,9 +167,9 @@ function Results({ evaluations }: { evaluations: Evaluation[] }) {
   return (
     <div aria-live="polite" className="flex flex-col gap-6">
       {compatible.length + pending.length === 0 && <p className="text-sm font-medium">{m.noneAtAll}</p>}
-      {compatible.length > 0 && <Section level="compatible" evaluations={compatible} />}
+      {compatible.length > 0 && <Section level="compatible" evaluations={compatible} action={requestLink} />}
       {compatible.length === 0 && pending.length > 0 && <p className="text-sm">{m.noneCompatible}</p>}
-      {pending.length > 0 && <Section level="needs_confirmation" evaluations={pending} />}
+      {pending.length > 0 && <Section level="needs_confirmation" evaluations={pending} action={requestLink} />}
       {incompatible.length > 0 && (
         <details className="group">
           <summary className="cursor-pointer text-sm font-medium text-brand-700 hover:underline">
@@ -169,7 +185,15 @@ function Results({ evaluations }: { evaluations: Evaluation[] }) {
   );
 }
 
-function Section({ level, evaluations }: { level: CompatibilityLevel; evaluations: Evaluation[] }) {
+function Section({
+  level,
+  evaluations,
+  action,
+}: {
+  level: CompatibilityLevel;
+  evaluations: Evaluation[];
+  action?: (operatorId: string) => ReactNode;
+}) {
   const { t } = useI18n();
   return (
     <section className="flex flex-col gap-3">
@@ -178,7 +202,11 @@ function Section({ level, evaluations }: { level: CompatibilityLevel; evaluation
         <p className="text-xs text-muted">{t.matching.sectionHint[level]}</p>
       </div>
       {evaluations.map((evaluation) => (
-        <DestinationResult key={evaluation.operator.id} evaluation={evaluation} />
+        <DestinationResult
+          key={evaluation.operator.id}
+          evaluation={evaluation}
+          action={action?.(evaluation.operator.id)}
+        />
       ))}
     </section>
   );

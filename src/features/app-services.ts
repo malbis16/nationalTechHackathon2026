@@ -1,4 +1,5 @@
 import * as operators from "@/features/operators/operator.service";
+import * as requests from "@/features/requests/request.service";
 import { createServiceContext, type ServiceContext } from "@/features/shared/service";
 import * as matching from "@/features/matching/matching.service";
 import * as users from "@/features/users/user.service";
@@ -24,6 +25,7 @@ export function createServices(ctx: ServiceContext) {
     users: bind(ctx, users),
     operators: bind(ctx, operators),
     matching: bind(ctx, matching),
+    requests: bind(ctx, requests),
     waste: bind(ctx, waste),
   };
 }

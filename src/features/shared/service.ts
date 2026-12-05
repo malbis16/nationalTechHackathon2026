@@ -36,6 +36,10 @@ export const SERVICE_ERROR_CODES = [
   "reason_required",
   "invalid_quantity",
   "item_not_editable",
+  "item_not_available",
+  "mixed_batteries",
+  "destination_not_compatible",
+  "evidence_required",
 ] as const;
 export type ServiceErrorCode = (typeof SERVICE_ERROR_CODES)[number];
 

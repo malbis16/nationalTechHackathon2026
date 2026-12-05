@@ -213,6 +213,10 @@
     "reason_required": "Please give a reason.",
     "invalid_quantity": "The quantity is not valid.",
     "item_not_editable": "This item is already part of a request or was delivered: it can no longer be changed.",
+    "item_not_available": "One of the items is already in another request or was delivered.",
+    "mixed_batteries": "Batteries are handed over separately: do not mix them with other waste in the same request.",
+    "destination_not_compatible": "This destination cannot take these items the way you chose.",
+    "evidence_required": "Record how the handover was received (for example, who received it or the receipt number).",
     "unexpected": "An unexpected error occurred."
   },
   "destinations": {
@@ -375,5 +379,112 @@
     "pending": "To confirm",
     "failed": "Does not meet",
     "location": "Location"
+  },
+  "requests": {
+    "new": "New request",
+    "newTitle": "New request",
+    "detailTitle": "Request",
+    "empty": "You have no requests yet. Choose one or more items and we show you which destinations can take them.",
+    "count": {
+      "one": "{count} request",
+      "other": "{count} requests"
+    },
+    "items": {
+      "one": "{count} item",
+      "other": "{count} items"
+    },
+    "sentOn": "Sent on {date}",
+    "back": "Back to my requests",
+    "viewRequest": "View request",
+    "requestHere": "Request this destination",
+    "active": "In progress",
+    "closed": "Finished",
+    "next": {
+      "draft": "Request being prepared.",
+      "pending": "Waiting for the operator's answer. Sending a request does not confirm it.",
+      "under_review": "The operator is reviewing your request.",
+      "accepted": "The operator accepted it. A date still has to be agreed.",
+      "scheduled": "Scheduled for {date}.",
+      "completed": "Handover recorded. This does not certify the recycling or final disposal of the waste.",
+      "rejected": "The operator rejected it. Your items are available for another request.",
+      "cancelled": "You cancelled this request. Your items are available again."
+    },
+    "detail": {
+      "progress": "Progress",
+      "items": "Items",
+      "destination": "Destination",
+      "mode": "Handover",
+      "neighborhood": "Neighborhood",
+      "address": "Address",
+      "preferredDate": "Preferred date",
+      "timeSlot": "Preferred time",
+      "notes": "Notes",
+      "scheduledFor": "Scheduled for",
+      "confirmation": "Confirmation",
+      "rejectionReason": "Rejection reason",
+      "history": "History",
+      "noDestination": "Destination not found",
+      "demoConfirmation": "The acceptance comes from a fictitious operator: it is a simulated confirmation."
+    },
+    "progressStep": {
+      "pending": "Sent",
+      "accepted": "Accepted",
+      "scheduled": "Scheduled",
+      "completed": "Delivered"
+    },
+    "action": {
+      "submit": "Request sent",
+      "review": "The operator started reviewing it",
+      "accept": "Accepted by the operator",
+      "schedule": "Date scheduled",
+      "complete": "Handover recorded",
+      "reject": "Rejected by the operator",
+      "cancel": "Cancelled by the household"
+    },
+    "actor": {
+      "user": "Household",
+      "operator": "Operator",
+      "system": "System"
+    },
+    "cancel": "Cancel request",
+    "cancelTitle": "Cancel this request?",
+    "cancelHint": "Your items will be available again. The operator will see that you cancelled it.",
+    "cancelReason": "Reason (optional)",
+    "cancelConfirm": "Yes, cancel",
+    "cancelled": "Request cancelled.",
+    "form": {
+      "steps": {
+        "items": "What will you hand over?",
+        "mode": "How will you hand it over?",
+        "destination": "Choose a destination",
+        "details": "Details and sending"
+      },
+      "itemsHint": "Only your available items are listed. Batteries are handed over separately.",
+      "noItems": "You have no available items to request a handover for.",
+      "guidanceDisabled": "Pending guidance: it cannot be requested yet.",
+      "neighborhood": "Pickup neighborhood",
+      "address": "Address (optional)",
+      "addressHint": "Only shared with the operator of this pickup.",
+      "chooseItems": "Choose at least one item to see which destinations can take it.",
+      "noDestinations": "No destination can take these items this way. Try the other handover or fewer items.",
+      "hiddenIncompatible": {
+        "one": "{count} destination cannot take them.",
+        "other": "{count} destinations cannot take them."
+      },
+      "seeWhy": "See why in each item's “Where can I hand it over?”.",
+      "confirmationNeeded": "To confirm with the operator:",
+      "preferredDate": "Preferred date (optional)",
+      "timeSlot": "Preferred time (optional)",
+      "timeSlotPlaceholder": "E.g. Saturday morning",
+      "notes": "Notes for the operator (optional)",
+      "summary": "You will send {items} to {operator}.",
+      "pendingNote": "The request stays pending until the operator answers: sending it does not confirm it.",
+      "chooseDestination": "Choose a destination to continue.",
+      "send": "Send request",
+      "sending": "Sending…",
+      "sent": "Request sent. You can follow its status here.",
+      "invalidDate": "Choose today or a future date.",
+      "fixSelection": "Separate the batteries from the rest to see which destinations can take them."
+    }
   }
 }

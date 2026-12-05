@@ -121,3 +121,12 @@ export type AuthorizationStatus = (typeof AUTHORIZATION_STATUSES)[number];
 export type OperatorAvailability = (typeof OPERATOR_AVAILABILITY)[number];
 export type Neighborhood = (typeof NEIGHBORHOODS)[number];
 export type DataSource = (typeof DATA_SOURCES)[number];
+
+const isOneOf =
+  <T extends readonly string[]>(values: T) =>
+  (value: unknown): value is T[number] =>
+    typeof value === "string" && values.includes(value);
+
+/** Guards for values that come from outside (URLs, storage). */
+export const isDeliveryMode = isOneOf(DELIVERY_MODES);
+export const isNeighborhood = isOneOf(NEIGHBORHOODS);

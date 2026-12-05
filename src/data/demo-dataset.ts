@@ -1,4 +1,7 @@
+import * as requests from "@/features/requests/request.service";
+import { createServiceContext } from "@/features/shared/service";
 import { emptyData, type RepositoryData } from "@/lib/storage/collections";
+import { createInMemoryRepository } from "@/lib/storage/memory-repository";
 import type { WasteItem, WasteItemInput } from "@/types";
 import { demoOperators } from "./demo-operators";
 import { demoHouseholds } from "./demo-users";
@@ -53,10 +56,15 @@ function item(
   return { name, category, subtype, quantity, unit, condition, preferredMode, neighborhood: "centro" };
 }
 
+/** At `days` before `now`, at a given hour in Santa Cruz (UTC-4). */
+function at(now: Date, days: number, hourLocal: number): Date {
+  return new Date(daysAgo(now, days, hourLocal + 4));
+}
+
 /**
- * Simulated workspace: demo households, operators and the waste they registered.
- * Deterministic for a given date (ids follow the list order). Requests and groups are
- * added by later stages through the real services.
+ * Simulated workspace: demo households, operators, the waste they registered and their
+ * requests in every stage. Requests are created and moved through the real services, so
+ * each one has a coherent history. Deterministic for a given date.
  */
 export async function buildDemoDataset(now: Date): Promise<RepositoryData> {
   const users = demoHouseholds(daysAgo(now, 10));
@@ -74,5 +82,93 @@ export async function buildDemoDataset(now: Date): Promise<RepositoryData> {
       updatedAt: createdAt,
     };
   });
-  return { ...emptyData(), users, operators: structuredClone(demoOperators), wasteItems };
+
+  const repository = createInMemoryRepository({
+    ...emptyData(),
+    users,
+    operators: structuredClone(demoOperators),
+    wasteItems,
+  });
+  let clock = now;
+  let sequence = 0;
+  const ctx = createServiceContext(repository, {
+    now: () => clock,
+    newId: () => `demo-${String(++sequence).padStart(3, "0")}`,
+  });
+  const when = (days: number, hourLocal: number) => {
+    clock = at(now, days, hourLocal);
+  };
+
+  // Scenario 1: Ana asks for a pickup of her electronics; it waits for the operator.
+  when(1, 10);
+  await requests.createRequest(ctx, "demo-user-ana", {
+    wasteItemIds: ["demo-item-01", "demo-item-02", "demo-item-03"],
+    requestType: "pickup",
+    operatorId: "demo-op-ecorecoleccion",
+    neighborhood: "urbari",
+    preferredTimeSlot: "Sábado por la mañana",
+  });
+
+  // A complete track: Rosa's button cells were received at the drop-off point.
+  when(3, 15);
+  const rosa = await requests.createRequest(ctx, "demo-user-rosa", {
+    wasteItemIds: ["demo-item-09"],
+    requestType: "dropoff",
+    operatorId: "demo-op-punto-pilas",
+    neighborhood: "urbari",
+  });
+  when(3, 18);
+  await requests.acceptRequest(ctx, rosa.id);
+  when(2, 9);
+  await requests.scheduleRequest(ctx, rosa.id, at(now, 1, 11).toISOString(), "Entrega en el contenedor del punto.");
+  when(1, 11);
+  await requests.completeRequest(ctx, rosa.id, "Recepción registrada en el punto demo (comprobante simulado).");
+
+  // Accepted and scheduled for the coming days.
+  when(4, 16);
+  const luis = await requests.createRequest(ctx, "demo-user-luis", {
+    wasteItemIds: ["demo-item-05"],
+    requestType: "dropoff",
+    operatorId: "demo-op-punto-pilas",
+    neighborhood: "urbari",
+  });
+  when(3, 10);
+  await requests.acceptRequest(ctx, luis.id);
+  await requests.scheduleRequest(ctx, luis.id, at(now, -2, 10).toISOString());
+
+  // Under review by the operator.
+  when(4, 9);
+  const oil = await requests.createRequest(ctx, "demo-user-marco", {
+    wasteItemIds: ["demo-item-12"],
+    requestType: "pickup",
+    operatorId: "demo-op-aceite",
+    neighborhood: "plan_3000",
+    notes: "Bidón de 5 litros, bien cerrado.",
+  });
+  when(2, 15);
+  await requests.reviewRequest(ctx, oil.id);
+
+  // Rejected with a reason: the lamps are free to be requested again.
+  when(3, 12);
+  const lamps = await requests.createRequest(ctx, "demo-user-marco", {
+    wasteItemIds: ["demo-item-13"],
+    requestType: "dropoff",
+    operatorId: "demo-op-gestor-especializado",
+    neighborhood: "plan_3000",
+  });
+  when(2, 17);
+  await requests.rejectRequest(ctx, lamps.id, "Sin cupo para lámparas esta semana. Vuelve a intentarlo la próxima.");
+
+  // Cancelled by the citizen.
+  when(3, 8);
+  const tablet = await requests.createRequest(ctx, "demo-user-jorge", {
+    wasteItemIds: ["demo-item-08"],
+    requestType: "pickup",
+    operatorId: "demo-op-ecorecoleccion",
+    neighborhood: "urbari",
+  });
+  when(2, 20);
+  await requests.cancelRequest(ctx, tablet.id, "Voy a intentar repararla.");
+
+  return repository.dump();
 }

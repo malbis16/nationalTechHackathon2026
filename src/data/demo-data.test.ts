@@ -75,3 +75,25 @@ describe("own workspace", () => {
     expect(data.operators).toEqual(demoOperators);
   });
 });
+
+describe("simulated requests", () => {
+  it("show every stage of a request, each with its history, all in the past", async () => {
+    const { requests, events, wasteItems } = await buildDemoDataset(now);
+    expect(new Set(requests.map((r) => r.status))).toEqual(
+      new Set(["pending", "completed", "scheduled", "under_review", "rejected", "cancelled"]),
+    );
+    for (const request of requests) {
+      const history = events.filter((e) => e.subjectId === request.id);
+      expect(history.at(-1)?.newStatus, request.id).toBe(request.status);
+      expect(request.createdAt <= now.toISOString()).toBe(true);
+    }
+    // Items follow their request: delivered, reserved, or free again.
+    const status = (id: string) => wasteItems.find((i) => i.id === id)?.status;
+    expect(status("demo-item-09")).toBe("delivered");
+    expect(status("demo-item-01")).toBe("reserved");
+    expect(status("demo-item-13")).toBe("available");
+    expect(status("demo-item-08")).toBe("available");
+    // Scenario 3 stays out of any request: the swollen battery needs specialized guidance.
+    expect(status("demo-item-11")).toBe("available");
+  });
+});

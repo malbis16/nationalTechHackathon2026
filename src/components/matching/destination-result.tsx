@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { CircleCheck, CircleHelp, CircleX, Clock, MapPin } from "lucide-react";
 import { outcomeOf, type Check, type CheckOutcome } from "@/features/matching/checks";
 import type { CompatibilityLevel, Evaluation } from "@/features/matching/evaluate";
@@ -18,7 +19,7 @@ const OUTCOME_ORDER: CheckOutcome[] = ["fail", "pending", "pass"];
 const OUTCOME_ICON = { pass: CircleCheck, pending: CircleHelp, fail: CircleX } as const;
 
 /** One destination and the rule-by-rule reasons behind its level. */
-export function DestinationResult({ evaluation }: { evaluation: Evaluation }) {
+export function DestinationResult({ evaluation, action }: { evaluation: Evaluation; action?: ReactNode }) {
   const { t } = useI18n();
   const m = t.matching;
   const { operator, level, checks } = evaluation;
@@ -69,6 +70,7 @@ export function DestinationResult({ evaluation }: { evaluation: Evaluation }) {
           {operator.receptionConditions}
         </p>
       )}
+      {action && <div className="flex justify-end">{action}</div>}
     </article>
   );
 }

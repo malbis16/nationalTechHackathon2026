@@ -24,15 +24,25 @@ export function WasteView() {
   const { state, reload } = useAsyncData(async () => {
     if (!userId) return null;
     const services = getServices();
-    const [users, items] = await Promise.all([services.users.listUsers(), services.waste.listWasteItems(userId)]);
-    return { household: users.find((user) => user.id === userId), items };
+    const [users, items, requests] = await Promise.all([
+      services.users.listUsers(),
+      services.waste.listWasteItems(userId),
+      services.requests.listRequests(userId),
+    ]);
+    // Each reserved or delivered item points to the request that holds it.
+    const requestOf = new Map<string, string>();
+    for (const request of requests.toReversed()) {
+      if (request.status === "cancelled" || request.status === "rejected") continue;
+      for (const itemId of request.wasteItemIds) requestOf.set(itemId, request.id);
+    }
+    return { household: users.find((user) => user.id === userId), items, requestOf };
   }, [userId]);
   const { busy, run, feedback } = useActionRunner(reload);
   const flash = useFlash();
 
   if (state.status === "loading" || (state.status === "ready" && !state.data)) return <LoadingState />;
   if (state.status === "error") return <ErrorState error={state.error} onRetry={reload} />;
-  const { household, items } = state.data!;
+  const { household, items, requestOf } = state.data!;
 
   const registerButton = (
     <LinkButton href={`/${locale}/waste/new`}>
@@ -119,6 +129,7 @@ export function WasteView() {
           <WasteItemCard
             key={item.id}
             item={item}
+            requestId={requestOf.get(item.id)}
             busy={busy === item.id}
             onDelete={() => {
               clearFlash();

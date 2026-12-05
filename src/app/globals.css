@@ -74,7 +74,7 @@ html.dark .pp-root {
   color: #f2f7f0;
 }
 
-/* Mobile-first frame, centered on large screens */
+/* Mobile-first frame: phone width below 768px, full window above */
 #app-shell {
   max-width: 480px;
   min-height: 100dvh;
@@ -92,6 +92,14 @@ html.dark .pp-root {
 html.dark #app-shell {
   background-color: #0f1f12;
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+/* Tablet and desktop: the app uses the whole window; each view centers its own content. */
+@media (min-width: 768px) {
+  #app-shell,
+  html.dark #app-shell {
+    max-width: none;
+    box-shadow: none;
+  }
 }
 
 /* Soft card from the brand guide */

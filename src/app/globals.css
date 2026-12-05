@@ -5,33 +5,39 @@
   --font-mono: var(--font-geist-mono);
 
   /*
-   * WasteFlow palette — the six official colors. Do not add others:
+   * Ponte Pilas palette ("C. Sobria con toques de marca"). Do not add others:
    * any extra tone must be derived from these with color-mix().
+   * Lime is reserved for what matters: the chosen result, the current step,
+   * the highlighted secondary action. Hazard yellow is only for hazardous waste.
    */
-  --color-night: #0a0f14;
-  --color-pine: #0f3d3e;
-  --color-teal: #2e6f73;
-  --color-mist: #7fb3b8;
-  --color-sand: #eadcc8;
-  --color-ember: #c6601f;
+  --color-canvas: #f7f9f2;
+  --color-surface: #ffffff;
+  --color-ink: #14301a;
+  --color-muted: #4d5b4a;
+  --color-forest: #265820;
+  --color-lime: #d7f36f;
+  --color-success: #1d6b2a;
+  --color-success-soft: #ecfdf3;
+  --color-warning: #b54708;
+  --color-warning-soft: #fff4e5;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-hazard: #ffcc00;
+  --color-hazard-ink: #1a1a1a;
 
   /* Semantic roles used by components. */
-  --color-brand-50: color-mix(in oklab, var(--color-mist) 16%, white);
-  --color-brand-100: color-mix(in oklab, var(--color-mist) 32%, white);
-  --color-brand-500: var(--color-mist);
-  --color-brand-600: var(--color-teal);
-  --color-brand-700: var(--color-pine);
-  --color-brand-900: var(--color-night);
+  --color-brand-50: color-mix(in oklab, var(--color-forest) 7%, white);
+  --color-brand-100: color-mix(in oklab, var(--color-lime) 40%, white);
+  --color-brand-500: color-mix(in oklab, var(--color-lime) 55%, var(--color-forest));
+  --color-brand-600: var(--color-forest);
+  --color-brand-700: color-mix(in oklab, var(--color-forest) 70%, var(--color-ink));
+  --color-brand-900: var(--color-ink);
 
-  /* Accent for attention: demo notices, urgency, warnings. */
-  --color-accent: var(--color-ember);
-  --color-accent-soft: color-mix(in oklab, var(--color-sand) 45%, white);
+  /* Attention: demo notices, pending checks, warnings. */
+  --color-accent: var(--color-warning);
+  --color-accent-soft: var(--color-warning-soft);
 
-  --color-surface: #ffffff;
-  --color-canvas: color-mix(in oklab, var(--color-sand) 28%, white);
-  --color-border: color-mix(in oklab, var(--color-sand) 90%, var(--color-pine));
-  --color-ink: var(--color-night);
-  --color-muted: color-mix(in oklab, var(--color-pine) 72%, var(--color-sand));
+  --color-border: color-mix(in oklab, var(--color-forest) 14%, white);
 }
 
 body {
@@ -40,6 +46,6 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-teal);
+  outline: 2px solid var(--color-forest);
   outline-offset: 2px;
 }

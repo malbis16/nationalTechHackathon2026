@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "WasteFlow",
+    "name": "Ponte Pilas",
     "tagline": "Coordinación individual y vecinal de residuos especiales"
   },
   "nav": {
@@ -63,7 +63,7 @@
   },
   "workspace": {
     "ownTitle": "Estás usando tus datos",
-    "ownHint": "¿Vas a presentar WasteFlow? Carga hogares, residuos, solicitudes y agrupaciones simulados para recorrer todos los módulos. Tus datos se conservan aparte.",
+    "ownHint": "¿Vas a presentar Ponte Pilas? Carga hogares, residuos, solicitudes y agrupaciones simulados para recorrer todos los módulos. Tus datos se conservan aparte.",
     "show": "Mostrar datos simulados",
     "simulatedTitle": "Estás viendo datos simulados",
     "simulatedHint": "Hogares, residuos, solicitudes y agrupaciones son ficticios y se generan de nuevo con fechas de hoy cada vez que activas este modo. Tus datos se conservan aparte.",

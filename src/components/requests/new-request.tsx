@@ -359,7 +359,7 @@ function Step({ number, title, hint, children }: { number: number; title: string
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
       <header className="flex items-start gap-3">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-sand">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-lime text-xs font-semibold text-ink">
           {number}
         </span>
         <div>

@@ -41,6 +41,20 @@ export const LOT_STATUSES = [
   "cancelled",
 ] as const;
 
+/** What happened in a lot's history entry (section 8). Labels live in the dictionaries. */
+export const LOT_EVENT_ACTIONS = [
+  "registered",
+  "edited",
+  "inspection_recorded",
+  "evaluated",
+  "proposal_rejected",
+  "assigned",
+  "operator_rejected",
+  "received",
+  "processed",
+  "cancelled",
+] as const;
+
 export const OPERATOR_TYPES = ["food_recovery", "composting", "organic_processing"] as const;
 
 export const OPERATOR_AVAILABILITY = ["confirmed", "unconfirmed", "unavailable"] as const;
@@ -68,6 +82,7 @@ export type ExpiryDateType = (typeof EXPIRY_DATE_TYPES)[number];
 export type HumanInspectionStatus = (typeof HUMAN_INSPECTION_STATUSES)[number];
 export type DataSource = (typeof DATA_SOURCES)[number];
 export type LotStatus = (typeof LOT_STATUSES)[number];
+export type LotEventAction = (typeof LOT_EVENT_ACTIONS)[number];
 export type OperatorType = (typeof OPERATOR_TYPES)[number];
 export type OperatorAvailability = (typeof OPERATOR_AVAILABILITY)[number];
 export type AssignmentStatus = (typeof ASSIGNMENT_STATUSES)[number];

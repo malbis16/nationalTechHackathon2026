@@ -76,6 +76,7 @@ describe("localStorage repository", () => {
       lotId: "demo-lot-frutas",
       previousStatus: "draft",
       newStatus: "evaluated",
+      action: "evaluated",
       note: "",
       createdAt: now().toISOString(),
     };

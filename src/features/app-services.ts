@@ -3,7 +3,8 @@ import * as lots from "@/features/lots/lot.service";
 import * as operators from "@/features/operators/operator.service";
 import { createServiceContext, type ServiceContext } from "@/features/shared/service";
 import * as tracking from "@/features/tracking/tracking.service";
-import { getRepository } from "@/lib/storage";
+import type { WorkspaceMode } from "@/data/workspaces";
+import { getRepository, getWorkspaceMode } from "@/lib/storage";
 
 type Bound<T> = {
   [K in keyof T]: T[K] extends (ctx: ServiceContext, ...args: infer A) => infer R ? (...args: A) => R : never;
@@ -29,12 +30,13 @@ export function createServices(ctx: ServiceContext) {
 
 export type Services = ReturnType<typeof createServices>;
 
-let instance: Services | null = null;
+const instances: Partial<Record<WorkspaceMode, Services>> = {};
 
-/** Browser-wide services backed by localStorage. Client Components only. */
+/** Services of the active workspace (own or simulated data). Client Components only. */
 export function getServices(): Services {
+  const mode = getWorkspaceMode();
   // Never cache on the server: the store would be shared across requests.
-  if (typeof window === "undefined") return createServices(createServiceContext(getRepository()));
-  instance ??= createServices(createServiceContext(getRepository()));
-  return instance;
+  if (typeof window === "undefined") return createServices(createServiceContext(getRepository(mode)));
+  instances[mode] ??= createServices(createServiceContext(getRepository(mode)));
+  return instances[mode];
 }

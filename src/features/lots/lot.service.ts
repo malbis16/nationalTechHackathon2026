@@ -76,7 +76,7 @@ export async function updateLot(ctx: ServiceContext, lotId: string, input: LotIn
 
 /**
  * Records the result of the mandatory human inspection for food lots.
- * If the lot was already evaluated, it is re-evaluated so the proposal reflects the result.
+ * The lot is then (re-)evaluated, so a draft moves forward and a proposal reflects the result.
  */
 export async function recordInspection(
   ctx: ServiceContext,
@@ -92,8 +92,9 @@ export async function recordInspection(
     note: note || result,
     patch: { humanInspection: result },
   });
-  if (updated.status === "draft") return updated;
-  return (await evaluateAndPropose(ctx, lot.id)).lot;
+  // Always (re-)evaluate, drafts included: the inspection changes eligibility and score,
+  // and the user expects the lot to move forward after deciding on it.
+  return (await evaluateAndPropose(ctx, updated.id)).lot;
 }
 
 /** Cancels a lot that has not been received yet, releasing any reserved capacity. */

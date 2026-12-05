@@ -56,6 +56,9 @@ async function expectError(promise: Promise<unknown>, code: ServiceErrorCode, de
   if (detail) expect((error as ServiceError).details).toContain(detail);
 }
 
+/** Assignments of one lot only: the store also holds the generated demo history. */
+const assignmentsOf = async (lotId: string) =>
+  (await repository.getAssignments()).filter((a) => a.lotId === lotId);
 const operator = async (id: string) => (await repository.getOperators()).find((op) => op.id === id)!;
 const historyActions = async (lotId: string) =>
   (await services.tracking.getLotHistory(lotId)).events.map((e) => `${e.action}:${e.newStatus}`);
@@ -76,6 +79,19 @@ describe("lot registration and editing", () => {
     await expectError(services.lots.registerLot({ ...fruit, quantity: 0 }), "invalid_lot", "quantity");
   });
 
+  it("recording the inspection of a draft evaluates it right away", async () => {
+    const lot = await services.lots.registerLot(fruit);
+    const inspected = await services.lots.recordInspection(lot.id, "approved");
+
+    expect(inspected.status).toBe("proposed");
+    expect(inspected.humanInspection).toBe("approved");
+    expect(await historyActions(lot.id)).toEqual([
+      "registered:draft",
+      "inspection_recorded:draft",
+      "evaluated:proposed",
+    ]);
+  });
+
   it("editing resets the evaluation and the inspection", async () => {
     const lot = await services.lots.registerLot(fruit);
     await services.allocation.evaluateAndPropose(lot.id);
@@ -83,7 +99,8 @@ describe("lot registration and editing", () => {
 
     const edited = await services.lots.updateLot(lot.id, { ...fruit, quantity: 80 });
     expect(edited).toMatchObject({ status: "draft", quantity: 80, humanInspection: "pending" });
-    const assignments = await repository.getAssignments();
+    const assignments = await assignmentsOf(lot.id);
+    expect(assignments.length).toBeGreaterThan(0);
     expect(assignments.every((a) => a.status === "cancelled")).toBe(true);
   });
 });
@@ -138,9 +155,9 @@ describe("end-to-end food recovery flow (section 5)", () => {
 
     const evaluation = await services.allocation.previewEvaluation(lot.id);
     expect(evaluation.routes.food_recovery.blockers).toContain("inspection_rejected");
-    expect(evaluation.recommendation?.operatorId).toBe(COMPOSTERA);
-    const open = (await repository.getAssignments()).filter((a) => a.status === "proposed");
-    expect(open.map((a) => a.operatorId)).toEqual([COMPOSTERA]);
+    expect(evaluation.recommendation?.route).toBe("organic_recovery");
+    const open = (await assignmentsOf(lot.id)).filter((a) => a.status === "proposed");
+    expect(open.map((a) => a.operatorId)).toEqual([evaluation.recommendation?.operatorId]);
   });
 
   it("allows confirming an eligible destination other than the recommended one", async () => {
@@ -148,7 +165,7 @@ describe("end-to-end food recovery flow (section 5)", () => {
     await services.allocation.evaluateAndPropose(lot.id);
     const assignment = await services.allocation.confirmAssignment(lot.id, COMPOSTERA);
     expect(assignment.operatorId).toBe(COMPOSTERA);
-    const statuses = (await repository.getAssignments()).map((a) => `${a.operatorId}:${a.status}`);
+    const statuses = (await assignmentsOf(lot.id)).map((a) => `${a.operatorId}:${a.status}`);
     expect(statuses).toEqual([`${SOLIDARIO}:cancelled`, `${COMPOSTERA}:confirmed`]);
   });
 });
@@ -210,7 +227,7 @@ describe("rejections and cancellations", () => {
 
     const rejected = await services.allocation.rejectProposal(lot.id, "El generador prefiere esperar");
     expect(rejected.status).toBe("rejected");
-    expect((await repository.getAssignments())[0]).toMatchObject({
+    expect((await assignmentsOf(lot.id))[0]).toMatchObject({
       status: "rejected",
       rejectionReason: "El generador prefiere esperar",
     });
@@ -236,7 +253,7 @@ describe("rejections and cancellations", () => {
 
     await services.lots.cancelLot(lot.id, "El generador lo retiró");
     expect((await operator(COMPOSTERA)).committedKg).toBe(400);
-    expect((await repository.getAssignments())[0].status).toBe("cancelled");
+    expect((await assignmentsOf(lot.id))[0].status).toBe("cancelled");
   });
 
   it("a received lot cannot be cancelled or edited, and nothing changes", async () => {
@@ -247,7 +264,7 @@ describe("rejections and cancellations", () => {
 
     await expectError(services.lots.cancelLot(lot.id, "Tarde"), "invalid_transition");
     await expectError(services.lots.updateLot(lot.id, scraps), "lot_not_editable");
-    expect((await repository.getAssignments())[0].status).toBe("received");
+    expect((await assignmentsOf(lot.id))[0].status).toBe("received");
   });
 });
 

@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { FlaskConical, Menu, Recycle, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
+import { useWorkspace } from "@/hooks/use-workspace";
 import { LanguageSwitcher } from "./language-switcher";
+import { SimulatedBanner } from "./simulated-banner";
 import { navItems } from "./nav-items";
 
 function Brand() {
@@ -20,8 +22,20 @@ function Brand() {
   );
 }
 
+/** Reads the path inside Suspense (request-time data on dynamic routes); no highlight until known. */
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<NavLinkList pathname="" onNavigate={onNavigate} />}>
+      <CurrentPathNavLinks onNavigate={onNavigate} />
+    </Suspense>
+  );
+}
+
+function CurrentPathNavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return <NavLinkList pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
+function NavLinkList({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   const { locale, t } = useI18n();
 
   return (
@@ -55,10 +69,11 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 function DemoNotice() {
   const { t } = useI18n();
+  const { mode } = useWorkspace();
   return (
     <p className="flex items-start gap-2 rounded-lg border-l-2 border-accent bg-accent-soft px-3 py-2 text-xs text-ink">
       <FlaskConical className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden />
-      {t.app.demoNotice}
+      {mode === "simulated" ? t.workspace.noticeSimulated : t.workspace.noticeOwn}
     </p>
   );
 }
@@ -128,6 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+        <SimulatedBanner />
         {children}
       </main>
     </div>

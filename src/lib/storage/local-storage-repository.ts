@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { createDemoLots } from "@/data/demo-lots";
-import { demoOperators } from "@/data/demo-operators";
+import { buildDemoDataset } from "@/data/demo-dataset";
+import type { RepositoryData } from "./memory-repository";
 import { assignmentSchema } from "@/features/allocation/assignment.schema";
 import { lotSchema } from "@/features/lots/lot.schema";
 import { operatorSchema } from "@/features/operators/operator.schema";
@@ -10,14 +10,17 @@ import type { Repository } from "./repository";
 /** Minimal subset of the Web Storage API, so tests can inject an in-memory store. */
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-const PREFIX = "wasteflow:v1";
-const KEYS = {
-  lots: `${PREFIX}:lots`,
-  operators: `${PREFIX}:operators`,
-  assignments: `${PREFIX}:assignments`,
-  events: `${PREFIX}:events`,
-  seeded: `${PREFIX}:seeded`,
-} as const;
+/** Default key prefix: the simulated workspace. Each workspace uses its own prefix. */
+export const DEFAULT_PREFIX = "wasteflow:v2:simulated";
+
+const keysFor = (prefix: string) =>
+  ({
+    lots: `${prefix}:lots`,
+    operators: `${prefix}:operators`,
+    assignments: `${prefix}:assignments`,
+    events: `${prefix}:events`,
+    seeded: `${prefix}:seeded`,
+  }) as const;
 
 type Collection<T> = {
   read(): T[];
@@ -65,63 +68,79 @@ function collection<T extends { id: string }>(
   };
 }
 
+export type RepositoryOptions = {
+  now?: () => Date;
+  /** Storage key prefix; isolates one workspace from another. */
+  prefix?: string;
+  /** Initial data written on first use and on reset. */
+  seed?: (now: Date) => Promise<RepositoryData>;
+};
+
 export function createLocalStorageRepository(
   storage: KeyValueStorage,
-  { now = () => new Date() }: { now?: () => Date } = {},
+  { now = () => new Date(), prefix = DEFAULT_PREFIX, seed: buildSeed = buildDemoDataset }: RepositoryOptions = {},
 ): Repository {
+  const KEYS = keysFor(prefix);
   const lots = collection(storage, KEYS.lots, lotSchema);
   const operators = collection(storage, KEYS.operators, operatorSchema);
   const assignments = collection(storage, KEYS.assignments, assignmentSchema);
   const events = collection(storage, KEYS.events, lotEventSchema);
 
-  const seed = () => {
-    lots.write(createDemoLots(now()));
-    operators.write(demoOperators);
-    assignments.write([]);
-    events.write([]);
+  const seed = async () => {
+    const data = await buildSeed(now());
+    lots.write(data.lots);
+    operators.write(data.operators);
+    assignments.write(data.assignments);
+    events.write(data.events);
     storage.setItem(KEYS.seeded, now().toISOString());
   };
 
   // Seed demo data once; afterwards an empty collection is a legitimate state.
-  const ensureSeeded = () => {
-    if (!storage.getItem(KEYS.seeded)) seed();
+  // Concurrent first reads share the same seeding run.
+  let seeding: Promise<void> | null = null;
+  const ensureSeeded = async () => {
+    if (storage.getItem(KEYS.seeded)) return;
+    seeding ??= seed().finally(() => {
+      seeding = null;
+    });
+    await seeding;
   };
 
   return {
     async getLots() {
-      ensureSeeded();
+      await ensureSeeded();
       return lots.read();
     },
     async saveLot(lot) {
-      ensureSeeded();
+      await ensureSeeded();
       lots.upsert(lot);
     },
     async getOperators() {
-      ensureSeeded();
+      await ensureSeeded();
       return operators.read();
     },
     async saveOperator(operator) {
-      ensureSeeded();
+      await ensureSeeded();
       operators.upsert(operator);
     },
     async getAssignments() {
-      ensureSeeded();
+      await ensureSeeded();
       return assignments.read();
     },
     async saveAssignment(assignment) {
-      ensureSeeded();
+      await ensureSeeded();
       assignments.upsert(assignment);
     },
     async getEvents() {
-      ensureSeeded();
+      await ensureSeeded();
       return events.read();
     },
     async saveEvent(event) {
-      ensureSeeded();
+      await ensureSeeded();
       events.upsert(event);
     },
     async resetDemoData() {
-      seed();
+      await seed();
     },
   };
 }

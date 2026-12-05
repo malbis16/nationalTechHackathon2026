@@ -52,8 +52,10 @@ describe("mandatory scenarios (section 15)", () => {
     expect(result.recommendation?.pending).toEqual(
       expect.arrayContaining(["human_inspection_pending", "receiver_acceptance_required"]),
     );
-    // Composting stays available as an alternative, ranked after food recovery.
-    expect(eligibleIds(result)).toEqual([SOLIDARIO, COMPOSTERA]);
+    // Organic recovery stays available as an alternative, ranked after food recovery.
+    expect(eligibleIds(result)[0]).toBe(SOLIDARIO);
+    expect(eligibleIds(result)).toContain(COMPOSTERA);
+    expect(result.eligible.slice(1).every((e) => e.route === "organic_recovery")).toBe(true);
   });
 
   it("2. an expired (use-by) product is blocked for food recovery", () => {

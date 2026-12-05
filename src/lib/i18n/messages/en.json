@@ -1,8 +1,7 @@
 {
   "app": {
     "name": "WasteFlow",
-    "tagline": "Smart surplus and organic waste allocation",
-    "demoNotice": "Demo environment: operators and lots are fictitious."
+    "tagline": "Smart surplus and organic waste allocation"
   },
   "nav": {
     "label": "Main navigation",
@@ -42,7 +41,20 @@
     }
   },
   "common": {
-    "comingSoon": "This module will be implemented in an upcoming stage."
+    "comingSoon": "This module will be implemented in an upcoming stage.",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "edit": "Edit",
+    "all": "All",
+    "search": "Search",
+    "yes": "Yes",
+    "no": "No",
+    "notAvailable": "Not available",
+    "kg": "kg",
+    "retry": "Retry",
+    "clearFilters": "Clear filters"
   },
   "domain": {
     "lotType": {
@@ -183,5 +195,245 @@
     "invalid_quantity": "The quantity is not valid.",
     "invalid_operator_settings": "The operator settings are not valid.",
     "unexpected": "An unexpected error occurred."
+  },
+  "lots": {
+    "newLot": "New lot",
+    "editLot": "Edit lot",
+    "registerTitle": "Register lot",
+    "list": {
+      "searchPlaceholder": "Search by description or address",
+      "statusFilter": "Status",
+      "typeFilter": "Type",
+      "count": "{count} lots",
+      "empty": "No lots registered yet.",
+      "noResults": "No lots match the filters.",
+      "columns": {
+        "lot": "Lot",
+        "type": "Type",
+        "quantity": "Quantity",
+        "zone": "Zone",
+        "status": "Status",
+        "updated": "Updated"
+      }
+    },
+    "form": {
+      "sections": {
+        "material": "Material",
+        "dates": "Dates and condition",
+        "location": "Location",
+        "notes": "Description"
+      },
+      "type": "Lot type",
+      "typeHint": {
+        "food_surplus": "Could go to human consumption after inspection.",
+        "organic_waste": "Material for composting or other organic recovery."
+      },
+      "category": "Category",
+      "quantity": "Quantity (kg)",
+      "condition": "Declared condition",
+      "conditionHint": "The declared condition does not certify food safety.",
+      "separation": "Separation",
+      "expiryDateType": "Date type",
+      "expiryDateTypeHint": "A passed use-by date blocks donation; a best-before date depends on the receiver's policy.",
+      "expiryDate": "Date",
+      "reportedContamination": "Contamination reported",
+      "reportedContaminationHint": "Blocks food recovery.",
+      "zone": "Zone",
+      "address": "Address or reference",
+      "addressPlaceholder": "Market, street, stall…",
+      "description": "Description",
+      "descriptionPlaceholder": "What the lot contains, how it is packed, notes…",
+      "select": "Select…",
+      "submitNew": "Register lot",
+      "submitEdit": "Save changes",
+      "saving": "Saving…",
+      "editWarning": "Saving moves the lot back to draft: the previous evaluation and, for food, the human inspection are discarded.",
+      "invalid": "Check the highlighted fields.",
+      "fieldErrors": {
+        "type": "Select the lot type.",
+        "category": "Select a category.",
+        "quantity": "Enter a quantity greater than 0.",
+        "condition": "Select the declared condition.",
+        "separation": "Indicate whether it is separated or mixed.",
+        "expiryDate": "Enter the date, or choose “No date”.",
+        "zone": "Select the zone.",
+        "address": "Enter an address or reference.",
+        "description": "The description is too long."
+      }
+    },
+    "detail": {
+      "notFound": "The lot was not found.",
+      "data": "Lot data",
+      "quantities": "Quantities",
+      "quantitiesHint": "Each quantity is recorded separately: a recommendation is not a result.",
+      "history": "History",
+      "registered": "Registered",
+      "recommended": "Recommended",
+      "assigned": "Assigned",
+      "received": "Received",
+      "processed": "Processed",
+      "humanInspection": "Human inspection",
+      "source": "Data source",
+      "contamination": "Reported contamination",
+      "expiry": "Date",
+      "noExpiry": "No date",
+      "location": "Location",
+      "createdAt": "Registered",
+      "noDescription": "No description.",
+      "cancelLot": "Cancel lot",
+      "cancelTitle": "Cancel this lot?",
+      "cancelHint": "Its proposals will be closed and any reserved capacity released. This cannot be undone.",
+      "cancelReason": "Cancellation reason",
+      "confirmCancel": "Yes, cancel lot",
+      "keep": "No, keep it",
+      "allocate": "Evaluate and allocate"
+    }
+  },
+  "operators": {
+    "count": "{count} operators",
+    "empty": "No operators configured.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "availability": "Availability",
+    "capacity": "Capacity",
+    "capacitySummary": "{available} available of {max}",
+    "committed": "Committed: {committed}",
+    "committedHint": "Committed capacity is reserved and released by assignments; it is not edited by hand.",
+    "acceptedCategories": "Accepted categories",
+    "acceptedConditions": "Accepted conditions",
+    "requirements": "Requirements",
+    "requiresSeparated": "Requires separated material",
+    "acceptsMixed": "Accepts mixed material",
+    "rejectsContamination": "Rejects reported contamination",
+    "acceptsContamination": "Accepts reported contamination",
+    "edit": "Edit parameters",
+    "editTitle": "Demo parameters",
+    "maxCapacity": "Maximum capacity (kg)",
+    "maxCapacityHint": "Cannot be lower than the committed capacity ({committed}).",
+    "activeLabel": "Active operator",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "reset": {
+      "button": "Reset demo data",
+      "title": "Reset the demo data?",
+      "hint": "All lots, assignments and history will be deleted and the sample data restored. This cannot be undone.",
+      "confirm": "Yes, reset",
+      "done": "Demo data restored."
+    }
+  },
+  "workspace": {
+    "ownTitle": "You are using your own data",
+    "ownHint": "Presenting WasteFlow? Load simulated lots, assignments and history to walk through every module. Your own data is kept separately.",
+    "show": "Show simulated data",
+    "simulatedTitle": "You are viewing simulated data",
+    "simulatedHint": "Lots, assignments and indicators are fictitious and regenerated with today's dates every time you turn this mode on. Your own data is kept separately.",
+    "hide": "Back to my data",
+    "switching": "Switching…",
+    "banner": "Simulated data: everything you see is fictitious and for demonstration only.",
+    "noticeOwn": "Your data. Operators are demo (fictitious).",
+    "noticeSimulated": "Simulated data mode: lots, operators and history are fictitious."
+  },
+  "allocation": {
+    "inbox": {
+      "count": "{count} lots to allocate",
+      "empty": "No lots are waiting for allocation.",
+      "open": "Open",
+      "inspectionPending": "Inspection pending",
+      "groups": {
+        "pending_review": "Need review",
+        "proposed": "With a proposal",
+        "evaluated": "Evaluated, no destination",
+        "draft": "Not evaluated",
+        "rejected": "Rejected"
+      }
+    },
+    "back": "Allocation",
+    "viewLot": "View lot",
+    "notOpen": "This lot no longer accepts allocation changes.",
+    "evaluate": "Evaluate and propose",
+    "reevaluate": "Re-evaluate",
+    "evaluating": "Evaluating…",
+    "previewNotice": "Preview: this lot has not been evaluated yet. This is what the rules engine would compute with the current data.",
+    "rulesVersion": "Rules {version} · evaluated on {date}",
+    "routes": {
+      "title": "Evaluated routes",
+      "open": "Viable",
+      "closed": "Blocked",
+      "pending": "Pending requirements"
+    },
+    "eligible": {
+      "title": "Eligible destinations",
+      "hint": "Sorted by route priority and score.",
+      "none": "No destination meets the mandatory restrictions.",
+      "recommended": "Recommended",
+      "available": "Available: {kg}",
+      "score": "Score",
+      "outOf": "of 100",
+      "parts": {
+        "compatibility": "Compatibility",
+        "capacity": "Capacity",
+        "urgency": "Urgency",
+        "logistics": "Logistics"
+      },
+      "weights": "Score = 0.40·C + 0.25·K + 0.20·U + 0.15·L. Initial design weights, not validated with real operators."
+    },
+    "blocked": {
+      "title": "Blocked destinations",
+      "none": "No destination was blocked."
+    },
+    "confirm": {
+      "button": "Confirm allocation",
+      "confirming": "Confirming…",
+      "needsEvaluation": "Evaluate the lot to be able to confirm an allocation.",
+      "reviewTitle": "This lot needs review",
+      "reviewAck": "I reviewed the flagged data and confirm the allocation is appropriate.",
+      "done": "Allocation confirmed: the operator's capacity was reserved."
+    },
+    "reject": {
+      "button": "Reject proposal",
+      "title": "Reject the proposal?",
+      "reason": "Rejection reason",
+      "confirm": "Yes, reject"
+    },
+    "inspection": {
+      "title": "Human inspection",
+      "hint": "Mandatory for food surplus. The declared condition does not certify food safety.",
+      "status": "Status",
+      "note": "Notes",
+      "approve": "Approve",
+      "reject": "Reject",
+      "saving": "Saving…"
+    },
+    "explanation": {
+      "title": "Explanation",
+      "source": "Generated from the rules",
+      "summary": "{evaluated} destinations evaluated: {eligible} eligible and {blocked} blocked.",
+      "recommendation": "{operator} ({route}) is recommended with {score} points out of 100.",
+      "rankedBy": {
+        "food_priority": "Even though another option scores higher, food recovery takes priority over organic recovery.",
+        "best_score": "It is the highest-scoring option within its route.",
+        "only_option": "It is the only destination that meets every restriction."
+      },
+      "none": "With the current restrictions there is no eligible destination for this lot.",
+      "why": "Why this destination",
+      "pending": "Before confirming",
+      "closedRoutes": "Closed routes",
+      "restrictions": "Restrictions that excluded destinations",
+      "timesExcluded": "{count} destination(s)",
+      "review": "Data to review",
+      "disclaimer": "A recommendation is not a result: it requires human confirmation and the receiver's acceptance."
+    },
+    "current": {
+      "title": "Confirmed allocation",
+      "operator": "Operator",
+      "quantity": "Assigned quantity",
+      "score": "Score",
+      "confirmedAt": "Confirmed"
+    },
+    "done": {
+      "evaluate": "Evaluation updated with the current rules.",
+      "inspection": "Inspection recorded and lot evaluated with the current rules.",
+      "reject": "Proposal rejected. The lot can be evaluated again."
+    }
   }
 }

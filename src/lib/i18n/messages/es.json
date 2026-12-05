@@ -1,0 +1,127 @@
+{
+  "app": {
+    "name": "WasteFlow",
+    "tagline": "Asignación inteligente de excedentes y residuos orgánicos",
+    "demoNotice": "Entorno de demostración: los operadores y lotes son ficticios."
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "dashboard": "Dashboard",
+    "lots": "Lotes",
+    "operators": "Operadores",
+    "allocation": "Asignación",
+    "tracking": "Seguimiento",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "pages": {
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Indicadores de lotes registrados, asignados, recibidos y procesados."
+    },
+    "lots": {
+      "title": "Lotes",
+      "description": "Registro, edición y evaluación de lotes de excedentes y residuos orgánicos."
+    },
+    "operators": {
+      "title": "Operadores",
+      "description": "Organizaciones receptoras, categorías aceptadas y capacidad disponible."
+    },
+    "allocation": {
+      "title": "Asignación",
+      "description": "Rutas evaluadas, destinos elegibles y bloqueados, y recomendación explicable."
+    },
+    "tracking": {
+      "title": "Seguimiento",
+      "description": "Historial de estados, cantidades recibidas y procesadas, y motivos de rechazo."
+    }
+  },
+  "common": {
+    "comingSoon": "Este módulo se implementará en una próxima etapa."
+  },
+  "domain": {
+    "lotType": {
+      "food_surplus": "Excedente alimentario",
+      "organic_waste": "Residuo orgánico"
+    },
+    "category": {
+      "fruits": "Frutas",
+      "vegetables": "Verduras",
+      "bakery": "Panadería",
+      "dairy": "Lácteos",
+      "packaged_goods": "Productos envasados",
+      "prepared_food": "Comida preparada",
+      "vegetable_scraps": "Restos vegetales",
+      "garden_waste": "Residuos de poda y jardín",
+      "mixed_organic": "Orgánico mezclado"
+    },
+    "condition": {
+      "good": "Buen estado",
+      "near_expiry": "Próximo a vencer",
+      "damaged": "Deteriorado",
+      "spoiled": "Descompuesto"
+    },
+    "separation": {
+      "separated": "Separado",
+      "mixed": "Mezclado"
+    },
+    "expiryDateType": {
+      "use_by": "Fecha de vencimiento",
+      "best_before": "Consumo preferente",
+      "none": "Sin fecha"
+    },
+    "humanInspection": {
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "rejected": "Rechazada",
+      "not_required": "No requerida"
+    },
+    "source": {
+      "manual": "Manual",
+      "ai": "Asistido por IA",
+      "demo": "Demostración"
+    },
+    "lotStatus": {
+      "draft": "Borrador",
+      "pending_review": "Pendiente de revisión",
+      "evaluated": "Evaluado",
+      "proposed": "Propuesto",
+      "assigned": "Asignado",
+      "received": "Recibido",
+      "processed": "Procesado",
+      "rejected": "Rechazado",
+      "cancelled": "Cancelado"
+    },
+    "operatorType": {
+      "food_recovery": "Recuperación alimentaria",
+      "composting": "Compostaje",
+      "organic_processing": "Aprovechamiento orgánico"
+    },
+    "availability": {
+      "confirmed": "Confirmada",
+      "unconfirmed": "Sin confirmar",
+      "unavailable": "No disponible"
+    },
+    "assignmentStatus": {
+      "proposed": "Propuesta",
+      "confirmed": "Confirmada",
+      "received": "Recibida",
+      "processed": "Procesada",
+      "rejected": "Rechazada",
+      "cancelled": "Cancelada"
+    },
+    "zone": {
+      "centro": "Centro",
+      "norte": "Norte",
+      "sur": "Sur",
+      "este": "Este",
+      "oeste": "Oeste"
+    },
+    "demoBadge": "Demo"
+  }
+}

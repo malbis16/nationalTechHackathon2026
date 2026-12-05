@@ -1,0 +1,127 @@
+{
+  "app": {
+    "name": "WasteFlow",
+    "tagline": "Smart surplus and organic waste allocation",
+    "demoNotice": "Demo environment: operators and lots are fictitious."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "lots": "Lots",
+    "operators": "Operators",
+    "allocation": "Allocation",
+    "tracking": "Tracking",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "language": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  },
+  "pages": {
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Indicators for registered, assigned, received and processed lots."
+    },
+    "lots": {
+      "title": "Lots",
+      "description": "Register, edit and evaluate food surplus and organic waste lots."
+    },
+    "operators": {
+      "title": "Operators",
+      "description": "Receiving organizations, accepted categories and available capacity."
+    },
+    "allocation": {
+      "title": "Allocation",
+      "description": "Evaluated routes, eligible and blocked destinations, and an explainable recommendation."
+    },
+    "tracking": {
+      "title": "Tracking",
+      "description": "Status history, received and processed quantities, and rejection reasons."
+    }
+  },
+  "common": {
+    "comingSoon": "This module will be implemented in an upcoming stage."
+  },
+  "domain": {
+    "lotType": {
+      "food_surplus": "Food surplus",
+      "organic_waste": "Organic waste"
+    },
+    "category": {
+      "fruits": "Fruits",
+      "vegetables": "Vegetables",
+      "bakery": "Bakery",
+      "dairy": "Dairy",
+      "packaged_goods": "Packaged goods",
+      "prepared_food": "Prepared food",
+      "vegetable_scraps": "Vegetable scraps",
+      "garden_waste": "Garden waste",
+      "mixed_organic": "Mixed organic"
+    },
+    "condition": {
+      "good": "Good",
+      "near_expiry": "Near expiry",
+      "damaged": "Damaged",
+      "spoiled": "Spoiled"
+    },
+    "separation": {
+      "separated": "Separated",
+      "mixed": "Mixed"
+    },
+    "expiryDateType": {
+      "use_by": "Use-by date",
+      "best_before": "Best-before date",
+      "none": "No date"
+    },
+    "humanInspection": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "not_required": "Not required"
+    },
+    "source": {
+      "manual": "Manual",
+      "ai": "AI-assisted",
+      "demo": "Demo"
+    },
+    "lotStatus": {
+      "draft": "Draft",
+      "pending_review": "Pending review",
+      "evaluated": "Evaluated",
+      "proposed": "Proposed",
+      "assigned": "Assigned",
+      "received": "Received",
+      "processed": "Processed",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "operatorType": {
+      "food_recovery": "Food recovery",
+      "composting": "Composting",
+      "organic_processing": "Organic processing"
+    },
+    "availability": {
+      "confirmed": "Confirmed",
+      "unconfirmed": "Unconfirmed",
+      "unavailable": "Unavailable"
+    },
+    "assignmentStatus": {
+      "proposed": "Proposed",
+      "confirmed": "Confirmed",
+      "received": "Received",
+      "processed": "Processed",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "zone": {
+      "centro": "Downtown",
+      "norte": "North",
+      "sur": "South",
+      "este": "East",
+      "oeste": "West"
+    },
+    "demoBadge": "Demo"
+  }
+}

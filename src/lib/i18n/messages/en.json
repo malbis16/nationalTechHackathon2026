@@ -182,7 +182,30 @@
     "closed_container": "Keep it cool and in a closed plastic container.",
     "needs_guidance": "This material has no identified management route: it stays pending guidance."
   },
-  "reasons": {},
+  "reasons": {
+    "category_accepted": "Takes this category of waste.",
+    "subtype_accepted": "Takes this specific type.",
+    "dropoff_offered": "Receives drop-offs at its point.",
+    "pickup_offered": "Offers home pickup.",
+    "in_coverage": "Collects in the given neighborhood.",
+    "conditions_documented": "Its reception conditions are documented.",
+    "available": "It is available.",
+    "damaged_accepted": "Accepts swollen or leaking batteries.",
+    "subtype_unconfirmed": "Takes this category, but does not confirm this specific type.",
+    "coverage_unknown": "It is not known which neighborhoods it collects in.",
+    "conditions_undocumented": "Its reception conditions are not documented.",
+    "availability_unknown": "Its current availability is unknown.",
+    "availability_limited": "It has limited availability.",
+    "operator_inactive": "It is no longer active.",
+    "operator_unavailable": "It is not available for now.",
+    "no_dropoff": "It does not receive drop-offs.",
+    "no_pickup": "It does not offer home pickup.",
+    "outside_coverage": "It does not collect in the given neighborhood.",
+    "category_not_accepted": "It does not take this category of waste.",
+    "subtype_not_accepted": "It does not take this specific type.",
+    "hazardous_not_accepted": "It does not accept swollen or leaking batteries.",
+    "needs_guidance": "This waste has no identified management route."
+  },
   "errors": {
     "invalid_data": "The data is not valid.",
     "not_found": "The record was not found.",
@@ -317,5 +340,40 @@
       "saving": "Saving…",
       "savedAnother": "“{name}” registered. You can register the next one."
     }
+  },
+  "matching": {
+    "title": "Where can I hand it over?",
+    "action": "See where to hand it over",
+    "mode": "Handover",
+    "neighborhood": "Handover neighborhood",
+    "level": {
+      "compatible": "Compatible",
+      "needs_confirmation": "Needs confirmation",
+      "not_compatible": "Not compatible"
+    },
+    "section": {
+      "compatible": "Compatible destinations",
+      "needs_confirmation": "Subject to confirmation",
+      "not_compatible": "Not compatible"
+    },
+    "sectionHint": {
+      "compatible": "They meet every known condition.",
+      "needs_confirmation": "They might take it, but some details must be confirmed with the operator.",
+      "not_compatible": "They cannot take it the way you chose. Here is why."
+    },
+    "showIncompatible": {
+      "one": "See {count} incompatible destination",
+      "other": "See {count} incompatible destinations"
+    },
+    "noneCompatible": "No destination meets every condition for the handover you chose.",
+    "noneAtAll": "No destination can take this waste right now with the handover you chose. Try the other one.",
+    "guidance": "This waste has no identified management route, so it is not assigned to any destination automatically. It is pending specialized guidance.",
+    "hazardous": "Swollen or leaking battery: only destinations that explicitly accept damaged batteries can take it. Do not handle or carry it without the manager's instructions.",
+    "disclaimer": "A compatible destination has not accepted your waste yet: the operator must confirm it. Every destination is fictitious.",
+    "rulesNote": "Result computed with fixed rules from each destination's data.",
+    "met": "Meets",
+    "pending": "To confirm",
+    "failed": "Does not meet",
+    "location": "Location"
   }
 }

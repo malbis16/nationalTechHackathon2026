@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Lock, MapPin, Pencil, ShieldAlert, Trash2 } from "lucide-react";
+import { Lock, MapPin, MapPinned, Pencil, ShieldAlert, Trash2 } from "lucide-react";
 import { handlingNotesFor, isHazardous, WASTE_CATALOG } from "@/features/waste/catalog";
 import { useI18n } from "@/lib/i18n/client";
 import { formatDateTime, interpolate } from "@/lib/i18n/format";
@@ -122,7 +122,15 @@ export function WasteItemCard({
               </Button>
             </div>
           ) : (
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
+              <LinkButton
+                variant="secondary"
+                size="sm"
+                href={`/${locale}/waste/${encodeURIComponent(item.id)}/destinations`}
+              >
+                <MapPinned className="size-3.5" aria-hidden />
+                {t.matching.action}
+              </LinkButton>
               <LinkButton variant="ghost" size="sm" href={`/${locale}/waste/${encodeURIComponent(item.id)}/edit`}>
                 <Pencil className="size-3.5" aria-hidden />
                 {t.common.edit}

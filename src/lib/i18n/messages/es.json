@@ -182,7 +182,30 @@
     "closed_container": "Guárdalo frío y en un envase plástico cerrado.",
     "needs_guidance": "Este material no tiene una ruta de gestión identificada: queda pendiente de orientación."
   },
-  "reasons": {},
+  "reasons": {
+    "category_accepted": "Recibe esta categoría de residuo.",
+    "subtype_accepted": "Recibe este tipo específico.",
+    "dropoff_offered": "Recibe entregas en su punto.",
+    "pickup_offered": "Ofrece recolección a domicilio.",
+    "in_coverage": "Recolecta en el barrio indicado.",
+    "conditions_documented": "Sus condiciones de recepción están documentadas.",
+    "available": "Está disponible.",
+    "damaged_accepted": "Acepta baterías hinchadas o con fugas.",
+    "subtype_unconfirmed": "Recibe esta categoría, pero no confirma este tipo específico.",
+    "coverage_unknown": "No se sabe en qué barrios recolecta.",
+    "conditions_undocumented": "Sus condiciones de recepción no están documentadas.",
+    "availability_unknown": "No se conoce su disponibilidad actual.",
+    "availability_limited": "Tiene disponibilidad limitada.",
+    "operator_inactive": "Ya no está activo.",
+    "operator_unavailable": "No está disponible por ahora.",
+    "no_dropoff": "No recibe entregas en un punto.",
+    "no_pickup": "No hace recolección a domicilio.",
+    "outside_coverage": "No recolecta en el barrio indicado.",
+    "category_not_accepted": "No recibe esta categoría de residuo.",
+    "subtype_not_accepted": "No recibe este tipo específico.",
+    "hazardous_not_accepted": "No acepta baterías hinchadas o con fugas.",
+    "needs_guidance": "Este residuo no tiene una ruta de gestión identificada."
+  },
   "errors": {
     "invalid_data": "Los datos no son válidos.",
     "not_found": "No se encontró el registro.",
@@ -317,5 +340,40 @@
       "saving": "Guardando…",
       "savedAnother": "«{name}» registrado. Ya puedes registrar el siguiente."
     }
+  },
+  "matching": {
+    "title": "¿Dónde lo entrego?",
+    "action": "Ver dónde entregarlo",
+    "mode": "Forma de entrega",
+    "neighborhood": "Barrio de entrega",
+    "level": {
+      "compatible": "Compatible",
+      "needs_confirmation": "Requiere confirmación",
+      "not_compatible": "No compatible"
+    },
+    "section": {
+      "compatible": "Destinos compatibles",
+      "needs_confirmation": "Sujetos a confirmación",
+      "not_compatible": "No compatibles"
+    },
+    "sectionHint": {
+      "compatible": "Cumplen todas las condiciones conocidas.",
+      "needs_confirmation": "Podrían recibirlo, pero falta confirmar algunos datos con el operador.",
+      "not_compatible": "No pueden recibirlo de la forma elegida. Te mostramos por qué."
+    },
+    "showIncompatible": {
+      "one": "Ver {count} destino no compatible",
+      "other": "Ver {count} destinos no compatibles"
+    },
+    "noneCompatible": "Ningún destino cumple todas las condiciones con la forma de entrega elegida.",
+    "noneAtAll": "Ningún destino puede recibir este residuo por ahora con la forma de entrega elegida. Prueba con la otra.",
+    "guidance": "Este residuo no tiene una ruta de gestión identificada, así que no lo asignamos automáticamente a ningún destino. Queda pendiente de orientación especializada.",
+    "hazardous": "Batería hinchada o con fugas: solo pueden recibirla destinos que acepten explícitamente baterías dañadas. No la manipules ni la transportes sin instrucciones del gestor.",
+    "disclaimer": "Que un destino sea compatible no significa que haya aceptado tu residuo: el operador debe confirmarlo. Todos los destinos son ficticios.",
+    "rulesNote": "Resultado calculado con reglas fijas a partir de los datos de cada destino.",
+    "met": "Cumple",
+    "pending": "Por confirmar",
+    "failed": "No cumple",
+    "location": "Ubicación"
   }
 }

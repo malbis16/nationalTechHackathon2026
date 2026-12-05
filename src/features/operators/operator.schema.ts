@@ -22,7 +22,10 @@ export const operatorSchema = z
     type: z.enum(OPERATOR_TYPES),
 
     acceptedCategories: z.array(z.enum(WASTE_CATEGORIES)).min(1),
-    /** Explicit list: a subtype that is not listed requires confirmation (rule B). */
+    /**
+     * Subtypes explicitly accepted. When a category has some listed, the others are not
+     * accepted; when it has none, which subtypes are accepted is unknown (needs confirmation).
+     */
     acceptedSubtypes: z.array(z.enum(WASTE_SUBTYPES)),
     /** Swollen or leaking batteries are only sent where this is explicitly confirmed. */
     acceptsDamagedBatteries: z.boolean(),

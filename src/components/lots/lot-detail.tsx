@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, Ban, Pencil } from "lucide-react";
+import { ArrowLeft, Ban, Pencil, Route } from "lucide-react";
 import { getServices } from "@/features/app-services";
 import { canTransition, isOpen } from "@/features/lots/lot-status";
 import type { LotHistory } from "@/features/tracking/tracking.service";
@@ -56,10 +56,16 @@ export function LotDetail({ lotId }: { lotId: string }) {
             </div>
           </div>
           {isOpen(lot.status) && (
-            <LinkButton href={`/${locale}/lots/${lot.id}/edit`} variant="secondary">
-              <Pencil className="size-4" aria-hidden />
-              {t.common.edit}
-            </LinkButton>
+            <div className="flex flex-wrap gap-2">
+              <LinkButton href={`/${locale}/lots/${lot.id}/edit`} variant="secondary">
+                <Pencil className="size-4" aria-hidden />
+                {t.common.edit}
+              </LinkButton>
+              <LinkButton href={`/${locale}/allocation/${lot.id}`}>
+                <Route className="size-4" aria-hidden />
+                {t.lots.detail.allocate}
+              </LinkButton>
+            </div>
           )}
         </div>
       </div>

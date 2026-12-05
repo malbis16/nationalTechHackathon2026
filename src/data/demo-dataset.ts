@@ -262,5 +262,24 @@ export async function buildDemoDataset(now: Date): Promise<RepositoryData> {
     await evaluateAndPropose(ctx, lot.id);
   }
 
+  // 11. Mixed material that still has an eligible destination: needs review before confirming.
+  {
+    step(0, 9);
+    const lot = await register({
+      type: "organic_waste",
+      category: "bakery",
+      quantity: 40,
+      condition: "damaged",
+      separation: "mixed",
+      expiryDate: null,
+      expiryDateType: "none",
+      reportedContamination: false,
+      description: "Pan duro mezclado con servilletas de papel.",
+      location: { zone: "norte", address: "Panadería zona Norte (demo)" },
+    });
+    step(0, 10);
+    await evaluateAndPropose(ctx, lot.id);
+  }
+
   return repository.dump();
 }

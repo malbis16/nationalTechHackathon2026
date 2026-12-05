@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { assignmentSchema } from "@/features/allocation/assignment.schema";
+import { evaluateLot } from "@/features/allocation/evaluate";
 import { lotSchema } from "@/features/lots/lot.schema";
 import { operatorSchema } from "@/features/operators/operator.schema";
 import { lotEventSchema } from "@/features/tracking/lot-event.schema";
@@ -71,6 +72,16 @@ describe("generated demo history", () => {
   it("covers every lot status", () => {
     const statuses = new Set(data.lots.map((lot) => lot.status));
     expect([...statuses].sort()).toEqual([...LOT_STATUSES].sort());
+  });
+
+  it("lets the defense show both an assignable proposal and an assignable review", () => {
+    // Allocation screens need open lots that can actually be confirmed in each case.
+    for (const status of ["proposed", "pending_review"] as const) {
+      const assignable = data.lots.some(
+        (lot) => lot.status === status && evaluateLot(lot, data.operators, "2026-12-05").eligible.length > 0,
+      );
+      expect(assignable, status).toBe(true);
+    }
   });
 
   it("is deterministic for a given date", async () => {

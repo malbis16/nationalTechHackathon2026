@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Inbox, MapPin, Search } from "lucide-react";
+import { Inbox, MapPin, Plus, Search } from "lucide-react";
 import { getServices } from "@/features/app-services";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { useI18n } from "@/lib/i18n/client";
 import { formatDateTime, formatKg, interpolate } from "@/lib/i18n/format";
-import { Button } from "@/components/ui/button";
+import { Button, LinkButton } from "@/components/ui/button";
+import { ShowSimulatedDataButton } from "@/components/ui/show-simulated-data-button";
 import { ErrorState, LoadingState } from "@/components/ui/async-state";
 import { EmptyState } from "@/components/ui/empty-state";
 import { controlClasses } from "@/components/ui/field";
@@ -38,7 +39,23 @@ export function LotList() {
 
   if (state.status === "loading") return <LoadingState />;
   if (state.status === "error") return <ErrorState error={state.error} onRetry={reload} />;
-  if (state.data.length === 0) return <EmptyState icon={Inbox} message={t.lots.list.empty} />;
+  if (state.data.length === 0) {
+    return (
+      <EmptyState
+        icon={Inbox}
+        message={t.lots.list.empty}
+        actions={
+          <>
+            <LinkButton href={`/${locale}/lots/new`}>
+              <Plus className="size-4" aria-hidden />
+              {t.lots.newLot}
+            </LinkButton>
+            <ShowSimulatedDataButton />
+          </>
+        }
+      />
+    );
+  }
 
   const href = (lot: Lot) => `/${locale}/lots/${lot.id}`;
   const filtered = Boolean(filters.query || filters.status || filters.type);

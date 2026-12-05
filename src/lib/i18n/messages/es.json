@@ -285,7 +285,8 @@
       "cancelHint": "Se cerrarán sus propuestas y se liberará la capacidad reservada. Esta acción no se puede deshacer.",
       "cancelReason": "Motivo de la cancelación",
       "confirmCancel": "Sí, cancelar lote",
-      "keep": "No, mantener"
+      "keep": "No, mantener",
+      "allocate": "Evaluar y asignar"
     }
   },
   "operators": {
@@ -331,5 +332,108 @@
     "banner": "Datos simulados: todo lo que ves es ficticio y solo sirve para demostración.",
     "noticeOwn": "Tus datos. Los operadores son de demostración (ficticios).",
     "noticeSimulated": "Modo de datos simulados: lotes, operadores e historial son ficticios."
+  },
+  "allocation": {
+    "inbox": {
+      "count": "{count} lotes por asignar",
+      "empty": "No hay lotes pendientes de asignación.",
+      "open": "Abrir",
+      "inspectionPending": "Inspección pendiente",
+      "groups": {
+        "pending_review": "Requieren revisión",
+        "proposed": "Con propuesta",
+        "evaluated": "Evaluados sin destino",
+        "draft": "Sin evaluar",
+        "rejected": "Rechazados"
+      }
+    },
+    "back": "Asignación",
+    "viewLot": "Ver lote",
+    "notOpen": "Este lote ya no admite cambios de asignación.",
+    "evaluate": "Evaluar y generar propuesta",
+    "reevaluate": "Volver a evaluar",
+    "evaluating": "Evaluando…",
+    "previewNotice": "Vista previa: este lote aún no se evaluó. Así lo calcularía el motor de reglas con los datos actuales.",
+    "rulesVersion": "Reglas {version} · evaluado el {date}",
+    "routes": {
+      "title": "Rutas evaluadas",
+      "open": "Viable",
+      "closed": "Bloqueada",
+      "pending": "Requisitos pendientes"
+    },
+    "eligible": {
+      "title": "Destinos elegibles",
+      "hint": "Ordenados por prioridad de ruta y puntuación.",
+      "none": "Ningún destino cumple las restricciones obligatorias.",
+      "recommended": "Recomendado",
+      "available": "Disponible: {kg}",
+      "score": "Puntuación",
+      "outOf": "de 100",
+      "parts": {
+        "compatibility": "Compatibilidad",
+        "capacity": "Capacidad",
+        "urgency": "Urgencia",
+        "logistics": "Logística"
+      },
+      "weights": "Puntuación = 0,40·C + 0,25·K + 0,20·U + 0,15·L. Pesos iniciales de diseño, no validados con operadores reales."
+    },
+    "blocked": {
+      "title": "Destinos bloqueados",
+      "none": "Ningún destino fue bloqueado."
+    },
+    "confirm": {
+      "button": "Confirmar asignación",
+      "confirming": "Confirmando…",
+      "needsEvaluation": "Evalúa el lote para poder confirmar una asignación.",
+      "reviewTitle": "Este lote requiere revisión",
+      "reviewAck": "Revisé los datos marcados y confirmo que la asignación es adecuada.",
+      "done": "Asignación confirmada: se reservó la capacidad del operador."
+    },
+    "reject": {
+      "button": "Rechazar propuesta",
+      "title": "¿Rechazar la propuesta?",
+      "reason": "Motivo del rechazo",
+      "confirm": "Sí, rechazar"
+    },
+    "inspection": {
+      "title": "Inspección humana",
+      "hint": "Obligatoria para excedentes alimentarios. El estado declarado no certifica inocuidad.",
+      "status": "Estado",
+      "note": "Observaciones",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "saving": "Guardando…"
+    },
+    "explanation": {
+      "title": "Explicación",
+      "source": "Generada a partir de las reglas",
+      "summary": "Se evaluaron {evaluated} destinos: {eligible} elegibles y {blocked} bloqueados.",
+      "recommendation": "Se recomienda {operator} ({route}) con {score} puntos de 100.",
+      "rankedBy": {
+        "food_priority": "Aunque otra opción tiene más puntos, la recuperación alimentaria tiene prioridad sobre el aprovechamiento orgánico.",
+        "best_score": "Es la opción con mayor puntuación dentro de su ruta.",
+        "only_option": "Es el único destino que cumple todas las restricciones."
+      },
+      "none": "Con las restricciones actuales no hay un destino elegible para este lote.",
+      "why": "Por qué este destino",
+      "pending": "Antes de confirmar",
+      "closedRoutes": "Rutas cerradas",
+      "restrictions": "Restricciones que excluyeron destinos",
+      "timesExcluded": "{count} destino(s)",
+      "review": "Datos a revisar",
+      "disclaimer": "Una recomendación no es un resultado: requiere confirmación humana y aceptación del receptor."
+    },
+    "current": {
+      "title": "Asignación confirmada",
+      "operator": "Operador",
+      "quantity": "Cantidad asignada",
+      "score": "Puntuación",
+      "confirmedAt": "Confirmada"
+    },
+    "done": {
+      "evaluate": "Evaluación actualizada con las reglas vigentes.",
+      "inspection": "Inspección registrada.",
+      "reject": "Propuesta rechazada. El lote puede volver a evaluarse."
+    }
   }
 }

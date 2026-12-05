@@ -285,7 +285,8 @@
       "cancelHint": "Its proposals will be closed and any reserved capacity released. This cannot be undone.",
       "cancelReason": "Cancellation reason",
       "confirmCancel": "Yes, cancel lot",
-      "keep": "No, keep it"
+      "keep": "No, keep it",
+      "allocate": "Evaluate and allocate"
     }
   },
   "operators": {
@@ -331,5 +332,108 @@
     "banner": "Simulated data: everything you see is fictitious and for demonstration only.",
     "noticeOwn": "Your data. Operators are demo (fictitious).",
     "noticeSimulated": "Simulated data mode: lots, operators and history are fictitious."
+  },
+  "allocation": {
+    "inbox": {
+      "count": "{count} lots to allocate",
+      "empty": "No lots are waiting for allocation.",
+      "open": "Open",
+      "inspectionPending": "Inspection pending",
+      "groups": {
+        "pending_review": "Need review",
+        "proposed": "With a proposal",
+        "evaluated": "Evaluated, no destination",
+        "draft": "Not evaluated",
+        "rejected": "Rejected"
+      }
+    },
+    "back": "Allocation",
+    "viewLot": "View lot",
+    "notOpen": "This lot no longer accepts allocation changes.",
+    "evaluate": "Evaluate and propose",
+    "reevaluate": "Re-evaluate",
+    "evaluating": "Evaluating…",
+    "previewNotice": "Preview: this lot has not been evaluated yet. This is what the rules engine would compute with the current data.",
+    "rulesVersion": "Rules {version} · evaluated on {date}",
+    "routes": {
+      "title": "Evaluated routes",
+      "open": "Viable",
+      "closed": "Blocked",
+      "pending": "Pending requirements"
+    },
+    "eligible": {
+      "title": "Eligible destinations",
+      "hint": "Sorted by route priority and score.",
+      "none": "No destination meets the mandatory restrictions.",
+      "recommended": "Recommended",
+      "available": "Available: {kg}",
+      "score": "Score",
+      "outOf": "of 100",
+      "parts": {
+        "compatibility": "Compatibility",
+        "capacity": "Capacity",
+        "urgency": "Urgency",
+        "logistics": "Logistics"
+      },
+      "weights": "Score = 0.40·C + 0.25·K + 0.20·U + 0.15·L. Initial design weights, not validated with real operators."
+    },
+    "blocked": {
+      "title": "Blocked destinations",
+      "none": "No destination was blocked."
+    },
+    "confirm": {
+      "button": "Confirm allocation",
+      "confirming": "Confirming…",
+      "needsEvaluation": "Evaluate the lot to be able to confirm an allocation.",
+      "reviewTitle": "This lot needs review",
+      "reviewAck": "I reviewed the flagged data and confirm the allocation is appropriate.",
+      "done": "Allocation confirmed: the operator's capacity was reserved."
+    },
+    "reject": {
+      "button": "Reject proposal",
+      "title": "Reject the proposal?",
+      "reason": "Rejection reason",
+      "confirm": "Yes, reject"
+    },
+    "inspection": {
+      "title": "Human inspection",
+      "hint": "Mandatory for food surplus. The declared condition does not certify food safety.",
+      "status": "Status",
+      "note": "Notes",
+      "approve": "Approve",
+      "reject": "Reject",
+      "saving": "Saving…"
+    },
+    "explanation": {
+      "title": "Explanation",
+      "source": "Generated from the rules",
+      "summary": "{evaluated} destinations evaluated: {eligible} eligible and {blocked} blocked.",
+      "recommendation": "{operator} ({route}) is recommended with {score} points out of 100.",
+      "rankedBy": {
+        "food_priority": "Even though another option scores higher, food recovery takes priority over organic recovery.",
+        "best_score": "It is the highest-scoring option within its route.",
+        "only_option": "It is the only destination that meets every restriction."
+      },
+      "none": "With the current restrictions there is no eligible destination for this lot.",
+      "why": "Why this destination",
+      "pending": "Before confirming",
+      "closedRoutes": "Closed routes",
+      "restrictions": "Restrictions that excluded destinations",
+      "timesExcluded": "{count} destination(s)",
+      "review": "Data to review",
+      "disclaimer": "A recommendation is not a result: it requires human confirmation and the receiver's acceptance."
+    },
+    "current": {
+      "title": "Confirmed allocation",
+      "operator": "Operator",
+      "quantity": "Assigned quantity",
+      "score": "Score",
+      "confirmedAt": "Confirmed"
+    },
+    "done": {
+      "evaluate": "Evaluation updated with the current rules.",
+      "inspection": "Inspection recorded.",
+      "reject": "Proposal rejected. The lot can be evaluated again."
+    }
   }
 }

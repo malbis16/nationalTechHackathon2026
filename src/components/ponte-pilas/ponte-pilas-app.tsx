@@ -115,6 +115,15 @@ const navBtnClass = (active: boolean) =>
   active
     ? "bottom-nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#265820] dark:text-[#d7f36f] font-bold text-[11px] bg-[#f5fdcd] dark:bg-[#244029] transition-colors"
     : "bottom-nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#3d5943] dark:text-[#b8ccb9] font-semibold text-[11px] transition-colors";
+const desktopNavClass = (active: boolean) =>
+  active
+    ? "min-h-[40px] px-3.5 rounded-xl text-sm font-bold bg-[#d7f36f] text-[#14301a] transition-colors"
+    : "min-h-[40px] px-3.5 rounded-xl text-sm font-semibold text-[#3d5943] dark:text-[#b8ccb9] hover:bg-[#e4f1c5]/60 dark:hover:bg-[#1c3521] hover:text-[#14301a] dark:hover:text-[#f2f7f0] transition-colors";
+const DESKTOP_NAV: { view: View; label: string }[] = [
+  { view: "home", label: "Inicio" },
+  { view: "map", label: "Puntos" },
+  { view: "settings", label: "Configuración" },
+];
 const drawerItemClass = (active: boolean) =>
   active
     ? "drawer-nav-item w-full min-h-[48px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-bold text-[#14301a] dark:text-[#f2f7f0] bg-[#e4f1c5] dark:bg-[#244029] transition-colors"
@@ -186,7 +195,7 @@ function CampaignImages({ images, onOpen }: { images: CampaignImage[]; onOpen: (
           type="button"
           onClick={() => onOpen(index)}
           aria-label={`Ver imagen ${index + 1} de ${images.length}: ${image.alt}`}
-          className={`${single ? "w-full" : "w-[78%] shrink-0 snap-start"} block rounded-xl overflow-hidden border border-[#b6de44]/60 dark:border-[#2f5737] bg-white dark:bg-[#0f1f12]`}
+          className={`${single ? "w-full md:w-1/2" : "w-[78%] md:w-[calc(50%-5px)] shrink-0 snap-start"} block rounded-xl overflow-hidden border border-[#b6de44]/60 dark:border-[#2f5737] bg-white dark:bg-[#0f1f12]`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={image.src} alt={image.alt} loading="lazy" className="w-full h-auto block" />
@@ -335,6 +344,13 @@ export function PontePilasApp() {
     navigateTo("map");
     setMapViewMode("map");
   };
+  /** On large screens the list sits beside the map: bring the chosen point into view. */
+  const selectPointFromMap = (pointId: string) => {
+    setSelectedPointId(pointId);
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      document.getElementById(`point-list-${pointId}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  };
   const mapPoint = filteredPoints.find((p) => p.id === selectedPointId) || filteredPoints[0];
 
   /* ---- campaign modal ---- */
@@ -361,6 +377,23 @@ export function PontePilasApp() {
     sheet.open();
   };
 
+  /* ---- Escape closes the open panel (keyboard users on desktop) ---- */
+  const anyPanelOpen = sheet.mounted || modal.mounted || drawer.mounted;
+  const { close: closeSheet } = sheet;
+  const { close: closeModal } = modal;
+  const { close: closeDrawer } = drawer;
+  useEffect(() => {
+    if (!anyPanelOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      closeSheet();
+      closeModal();
+      closeDrawer();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [anyPanelOpen, closeSheet, closeModal, closeDrawer]);
+
   const copyTrackingCode = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
@@ -381,7 +414,7 @@ export function PontePilasApp() {
           <section
             id="splash-screen"
             onClick={finishSplash}
-            className={`fixed inset-0 z-50 max-w-[480px] mx-auto bg-[#f5fdcd] flex flex-col items-center justify-between px-6 py-12 cursor-pointer transition-opacity duration-500 ${
+            className={`fixed inset-0 z-50 bg-[#f5fdcd] flex flex-col items-center justify-between px-6 py-12 cursor-pointer transition-opacity duration-500 ${
               splash === "fading" ? "opacity-0 pointer-events-none" : ""
             }`}
           >
@@ -410,8 +443,9 @@ export function PontePilasApp() {
         {/* STICKY HEADER */}
         <header
           id="main-header"
-          className="sticky top-0 z-30 bg-[#fafbf7]/95 dark:bg-[#0f1f12]/95 backdrop-blur-md border-b border-[#e2e8d8] dark:border-[#244029] px-4 py-2.5 flex items-center justify-between transition-colors"
+          className="sticky top-0 z-30 bg-[#fafbf7]/95 dark:bg-[#0f1f12]/95 backdrop-blur-md border-b border-[#e2e8d8] dark:border-[#244029] transition-colors"
         >
+          <div className="mx-auto w-full max-w-6xl px-4 md:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => navigateTo("home")}
@@ -422,12 +456,28 @@ export function PontePilasApp() {
               <Svg html={BRAND_LOGO_HEADER} className="contents" />
             </div>
           </button>
+          <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-1 mr-auto ml-4">
+            {DESKTOP_NAV.map(({ view, label }) => (
+              <button
+                key={view}
+                type="button"
+                aria-current={currentView === view ? "page" : undefined}
+                onClick={() => {
+                  navigateTo(view);
+                  if (view === "settings") syncSettingsForm(user);
+                }}
+                className={desktopNavClass(currentView === view)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => navigateTo("map")}
               title="Ver mapa de puntos"
-              className="min-h-[44px] px-3 rounded-xl bg-[#e4f1c5] dark:bg-[#1c3521] text-[#14301a] dark:text-[#d7f36f] font-bold text-xs flex items-center gap-1.5 hover:bg-[#d7f36f] dark:hover:bg-[#24462b] transition-colors"
+              className="md:hidden min-h-[44px] px-3 rounded-xl bg-[#e4f1c5] dark:bg-[#1c3521] text-[#14301a] dark:text-[#d7f36f] font-bold text-xs flex items-center gap-1.5 hover:bg-[#d7f36f] dark:hover:bg-[#24462b] transition-colors"
             >
               <IconPin className="w-4 h-4 shrink-0" />
               <span>Mapa</span>
@@ -446,16 +496,17 @@ export function PontePilasApp() {
               </svg>
             </button>
           </div>
+          </div>
         </header>
 
         <main className="flex-1 flex flex-col">
           {/* 2. HOME WITH NOTICES */}
           {currentView === "home" && (
-            <section id="view-home" className="view-section px-4 pt-4 pb-24 space-y-5">
+            <section id="view-home" className="view-section mx-auto w-full max-w-6xl px-4 md:px-6 lg:px-8 pt-4 md:pt-8 pb-24 md:pb-12 space-y-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#3d5943] dark:text-[#b8ccb9]">Santa Cruz de la Sierra</p>
-                  <h1 className="text-xl font-extrabold text-[#14301a] dark:text-[#f2f7f0] leading-tight">
+                  <h1 className="text-xl md:text-3xl font-extrabold text-[#14301a] dark:text-[#f2f7f0] leading-tight">
                     Hola, <span id="home-user-name">{displayName}</span>
                   </h1>
                 </div>
@@ -483,9 +534,10 @@ export function PontePilasApp() {
                 </button>
               </div>
 
-              <div id="home-feed-container" className="space-y-4">
-                {(homeFilter === "all" || homeFilter === "campaign") &&
-                  APP_DATA.campaigns.map((camp) => (
+              <div id="home-feed-container" className="space-y-4 md:space-y-6">
+                {(homeFilter === "all" || homeFilter === "campaign") && (
+                  <div className="grid gap-4 md:grid-cols-2 md:gap-5 items-start">
+                  {APP_DATA.campaigns.map((camp) => (
                     <article
                       key={camp.id}
                       className="rounded-2xl bg-[#f5fdcd] dark:bg-[#1a331f] border border-[#b6de44] dark:border-[#2f5737] p-4 shadow-sm space-y-3.5"
@@ -551,6 +603,8 @@ export function PontePilasApp() {
                       />
                     </article>
                   ))}
+                  </div>
+                )}
 
                 {(homeFilter === "all" || homeFilter === "point") && (
                   <>
@@ -566,10 +620,11 @@ export function PontePilasApp() {
                         </button>
                       </div>
                     )}
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 md:gap-5">
                     {APP_DATA.points.map((pt) => {
                       const isOpen = pt.status === "open";
                       return (
-                        <article key={pt.id} className="card-brand p-4 space-y-3">
+                        <article key={pt.id} className="card-brand p-4 flex flex-col gap-3">
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#265820] dark:text-[#87b92a]">
@@ -578,11 +633,11 @@ export function PontePilasApp() {
                               <h3 className="text-base font-extrabold text-[#14301a] dark:text-[#f2f7f0] leading-snug">{pt.name}</h3>
                             </div>
                             {isOpen ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#d7f36f] text-[#14301a]">
+                              <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#d7f36f] text-[#14301a]">
                                 <span className="w-2 h-2 rounded-full bg-[#265820]"></span> {pt.statusText}
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#fff3eb] text-[#d95d1e] border border-[#f5b995]">
+                              <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#fff3eb] text-[#d95d1e] border border-[#f5b995]">
                                 <span className="w-2 h-2 rounded-full bg-[#d95d1e]"></span> {pt.statusText}
                               </span>
                             )}
@@ -600,7 +655,7 @@ export function PontePilasApp() {
                             <WasteChips keys={pt.wastes} />
                           </div>
 
-                          <div className="pt-1 flex items-center gap-2">
+                          <div className="pt-1 mt-auto flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => focusPointOnMap(pt.id)}
@@ -619,6 +674,7 @@ export function PontePilasApp() {
                         </article>
                       );
                     })}
+                    </div>
                   </>
                 )}
               </div>
@@ -628,13 +684,14 @@ export function PontePilasApp() {
           {/* 4. MAP ("PUNTOS PONTE PILAS") */}
           {currentView === "map" && (
             <section id="view-map" className="view-section flex-1 flex flex-col">
-              <div className="px-4 pt-3 pb-2.5 bg-[#fafbf7] dark:bg-[#0f1f12] border-b border-[#e2e8d8] dark:border-[#244029] space-y-2.5">
+              <div className="bg-[#fafbf7] dark:bg-[#0f1f12] border-b border-[#e2e8d8] dark:border-[#244029]">
+              <div className="mx-auto w-full max-w-6xl px-4 md:px-6 lg:px-8 pt-3 md:pt-6 pb-2.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h1 className="text-lg font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Puntos Ponte Pilas</h1>
+                    <h1 className="text-lg md:text-2xl font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Puntos Ponte Pilas</h1>
                     <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Toca un marcador en los anillos de Santa Cruz</p>
                   </div>
-                  <div className="inline-flex rounded-xl p-1 bg-[#e4f1c5]/70 dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029]">
+                  <div className="lg:hidden inline-flex rounded-xl p-1 bg-[#e4f1c5]/70 dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029]">
                     <button type="button" id="btn-mode-map" onClick={() => setMapViewMode("map")} className={modeBtnClass(mapViewMode === "map")}>
                       Mapa
                     </button>
@@ -662,10 +719,14 @@ export function PontePilasApp() {
                   </button>
                 </div>
               </div>
+              </div>
 
-              {mapViewMode === "map" && (
-                <div id="map-canvas-wrapper" className="relative flex-1 min-h-[470px] bg-[#edf3e4] dark:bg-[#0c1a0f] overflow-hidden select-none">
-                  <SczMap points={filteredPoints} selectedPointId={mapPoint?.id ?? ""} onSelect={setSelectedPointId} />
+              <div className="flex-1 flex flex-col lg:flex-row lg:items-start lg:gap-6 mx-auto w-full max-w-6xl lg:px-8 lg:py-6">
+                <div
+                  id="map-canvas-wrapper"
+                  className={`${mapViewMode === "map" ? "block" : "hidden"} lg:block relative flex-1 min-h-[470px] lg:min-h-0 lg:h-[calc(100dvh-230px)] lg:max-h-[680px] lg:rounded-2xl lg:border lg:border-[#e2e8d8] dark:lg:border-[#244029] bg-[#edf3e4] dark:bg-[#0c1a0f] overflow-hidden select-none`}
+                >
+                  <SczMap points={filteredPoints} selectedPointId={mapPoint?.id ?? ""} onSelect={selectPointFromMap} />
 
                   <div className="absolute top-3 left-3 bg-white/90 dark:bg-[#162b1a]/90 backdrop-blur-sm border border-[#e2e8d8] dark:border-[#244029] rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-3 text-[11px] font-semibold">
                     <span className="flex items-center gap-1.5 text-[#14301a] dark:text-[#f2f7f0]">
@@ -676,7 +737,7 @@ export function PontePilasApp() {
                     </span>
                   </div>
 
-                  <div id="map-selected-card" className="absolute bottom-3 left-3 right-3 card-brand p-4 shadow-xl transition-all duration-300">
+                  <div id="map-selected-card" className="lg:hidden absolute bottom-3 left-3 right-3 md:right-auto md:w-[360px] card-brand p-4 shadow-xl transition-all duration-300">
                     {!mapPoint ? (
                       <p className="text-xs font-bold text-center text-[#3d5943]">No hay puntos con ese filtro.</p>
                     ) : (
@@ -715,20 +776,36 @@ export function PontePilasApp() {
                     )}
                   </div>
                 </div>
-              )}
 
-              {mapViewMode === "list" && (
-                <div id="map-list-wrapper" className="px-4 py-4 pb-24 space-y-3">
+                <div
+                  id="map-list-wrapper"
+                  className={`${mapViewMode === "list" ? "block" : "hidden"} lg:block px-4 md:px-6 lg:px-0 py-4 lg:py-0 pb-24 lg:pb-0 lg:w-[380px] lg:shrink-0 lg:h-[calc(100dvh-230px)] lg:max-h-[680px] lg:overflow-y-auto`}
+                >
+                  <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1">
+                  {filteredPoints.length === 0 && (
+                    <p className="text-xs font-bold text-center text-[#3d5943] py-6">No hay puntos con ese filtro.</p>
+                  )}
                   {filteredPoints.map((pt) => {
                     const isOpen = pt.status === "open";
+                    const selected = pt.id === mapPoint?.id;
                     return (
-                      <div key={pt.id} className="card-brand p-4 space-y-3">
+                      <div
+                        key={pt.id}
+                        id={`point-list-${pt.id}`}
+                        className={`card-brand p-4 space-y-3 ${selected ? "lg:outline-2 lg:outline-solid lg:outline-[#265820] dark:lg:outline-[#b6de44]" : ""}`}
+                      >
                         <div className="flex items-start justify-between gap-2">
-                          <div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPointId(pt.id)}
+                            aria-pressed={selected}
+                            title="Ubicar en el mapa"
+                            className="text-left lg:cursor-pointer"
+                          >
                             <span className="text-[11px] font-extrabold uppercase text-[#265820] dark:text-[#87b92a]">{pt.barrio}</span>
                             <h3 className="text-base font-extrabold text-[#14301a] dark:text-[#f2f7f0]">{pt.name}</h3>
                             <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] mt-0.5">{pt.address}</p>
-                          </div>
+                          </button>
                           <span
                             className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${
                               isOpen ? "bg-[#d7f36f] text-[#14301a]" : "bg-[#fff3eb] text-[#d95d1e]"
@@ -750,14 +827,15 @@ export function PontePilasApp() {
                       </div>
                     );
                   })}
+                  </div>
                 </div>
-              )}
+              </div>
             </section>
           )}
 
           {/* 3B. SETTINGS */}
           {currentView === "settings" && (
-            <section id="view-settings" className="view-section px-4 pt-5 pb-24 space-y-5">
+            <section id="view-settings" className="view-section mx-auto w-full max-w-2xl px-4 md:px-6 pt-5 md:pt-8 pb-24 md:pb-12 space-y-5">
               <div>
                 <h1 className="text-xl font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Configuración</h1>
                 <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] mt-0.5">
@@ -906,7 +984,7 @@ export function PontePilasApp() {
         {/* BOTTOM TAB BAR */}
         <nav
           aria-label="Navegación rápida"
-          className="sticky bottom-0 z-20 bg-[#ffffff]/95 dark:bg-[#162b1a]/95 backdrop-blur-md border-t border-[#e2e8d8] dark:border-[#244029] px-3 py-1.5 grid grid-cols-3 gap-1"
+          className="md:hidden sticky bottom-0 z-20 bg-[#ffffff]/95 dark:bg-[#162b1a]/95 backdrop-blur-md border-t border-[#e2e8d8] dark:border-[#244029] px-3 py-1.5 grid grid-cols-3 gap-1"
         >
           <button type="button" onClick={() => navigateTo("home")} className={navBtnClass(currentView === "home")}>
             <IconHome className="w-5 h-5" />
@@ -1002,7 +1080,7 @@ export function PontePilasApp() {
           <div id="point-sheet-overlay" className="fixed inset-0 z-40">
             <div onClick={sheet.close} className={`sheet-backdrop fixed inset-0 bg-black/55 ${sheet.shown ? "" : "opacity-0"}`}></div>
             <div
-              className={`sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto max-h-[91dvh] bg-[#fafbf7] dark:bg-[#0f1f12] rounded-t-3xl border-t border-[#e2e8d8] dark:border-[#244029] shadow-2xl flex flex-col ${
+              className={`sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] md:max-w-xl mx-auto max-h-[91dvh] bg-[#fafbf7] dark:bg-[#0f1f12] rounded-t-3xl border-t border-[#e2e8d8] dark:border-[#244029] shadow-2xl flex flex-col ${
                 sheet.shown ? "" : "translate-y-full"
               }`}
             >
@@ -1061,7 +1139,7 @@ export function PontePilasApp() {
             <div onClick={closeCampaignModal} className={`fixed inset-0 bg-black/55 transition-opacity ${modal.shown ? "" : "opacity-0"}`}></div>
             <div className="fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
               <div
-                className={`pointer-events-auto w-full max-w-[480px] max-h-[90dvh] bg-[#fafbf7] dark:bg-[#0f1f12] rounded-t-3xl sm:rounded-3xl border border-[#e2e8d8] dark:border-[#244029] shadow-2xl overflow-y-auto p-5 transform transition-all duration-250 ${
+                className={`pointer-events-auto w-full max-w-[480px] md:max-w-xl max-h-[90dvh] bg-[#fafbf7] dark:bg-[#0f1f12] rounded-t-3xl sm:rounded-3xl border border-[#e2e8d8] dark:border-[#244029] shadow-2xl overflow-y-auto p-5 transform transition-all duration-250 ${
                   modal.shown ? "" : "translate-y-6 opacity-0"
                 }`}
               >

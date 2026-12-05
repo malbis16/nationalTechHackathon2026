@@ -30,12 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Same viewport as the reference design (mobile app feel, no pinch zoom). */
+/** Responsive viewport; pinch zoom stays available for accessibility. */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: "#fafbf7",
 };

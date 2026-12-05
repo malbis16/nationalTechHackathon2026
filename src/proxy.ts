@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale, matchLocale } from "@/lib/i18n/config";
 
-/** Redirects locale-less paths (e.g. `/lots`) to `/<locale>/lots`. */
+/** Redirects locale-less paths (e.g. `/waste`) to `/<locale>/waste`. */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const first = pathname.split("/")[1] ?? "";

@@ -1,8 +1,6 @@
-import * as allocation from "@/features/allocation/allocation.service";
-import * as lots from "@/features/lots/lot.service";
 import * as operators from "@/features/operators/operator.service";
 import { createServiceContext, type ServiceContext } from "@/features/shared/service";
-import * as tracking from "@/features/tracking/tracking.service";
+import * as users from "@/features/users/user.service";
 import type { WorkspaceMode } from "@/data/workspaces";
 import { getRepository, getWorkspaceMode } from "@/lib/storage";
 
@@ -21,10 +19,8 @@ function bind<T extends Record<string, unknown>>(ctx: ServiceContext, module: T)
 /** Application services bound to a context, ready to be called from the UI. */
 export function createServices(ctx: ServiceContext) {
   return {
-    lots: bind(ctx, lots),
+    users: bind(ctx, users),
     operators: bind(ctx, operators),
-    allocation: bind(ctx, allocation),
-    tracking: bind(ctx, tracking),
   };
 }
 

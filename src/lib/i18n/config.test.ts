@@ -27,9 +27,9 @@ describe("i18n config", () => {
   });
 
   it("swaps the locale segment of a path", () => {
-    expect(switchLocalePath("/es/lots", "en")).toBe("/en/lots");
+    expect(switchLocalePath("/es/waste", "en")).toBe("/en/waste");
     expect(switchLocalePath("/en", "es")).toBe("/es");
-    expect(switchLocalePath("/lots", "en")).toBe("/en/lots");
+    expect(switchLocalePath("/waste", "en")).toBe("/en/waste");
   });
 
   it("keeps Spanish and English dictionaries in sync", () => {
@@ -41,18 +41,19 @@ describe("domain labels", () => {
   it("labels every enum value in both languages", async () => {
     const domain = await import("@/types/domain");
     const groups = {
-      lotType: domain.LOT_TYPES,
-      category: domain.LOT_CATEGORIES,
-      condition: domain.LOT_CONDITIONS,
-      separation: domain.SEPARATION_TYPES,
-      expiryDateType: domain.EXPIRY_DATE_TYPES,
-      humanInspection: domain.HUMAN_INSPECTION_STATUSES,
-      source: domain.DATA_SOURCES,
-      lotStatus: domain.LOT_STATUSES,
+      category: domain.WASTE_CATEGORIES,
+      subtype: domain.WASTE_SUBTYPES,
+      unit: domain.QUANTITY_UNITS,
+      condition: domain.WASTE_CONDITIONS,
+      itemStatus: domain.WASTE_ITEM_STATUSES,
+      deliveryMode: domain.DELIVERY_MODES,
+      requestStatus: domain.REQUEST_STATUSES,
+      confirmationType: domain.CONFIRMATION_TYPES,
+      groupStatus: domain.GROUP_STATUSES,
       operatorType: domain.OPERATOR_TYPES,
+      authorization: domain.AUTHORIZATION_STATUSES,
       availability: domain.OPERATOR_AVAILABILITY,
-      assignmentStatus: domain.ASSIGNMENT_STATUSES,
-      zone: domain.ZONES,
+      neighborhood: domain.NEIGHBORHOODS,
     } as const;
 
     for (const dict of [es, en]) {

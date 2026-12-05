@@ -1,10 +1,10 @@
 import { DEFAULT_WORKSPACE, isWorkspaceMode, type WorkspaceMode } from "@/data/workspaces";
 import type { KeyValueStorage } from "./local-storage-repository";
 
-export const MODE_KEY = "wasteflow:v2:mode";
+export const MODE_KEY = "wasteflow:v3:mode";
 const MODE_EVENT = "wasteflow:mode-change";
 
-export const prefixFor = (mode: WorkspaceMode) => `wasteflow:v2:${mode}`;
+export const prefixFor = (mode: WorkspaceMode) => `wasteflow:v3:${mode}`;
 
 export function readMode(storage: KeyValueStorage): WorkspaceMode {
   const value = storage.getItem(MODE_KEY);

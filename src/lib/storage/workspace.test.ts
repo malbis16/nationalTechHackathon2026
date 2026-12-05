@@ -26,30 +26,31 @@ describe("data workspaces", () => {
     expect(readMode(storage)).toBe("simulated");
   });
 
-  it("own workspace has no lots and demo operators with free capacity", async () => {
+  it("own workspace has one household, no waste and the demo destinations", async () => {
     const own = repoFor(storage, "own");
-    expect(await own.getLots()).toEqual([]);
-    expect(await own.getAssignments()).toEqual([]);
-    const operators = await own.getOperators();
+    expect((await own.list("users")).map((user) => user.id)).toEqual(["me"]);
+    expect(await own.list("wasteItems")).toEqual([]);
+    expect(await own.list("requests")).toEqual([]);
+    const operators = await own.list("operators");
     expect(operators.map((op) => op.id)).toEqual(demoOperators.map((op) => op.id));
-    expect(operators.every((op) => op.committedKg === 0 && op.isDemo)).toBe(true);
+    expect(operators.every((op) => op.isDemo)).toBe(true);
   });
 
-  it("simulated workspace holds the generated history", async () => {
+  it("simulated workspace holds several demo households and their waste", async () => {
     const simulated = repoFor(storage, "simulated");
-    expect((await simulated.getLots()).length).toBeGreaterThan(4);
-    expect((await simulated.getAssignments()).length).toBeGreaterThan(0);
+    expect((await simulated.list("users")).length).toBeGreaterThan(1);
+    expect((await simulated.list("wasteItems")).length).toBeGreaterThan(5);
   });
 
   it("keeps the two workspaces isolated", async () => {
     const own = repoFor(storage, "own");
     const simulated = repoFor(storage, "simulated");
-    const [demoLot] = await simulated.getLots();
+    const [demoItem] = await simulated.list("wasteItems");
 
-    await own.saveLot({ ...demoLot, id: "mine", source: "manual" });
+    await own.save("wasteItems", { ...demoItem, id: "mine", userId: "me", source: "manual" });
     await simulated.resetDemoData();
 
-    expect((await own.getLots()).map((lot) => lot.id)).toEqual(["mine"]);
-    expect((await simulated.getLots()).some((lot) => lot.id === "mine")).toBe(false);
+    expect((await own.list("wasteItems")).map((item) => item.id)).toEqual(["mine"]);
+    expect((await simulated.list("wasteItems")).some((item) => item.id === "mine")).toBe(false);
   });
 });

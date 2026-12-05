@@ -1,0 +1,1804 @@
+"use client";
+
+/**
+ * Ponte Pilas, citizen app of Santa Cruz de la Sierra: a faithful React port of the
+ * reference HTML (ponte_pilas_app_ciudadana_santa_cruz.html). Same screens, texts, data,
+ * classes and behavior: splash, home with notices, side menu, ring map, settings with
+ * night mode, delivery bottom sheet and campaign modals. The only addition: campaigns can
+ * show promotional images under them.
+ *
+ * Works the same in a desktop browser and on a phone, where it installs as an app (PWA).
+ */
+
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  APP_DATA,
+  BRAND_LOGO_HEADER,
+  BRAND_LOGO_SPLASH,
+  PRESET_AVATARS,
+  WASTE_META,
+  type Campaign,
+  type CampaignImage,
+  type WasteKey,
+} from "./data";
+
+/* =====================================================================
+   STATE AND LOCALSTORAGE PERSISTENCE (same key and shape as the reference)
+====================================================================== */
+const STORAGE_KEY = "ponte_pilas_scz_v1";
+
+type View = "home" | "map" | "settings";
+type User = { name: string; ci: string; avatarType: "preset" | "custom"; avatarValue: string };
+
+const DEFAULT_USER: User = { name: "", ci: "", avatarType: "preset", avatarValue: "av-pila" };
+
+function loadSaved(): { darkMode: boolean; user: User } {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { darkMode: Boolean(parsed.darkMode), user: { ...DEFAULT_USER, ...(parsed.user || {}) } };
+    }
+  } catch (err) {
+    console.warn("No se pudo leer localStorage:", err);
+  }
+  return { darkMode: false, user: DEFAULT_USER };
+}
+
+function persist(darkMode: boolean, user: User) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ darkMode, user }));
+  } catch (err) {
+    console.warn("No se pudo guardar en localStorage:", err);
+  }
+}
+
+/** Renders one of the reference's static SVG snippets (constants of this app, never user input). */
+function Svg({ html, className }: { html: string; className?: string }) {
+  return <span className={className ?? "contents"} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** Keeps a panel mounted while it animates out, like the reference's hidden + opacity classes. */
+function usePanel(closeMs: number) {
+  const [mounted, setMounted] = useState(false);
+  const [shown, setShown] = useState(false);
+  const open = useCallback(() => {
+    setMounted(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+  }, []);
+  const close = useCallback(() => {
+    setShown(false);
+    setTimeout(() => setMounted(false), closeMs);
+  }, [closeMs]);
+  return { mounted, shown, open, close };
+}
+
+/* =====================================================================
+   ICONS (same paths as the reference)
+====================================================================== */
+const IconX = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+const IconHome = ({ className }: { className: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    <polyline points="9 22 9 12 15 12 15 22" />
+  </svg>
+);
+const IconPin = ({ className }: { className: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+const GEAR_PATH =
+  "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z";
+const IconGear = ({ className }: { className: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="3" />
+    <path d={GEAR_PATH} />
+  </svg>
+);
+const IconCheck = ({ className, width = "2.6" }: { className: string; width?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+/* =====================================================================
+   BUTTON CLASSES THAT SWITCH WITH STATE (copied from the reference)
+====================================================================== */
+const navBtnClass = (active: boolean) =>
+  active
+    ? "bottom-nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#265820] dark:text-[#d7f36f] font-bold text-[11px] bg-[#f5fdcd] dark:bg-[#244029] transition-colors"
+    : "bottom-nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#3d5943] dark:text-[#b8ccb9] font-semibold text-[11px] transition-colors";
+const drawerItemClass = (active: boolean) =>
+  active
+    ? "drawer-nav-item w-full min-h-[48px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-bold text-[#14301a] dark:text-[#f2f7f0] bg-[#e4f1c5] dark:bg-[#244029] transition-colors"
+    : "drawer-nav-item w-full min-h-[48px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-bold text-[#14301a] dark:text-[#f2f7f0] hover:bg-[#e4f1c5]/50 dark:hover:bg-[#162b1a] transition-colors";
+const homeFilterClass = (active: boolean) =>
+  active
+    ? "home-filter-btn min-h-[44px] px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-[#265820] text-white dark:bg-[#b6de44] dark:text-[#0f1f12]"
+    : "home-filter-btn min-h-[44px] px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-white dark:bg-[#162b1a] text-[#14301a] dark:text-[#f2f7f0] border border-[#e2e8d8] dark:border-[#244029]";
+const wasteFilterClass = (active: boolean) =>
+  active
+    ? "waste-filter-btn min-h-[44px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-[#265820] text-white dark:bg-[#b6de44] dark:text-[#0f1f12]"
+    : "waste-filter-btn min-h-[44px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-white dark:bg-[#162b1a] text-[#14301a] dark:text-[#f2f7f0] border border-[#e2e8d8] dark:border-[#244029] flex items-center gap-1.5";
+const modeBtnClass = (active: boolean) =>
+  active
+    ? "min-h-[38px] px-3 rounded-lg text-xs font-bold bg-[#265820] text-white dark:bg-[#b6de44] dark:text-[#0f1f12] transition-all"
+    : "min-h-[38px] px-3 rounded-lg text-xs font-bold text-[#14301a] dark:text-[#f2f7f0] transition-all";
+const segBtnClass = (active: boolean) =>
+  active
+    ? "min-h-[46px] rounded-xl text-xs font-extrabold bg-[#265820] text-white dark:bg-[#b6de44] dark:text-[#0f1f12] shadow-sm transition-all"
+    : "min-h-[46px] rounded-xl text-xs font-bold text-[#14301a] dark:text-[#f2f7f0] transition-all";
+
+/* =====================================================================
+   SHARED PIECES
+====================================================================== */
+function WasteChips({ keys }: { keys: WasteKey[] }) {
+  return (
+    <>
+      {keys.map((key) => {
+        const meta = WASTE_META[key];
+        if (!meta) return null;
+        return (
+          <span
+            key={key}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#e4f1c5] text-[#14301a]"
+          >
+            <Svg html={meta.svg} />
+            <span>{meta.short}</span>
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+function AvatarView({ user }: { user: User }) {
+  if (user.avatarType === "custom" && user.avatarValue) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={user.avatarValue} alt="Foto de perfil" className="w-full h-full object-cover" />;
+  }
+  const preset = PRESET_AVATARS.find((a) => a.id === user.avatarValue) || PRESET_AVATARS[2];
+  return <Svg html={preset.svg} className="contents" />;
+}
+
+/**
+ * Promotional images under a campaign (the one addition to the reference): one image
+ * fills the width, several scroll sideways. Tapping one opens it full size.
+ */
+function CampaignImages({ images, onOpen }: { images: CampaignImage[]; onOpen: (index: number) => void }) {
+  if (!images || images.length === 0) return null;
+  const single = images.length === 1;
+  return (
+    <div
+      className={`flex gap-2.5 ${single ? "" : "overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-1 px-1 pb-1"}`}
+      aria-label="Imágenes promocionales de la campaña"
+    >
+      {images.map((image, index) => (
+        <button
+          key={index}
+          type="button"
+          onClick={() => onOpen(index)}
+          aria-label={`Ver imagen ${index + 1} de ${images.length}: ${image.alt}`}
+          className={`${single ? "w-full" : "w-[78%] shrink-0 snap-start"} block rounded-xl overflow-hidden border border-[#b6de44]/60 dark:border-[#2f5737] bg-white dark:bg-[#0f1f12]`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image.src} alt={image.alt} loading="lazy" className="w-full h-auto block" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* =====================================================================
+   APP
+====================================================================== */
+type ModalContent =
+  | { kind: "detail"; campaignId: string }
+  | { kind: "volunteer"; campaignId: string }
+  | { kind: "volunteer-done"; name: string; barrio: string; avail: string }
+  | { kind: "image"; campaignId: string; index: number };
+
+type SheetSuccess = {
+  trackingCode: string;
+  citizenName: string;
+  citizenCI: string;
+  wasteType: string;
+  quantity: string;
+  modeSummary: ReactNode;
+  isHazardous: boolean;
+};
+
+type Toast = { id: number; message: string; visible: boolean };
+
+export function PontePilasApp() {
+  /* ---- global state ---- */
+  const [currentView, setCurrentView] = useState<View>("home");
+  const [homeFilter, setHomeFilter] = useState<"all" | "campaign" | "point">("all");
+  const [wasteFilter, setWasteFilterState] = useState<"all" | WasteKey>("all");
+  const [mapViewMode, setMapViewMode] = useState<"map" | "list">("map");
+  const [selectedPointId, setSelectedPointId] = useState("pt-equipetrol");
+  const [darkMode, setDarkMode] = useState(false);
+  const [user, setUser] = useState<User>(DEFAULT_USER);
+  const [cfgName, setCfgName] = useState("");
+  const [cfgCI, setCfgCI] = useState("");
+
+  /* ---- splash ---- */
+  const [splash, setSplash] = useState<"shown" | "fading" | "gone">("shown");
+  const finishSplash = useCallback(() => {
+    setSplash((s) => {
+      if (s !== "shown") return s;
+      setTimeout(() => setSplash("gone"), 480);
+      return "fading";
+    });
+  }, []);
+
+  /* ---- toasts ---- */
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastId = useRef(0);
+  const showToast = useCallback((message: string) => {
+    const id = ++toastId.current;
+    setToasts((list) => [...list, { id, message, visible: false }]);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => setToasts((list) => list.map((t) => (t.id === id ? { ...t, visible: true } : t)))),
+    );
+    setTimeout(() => {
+      setToasts((list) => list.map((t) => (t.id === id ? { ...t, visible: false } : t)));
+      setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 280);
+    }, 2600);
+  }, []);
+
+  /* ---- init: load localStorage, then the splash leaves after 2 s ---- */
+  useEffect(() => {
+    const saved = loadSaved();
+    // Browser storage is only readable after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDarkMode(saved.darkMode);
+    setUser(saved.user);
+    setCfgName(saved.user.name);
+    setCfgCI(saved.user.ci);
+    const timer = setTimeout(finishSplash, 2000);
+    return () => clearTimeout(timer);
+  }, [finishSplash]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
+
+  /* ---- navigation ---- */
+  const navigateTo = useCallback((view: View) => {
+    setCurrentView(view);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  /* ---- user / settings sync ---- */
+  const syncSettingsForm = (u: User) => {
+    setCfgName(u.name);
+    setCfgCI(u.ci);
+  };
+  const displayName = user.name.trim() || "Ciudadano/a";
+  const displayCI = user.ci.trim() ? `CI: ${user.ci.trim()}` : "CI: Sin registrar";
+
+  const toggleDarkMode = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+    persist(next, user);
+    showToast(next ? "Modo noche activado" : "Modo día activado");
+  };
+
+  const selectPresetAvatar = (avatarId: string) => setUser((u) => ({ ...u, avatarType: "preset", avatarValue: avatarId }));
+
+  const handleAvatarUpload = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setUser((u) => ({ ...u, avatarType: "custom", avatarValue: String(e.target?.result ?? "") }));
+      showToast("Imagen cargada. Presiona Guardar para conservarla.");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const saveSettings = (event: FormEvent) => {
+    event.preventDefault();
+    const next = { ...user, name: cfgName.trim(), ci: cfgCI.trim() };
+    setUser(next);
+    persist(darkMode, next);
+    syncSettingsForm(next);
+    showToast("Configuración guardada correctamente");
+  };
+
+  /* ---- drawer ---- */
+  const drawer = usePanel(280);
+  const goFromDrawer = (view: View) => {
+    drawer.close();
+    navigateTo(view);
+    if (view === "settings") syncSettingsForm(user);
+  };
+
+  /* ---- map ---- */
+  const filteredPoints =
+    wasteFilter === "all" ? APP_DATA.points : APP_DATA.points.filter((p) => p.wastes.includes(wasteFilter));
+  const setWasteFilter = (key: "all" | WasteKey) => {
+    setWasteFilterState(key);
+    const filtered = key === "all" ? APP_DATA.points : APP_DATA.points.filter((p) => p.wastes.includes(key));
+    if (filtered.length > 0 && !filtered.some((p) => p.id === selectedPointId)) setSelectedPointId(filtered[0].id);
+  };
+  const focusPointOnMap = (pointId: string) => {
+    setSelectedPointId(pointId);
+    setWasteFilterState("all");
+    navigateTo("map");
+    setMapViewMode("map");
+  };
+  const mapPoint = filteredPoints.find((p) => p.id === selectedPointId) || filteredPoints[0];
+
+  /* ---- campaign modal ---- */
+  const modal = usePanel(240);
+  const [modalContent, setModalContent] = useState<ModalContent | null>(null);
+  const openCampaignModal = (content: ModalContent) => {
+    setModalContent(content);
+    if (!modal.mounted) modal.open();
+  };
+  const closeCampaignModal = () => modal.close();
+
+  /* ---- point sheet ---- */
+  const sheet = usePanel(320);
+  const [sheetPointId, setSheetPointId] = useState("pt-equipetrol");
+  const [deliveryMode, setDeliveryMode] = useState<"dropoff" | "pickup">("dropoff");
+  const [sheetKey, setSheetKey] = useState(0);
+  const [sheetSuccess, setSheetSuccess] = useState<SheetSuccess | null>(null);
+
+  const openPointSheet = (pointId: string | null) => {
+    setSheetPointId(pointId || selectedPointId || APP_DATA.points[0].id);
+    setDeliveryMode("dropoff");
+    setSheetSuccess(null);
+    setSheetKey((k) => k + 1);
+    sheet.open();
+  };
+
+  const copyTrackingCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast(`Código ${code} copiado al portapapeles`);
+    } catch {
+      showToast(`Código: ${code}`);
+    }
+  };
+
+  /* =====================================================================
+     RENDER
+  ====================================================================== */
+  return (
+    <div className="pp-root antialiased selection:bg-[#d7f36f] selection:text-[#14301a]">
+      <div id="app-shell">
+        {/* 1. SPLASH SCREEN */}
+        {splash !== "gone" && (
+          <section
+            id="splash-screen"
+            onClick={finishSplash}
+            className={`fixed inset-0 z-50 max-w-[480px] mx-auto bg-[#f5fdcd] flex flex-col items-center justify-between px-6 py-12 cursor-pointer transition-opacity duration-500 ${
+              splash === "fading" ? "opacity-0 pointer-events-none" : ""
+            }`}
+          >
+            <div className="w-full flex justify-end">
+              <span className="text-xs font-semibold tracking-wide uppercase text-[#3d5943] bg-[#e4f1c5] px-3 py-1.5 rounded-full">
+                Santa Cruz de la Sierra
+              </span>
+            </div>
+            <div className="flex flex-col items-center text-center my-auto">
+              <div className="animate-mascot mb-4 drop-shadow-sm" id="splash-logo-container">
+                <Svg html={BRAND_LOGO_SPLASH} className="block" />
+              </div>
+              <p className="mt-3 text-sm font-semibold text-[#3d5943] max-w-[260px]">
+                Acopio y recojo ciudadano de residuos especiales
+              </p>
+            </div>
+            <div className="w-full max-w-[240px] flex flex-col items-center gap-2.5">
+              <div className="w-full h-2.5 bg-[#e4f1c5] rounded-full overflow-hidden p-0.5 border border-[#b6de44]/40">
+                <div className="h-full bg-[#265820] rounded-full animate-progress"></div>
+              </div>
+              <span className="text-xs font-semibold text-[#3d5943]">Cargando puntos de acopio...</span>
+            </div>
+          </section>
+        )}
+
+        {/* STICKY HEADER */}
+        <header
+          id="main-header"
+          className="sticky top-0 z-30 bg-[#fafbf7]/95 dark:bg-[#0f1f12]/95 backdrop-blur-md border-b border-[#e2e8d8] dark:border-[#244029] px-4 py-2.5 flex items-center justify-between transition-colors"
+        >
+          <button
+            type="button"
+            onClick={() => navigateTo("home")}
+            aria-label="Ir al inicio de Ponte Pilas"
+            className="flex items-center gap-2 text-left min-h-[44px] focus:outline-none"
+          >
+            <div id="header-logo-container" className="flex items-center">
+              <Svg html={BRAND_LOGO_HEADER} className="contents" />
+            </div>
+          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => navigateTo("map")}
+              title="Ver mapa de puntos"
+              className="min-h-[44px] px-3 rounded-xl bg-[#e4f1c5] dark:bg-[#1c3521] text-[#14301a] dark:text-[#d7f36f] font-bold text-xs flex items-center gap-1.5 hover:bg-[#d7f36f] dark:hover:bg-[#24462b] transition-colors"
+            >
+              <IconPin className="w-4 h-4 shrink-0" />
+              <span>Mapa</span>
+            </button>
+            <button
+              type="button"
+              id="menu-btn"
+              onClick={drawer.open}
+              aria-label="Abrir menú principal"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[#14301a] dark:text-[#f2f7f0] hover:bg-[#e4f1c5]/60 dark:hover:bg-[#1c3521] active:scale-95 transition-all"
+            >
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 flex flex-col">
+          {/* 2. HOME WITH NOTICES */}
+          {currentView === "home" && (
+            <section id="view-home" className="view-section px-4 pt-4 pb-24 space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#3d5943] dark:text-[#b8ccb9]">Santa Cruz de la Sierra</p>
+                  <h1 className="text-xl font-extrabold text-[#14301a] dark:text-[#f2f7f0] leading-tight">
+                    Hola, <span id="home-user-name">{displayName}</span>
+                  </h1>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openPointSheet(null)}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-bold text-xs shadow-sm hover:opacity-95 active:scale-[0.98] transition-all flex items-center gap-1.5 shrink-0"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span>Entregar residuo</span>
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="Filtrar avisos">
+                <button type="button" onClick={() => setHomeFilter("all")} className={homeFilterClass(homeFilter === "all")}>
+                  Todos los avisos
+                </button>
+                <button type="button" onClick={() => setHomeFilter("campaign")} className={homeFilterClass(homeFilter === "campaign")}>
+                  Campañas
+                </button>
+                <button type="button" onClick={() => setHomeFilter("point")} className={homeFilterClass(homeFilter === "point")}>
+                  Puntos abiertos hoy
+                </button>
+              </div>
+
+              <div id="home-feed-container" className="space-y-4">
+                {(homeFilter === "all" || homeFilter === "campaign") &&
+                  APP_DATA.campaigns.map((camp) => (
+                    <article
+                      key={camp.id}
+                      className="rounded-2xl bg-[#f5fdcd] dark:bg-[#1a331f] border border-[#b6de44] dark:border-[#2f5737] p-4 shadow-sm space-y-3.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-[#d7f36f] text-[#14301a]">
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                          </svg>
+                          Campaña Ciudadana
+                        </span>
+                        <span className="text-xs font-bold text-[#14301a] dark:text-[#d7f36f] bg-white/80 dark:bg-[#0f1f12]/70 px-2.5 py-1 rounded-lg">
+                          {camp.barrio}
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <h2 className="text-base font-extrabold text-[#14301a] dark:text-[#f2f7f0] leading-snug">{camp.title}</h2>
+                        <p className="text-xs text-[#3d5943] dark:text-[#c8dcc9] leading-relaxed">{camp.summary}</p>
+                      </div>
+
+                      <div className="space-y-1 text-xs font-semibold text-[#14301a] dark:text-[#e4f1c5] bg-white/75 dark:bg-[#0f1f12]/60 p-3 rounded-xl">
+                        <div className="flex items-center gap-2">
+                          <svg className="w-4 h-4 text-[#265820] dark:text-[#b6de44] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                          </svg>
+                          <span>
+                            {camp.date} • {camp.time}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <svg className="w-4 h-4 text-[#265820] dark:text-[#b6de44] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                          <span>{camp.place}</span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => openCampaignModal({ kind: "detail", campaignId: camp.id })}
+                          className="min-h-[44px] px-3 rounded-xl bg-white dark:bg-[#0f1f12] text-[#14301a] dark:text-[#f2f7f0] border border-[#265820]/30 dark:border-[#87b92a]/50 font-bold text-xs hover:bg-[#e4f1c5] transition-colors"
+                        >
+                          Saber más
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openCampaignModal({ kind: "volunteer", campaignId: camp.id })}
+                          className="min-h-[44px] px-3 rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-bold text-xs shadow-sm hover:opacity-95 transition-all"
+                        >
+                          Quiero ser voluntario
+                        </button>
+                      </div>
+
+                      <CampaignImages
+                        images={camp.images}
+                        onOpen={(index) => openCampaignModal({ kind: "image", campaignId: camp.id, index })}
+                      />
+                    </article>
+                  ))}
+
+                {(homeFilter === "all" || homeFilter === "point") && (
+                  <>
+                    {homeFilter === "all" && (
+                      <div className="pt-2 flex items-center justify-between">
+                        <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#3d5943] dark:text-[#b8ccb9]">Puntos de Acopio Hoy</h2>
+                        <button
+                          type="button"
+                          onClick={() => navigateTo("map")}
+                          className="min-h-[44px] px-2 text-xs font-extrabold text-[#265820] dark:text-[#b6de44] underline underline-offset-2"
+                        >
+                          Ver todos en mapa
+                        </button>
+                      </div>
+                    )}
+                    {APP_DATA.points.map((pt) => {
+                      const isOpen = pt.status === "open";
+                      return (
+                        <article key={pt.id} className="card-brand p-4 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#265820] dark:text-[#87b92a]">
+                                Barrio {pt.barrio}
+                              </span>
+                              <h3 className="text-base font-extrabold text-[#14301a] dark:text-[#f2f7f0] leading-snug">{pt.name}</h3>
+                            </div>
+                            {isOpen ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#d7f36f] text-[#14301a]">
+                                <span className="w-2 h-2 rounded-full bg-[#265820]"></span> {pt.statusText}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#fff3eb] text-[#d95d1e] border border-[#f5b995]">
+                                <span className="w-2 h-2 rounded-full bg-[#d95d1e]"></span> {pt.statusText}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2 text-xs font-semibold text-[#3d5943] dark:text-[#b8ccb9]">
+                            <svg className="w-4 h-4 shrink-0 text-[#265820] dark:text-[#87b92a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                              <circle cx="12" cy="12" r="10" />
+                              <polyline points="12 6 12 12 16 14" />
+                            </svg>
+                            <span>Horario hoy: {pt.hours}</span>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5">
+                            <WasteChips keys={pt.wastes} />
+                          </div>
+
+                          <div className="pt-1 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => focusPointOnMap(pt.id)}
+                              className="min-h-[44px] px-3.5 rounded-xl bg-[#fafbf7] dark:bg-[#0f1f12] text-[#14301a] dark:text-[#f2f7f0] border border-[#e2e8d8] dark:border-[#244029] font-bold text-xs flex-1 hover:bg-[#e4f1c5]/50 transition-colors"
+                            >
+                              Ver en mapa
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openPointSheet(pt.id)}
+                              className="min-h-[44px] px-4 rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-bold text-xs flex-1 hover:opacity-95 transition-all"
+                            >
+                              Registrar entrega
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* 4. MAP ("PUNTOS PONTE PILAS") */}
+          {currentView === "map" && (
+            <section id="view-map" className="view-section flex-1 flex flex-col">
+              <div className="px-4 pt-3 pb-2.5 bg-[#fafbf7] dark:bg-[#0f1f12] border-b border-[#e2e8d8] dark:border-[#244029] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h1 className="text-lg font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Puntos Ponte Pilas</h1>
+                    <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Toca un marcador en los anillos de Santa Cruz</p>
+                  </div>
+                  <div className="inline-flex rounded-xl p-1 bg-[#e4f1c5]/70 dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029]">
+                    <button type="button" id="btn-mode-map" onClick={() => setMapViewMode("map")} className={modeBtnClass(mapViewMode === "map")}>
+                      Mapa
+                    </button>
+                    <button type="button" id="btn-mode-list" onClick={() => setMapViewMode("list")} className={modeBtnClass(mapViewMode === "list")}>
+                      Lista
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                  <button type="button" onClick={() => setWasteFilter("all")} className={wasteFilterClass(wasteFilter === "all")}>
+                    Todos
+                  </button>
+                  <button type="button" onClick={() => setWasteFilter("pilas")} className={wasteFilterClass(wasteFilter === "pilas")}>
+                    Pilas y baterías
+                  </button>
+                  <button type="button" onClick={() => setWasteFilter("electronicos")} className={wasteFilterClass(wasteFilter === "electronicos")}>
+                    Electrónicos
+                  </button>
+                  <button type="button" onClick={() => setWasteFilter("focos")} className={wasteFilterClass(wasteFilter === "focos")}>
+                    Focos
+                  </button>
+                  <button type="button" onClick={() => setWasteFilter("aceite")} className={wasteFilterClass(wasteFilter === "aceite")}>
+                    Aceite usado
+                  </button>
+                </div>
+              </div>
+
+              {mapViewMode === "map" && (
+                <div id="map-canvas-wrapper" className="relative flex-1 min-h-[470px] bg-[#edf3e4] dark:bg-[#0c1a0f] overflow-hidden select-none">
+                  <SczMap points={filteredPoints} selectedPointId={mapPoint?.id ?? ""} onSelect={setSelectedPointId} />
+
+                  <div className="absolute top-3 left-3 bg-white/90 dark:bg-[#162b1a]/90 backdrop-blur-sm border border-[#e2e8d8] dark:border-[#244029] rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-3 text-[11px] font-semibold">
+                    <span className="flex items-center gap-1.5 text-[#14301a] dark:text-[#f2f7f0]">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#87b92a] inline-block"></span> Abierto
+                    </span>
+                    <span className="flex items-center gap-1.5 text-[#3d5943] dark:text-[#b8ccb9]">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#9ca3af] inline-block"></span> Cerrado
+                    </span>
+                  </div>
+
+                  <div id="map-selected-card" className="absolute bottom-3 left-3 right-3 card-brand p-4 shadow-xl transition-all duration-300">
+                    {!mapPoint ? (
+                      <p className="text-xs font-bold text-center text-[#3d5943]">No hay puntos con ese filtro.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] font-extrabold uppercase text-[#265820] dark:text-[#87b92a]">{mapPoint.barrio}</span>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                                  mapPoint.status === "open" ? "bg-[#d7f36f] text-[#14301a]" : "bg-[#fff3eb] text-[#d95d1e]"
+                                }`}
+                              >
+                                {mapPoint.statusText}
+                              </span>
+                            </div>
+                            <h2 className="text-sm font-extrabold text-[#14301a] dark:text-[#f2f7f0] mt-0.5">{mapPoint.name}</h2>
+                            <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Horario: {mapPoint.hours}</p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <WasteChips keys={mapPoint.wastes} />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openPointSheet(mapPoint.id)}
+                          className="w-full min-h-[46px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-xs shadow-sm hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                        >
+                          <span>Ir al punto / Más info</span>
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                            <polyline points="12 5 19 12 12 19" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {mapViewMode === "list" && (
+                <div id="map-list-wrapper" className="px-4 py-4 pb-24 space-y-3">
+                  {filteredPoints.map((pt) => {
+                    const isOpen = pt.status === "open";
+                    return (
+                      <div key={pt.id} className="card-brand p-4 space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <span className="text-[11px] font-extrabold uppercase text-[#265820] dark:text-[#87b92a]">{pt.barrio}</span>
+                            <h3 className="text-base font-extrabold text-[#14301a] dark:text-[#f2f7f0]">{pt.name}</h3>
+                            <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] mt-0.5">{pt.address}</p>
+                          </div>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${
+                              isOpen ? "bg-[#d7f36f] text-[#14301a]" : "bg-[#fff3eb] text-[#d95d1e]"
+                            }`}
+                          >
+                            {isOpen ? "Abierto" : "Cerrado"}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <WasteChips keys={pt.wastes} />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openPointSheet(pt.id)}
+                          className="w-full min-h-[46px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-xs"
+                        >
+                          Ir al punto / Más info
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* 3B. SETTINGS */}
+          {currentView === "settings" && (
+            <section id="view-settings" className="view-section px-4 pt-5 pb-24 space-y-5">
+              <div>
+                <h1 className="text-xl font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Configuración</h1>
+                <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] mt-0.5">
+                  Personaliza tu apariencia y tus datos para agilizar tus entregas y recojos.
+                </p>
+              </div>
+
+              <div className="card-brand p-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#f5fdcd] dark:bg-[#244029] text-[#14301a] dark:text-[#d7f36f] flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <svg className="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-[#14301a] dark:text-[#f2f7f0]">Modo Día / Modo Noche</p>
+                    <p id="theme-status-label" className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">
+                      {darkMode ? "Tema oscuro verde bosque activado" : "Tema claro activado"}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  id="dark-mode-toggle"
+                  role="switch"
+                  aria-checked={darkMode}
+                  aria-label="Modo Día / Modo Noche"
+                  onClick={toggleDarkMode}
+                  className="min-w-[60px] min-h-[44px] flex items-center justify-center focus:outline-none"
+                >
+                  <span id="toggle-track" className="w-14 h-8 rounded-full bg-[#e2e8d8] dark:bg-[#87b92a] p-1 flex items-center transition-colors duration-200">
+                    <span
+                      id="toggle-thumb"
+                      className="w-6 h-6 rounded-full bg-white dark:bg-[#0f1f12] shadow-sm transform transition-transform duration-200 translate-x-0 dark:translate-x-6"
+                    ></span>
+                  </span>
+                </button>
+              </div>
+
+              <form id="settings-form" onSubmit={saveSettings} className="card-brand p-4 space-y-4">
+                <h2 className="text-sm font-extrabold text-[#14301a] dark:text-[#f2f7f0] border-b border-[#e2e8d8] dark:border-[#244029] pb-2.5">
+                  Perfil Ciudadano
+                </h2>
+
+                <div className="space-y-3">
+                  <label className="block text-xs font-bold text-[#3d5943] dark:text-[#b8ccb9]">Foto de perfil</label>
+                  <div className="flex items-center gap-4">
+                    <div
+                      id="settings-avatar-preview"
+                      className="w-16 h-16 rounded-2xl bg-[#f5fdcd] border-2 border-[#87b92a] overflow-hidden flex items-center justify-center shrink-0"
+                    >
+                      <AvatarView user={user} />
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <label
+                        htmlFor="avatar-file-input"
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#e4f1c5] dark:bg-[#244029] text-[#14301a] dark:text-[#d7f36f] font-bold text-xs inline-flex items-center gap-2 cursor-pointer hover:bg-[#d7f36f] transition-colors"
+                      >
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="17 8 12 3 7 8" />
+                          <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <span>Subir foto del dispositivo</span>
+                      </label>
+                      <input
+                        type="file"
+                        id="avatar-file-input"
+                        accept="image/*"
+                        onChange={(e) => {
+                          handleAvatarUpload(e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                        className="hidden"
+                      />
+                      <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">O elige un avatar ilustrado:</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2 pt-1" id="preset-avatars-grid">
+                    {PRESET_AVATARS.map((av) => {
+                      const selected = user.avatarType === "preset" && user.avatarValue === av.id;
+                      return (
+                        <button
+                          key={av.id}
+                          type="button"
+                          onClick={() => selectPresetAvatar(av.id)}
+                          className={`min-h-[56px] p-1.5 rounded-xl border-2 flex flex-col items-center gap-1 transition-all ${
+                            selected
+                              ? "border-[#265820] dark:border-[#b6de44] bg-[#f5fdcd] dark:bg-[#244029]"
+                              : "border-[#e2e8d8] dark:border-[#244029] bg-[#fafbf7] dark:bg-[#0f1f12]"
+                          }`}
+                        >
+                          <Svg html={av.svg} className="w-9 h-9 rounded-lg overflow-hidden block" />
+                          <span className="text-[10px] font-bold text-[#14301a] dark:text-[#f2f7f0]">{av.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="cfg-name" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+                    Nombre completo
+                  </label>
+                  <input
+                    type="text"
+                    id="cfg-name"
+                    value={cfgName}
+                    onChange={(e) => setCfgName(e.target.value)}
+                    placeholder="Ej. Mariana Justiniano"
+                    className="w-full min-h-[46px] px-3.5 rounded-xl bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-sm font-medium text-[#14301a] dark:text-[#f2f7f0] focus:outline-none focus:border-[#265820] dark:focus:border-[#b6de44]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="cfg-ci" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+                    CI (Carnet de Identidad)
+                  </label>
+                  <input
+                    type="text"
+                    id="cfg-ci"
+                    value={cfgCI}
+                    onChange={(e) => setCfgCI(e.target.value)}
+                    placeholder="Ej. 8945123 SC"
+                    className="w-full min-h-[46px] px-3.5 rounded-xl bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-sm font-medium text-[#14301a] dark:text-[#f2f7f0] focus:outline-none focus:border-[#265820] dark:focus:border-[#b6de44]"
+                  />
+                  <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">Se usará automáticamente al registrar entregas o solicitar recojo.</p>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full min-h-[48px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
+                >
+                  Guardar
+                </button>
+              </form>
+            </section>
+          )}
+        </main>
+
+        {/* BOTTOM TAB BAR */}
+        <nav
+          aria-label="Navegación rápida"
+          className="sticky bottom-0 z-20 bg-[#ffffff]/95 dark:bg-[#162b1a]/95 backdrop-blur-md border-t border-[#e2e8d8] dark:border-[#244029] px-3 py-1.5 grid grid-cols-3 gap-1"
+        >
+          <button type="button" onClick={() => navigateTo("home")} className={navBtnClass(currentView === "home")}>
+            <IconHome className="w-5 h-5" />
+            <span>Inicio</span>
+          </button>
+          <button type="button" onClick={() => navigateTo("map")} className={navBtnClass(currentView === "map")}>
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+              <line x1="9" y1="3" x2="9" y2="18" />
+              <line x1="15" y1="6" x2="15" y2="21" />
+            </svg>
+            <span>Puntos</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              navigateTo("settings");
+              syncSettingsForm(user);
+            }}
+            className={navBtnClass(currentView === "settings")}
+          >
+            <IconGear className="w-5 h-5" />
+            <span>Configuración</span>
+          </button>
+        </nav>
+
+        {/* 3A. SIDE MENU (DRAWER) */}
+        {drawer.mounted && (
+          <div id="drawer-overlay" className="fixed inset-0 z-40">
+            <div onClick={drawer.close} className={`drawer-backdrop fixed inset-0 bg-black/50 ${drawer.shown ? "" : "opacity-0"}`}></div>
+            <aside
+              className={`drawer-panel fixed top-0 right-0 bottom-0 w-[295px] max-w-[84vw] bg-[#fafbf7] dark:bg-[#0f1f12] border-l border-[#e2e8d8] dark:border-[#244029] shadow-2xl flex flex-col justify-between ${
+                drawer.shown ? "" : "translate-x-full"
+              }`}
+            >
+              <div>
+                <div className="p-4 flex items-center justify-between border-b border-[#e2e8d8] dark:border-[#244029]">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#3d5943] dark:text-[#b8ccb9]">Menú Ciudadano</span>
+                  <button
+                    type="button"
+                    onClick={drawer.close}
+                    aria-label="Cerrar menú"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[#14301a] dark:text-[#f2f7f0] hover:bg-[#e4f1c5] dark:hover:bg-[#162b1a]"
+                  >
+                    <IconX />
+                  </button>
+                </div>
+
+                <div className="p-4">
+                  <div
+                    onClick={() => goFromDrawer("settings")}
+                    className="p-3.5 rounded-2xl bg-[#f5fdcd] dark:bg-[#162b1a] border border-[#b6de44]/60 dark:border-[#244029] flex items-center gap-3 cursor-pointer"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-white border border-[#87b92a] overflow-hidden flex items-center justify-center shrink-0">
+                      <AvatarView user={user} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-extrabold text-[#14301a] dark:text-[#f2f7f0] truncate">{displayName}</p>
+                      <p className="text-xs font-semibold text-[#3d5943] dark:text-[#b8ccb9] truncate">{displayCI}</p>
+                    </div>
+                    <svg className="w-4 h-4 text-[#265820] dark:text-[#d7f36f] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="px-3 space-y-1.5">
+                  <button type="button" onClick={() => goFromDrawer("home")} className={drawerItemClass(currentView === "home")}>
+                    <IconHome className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
+                    <span>Inicio</span>
+                  </button>
+                  <button type="button" onClick={() => goFromDrawer("map")} className={drawerItemClass(currentView === "map")}>
+                    <IconPin className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
+                    <span>Puntos Ponte Pilas</span>
+                  </button>
+                  <button type="button" onClick={() => goFromDrawer("settings")} className={drawerItemClass(currentView === "settings")}>
+                    <IconGear className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
+                    <span>Configuración</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-4 border-t border-[#e2e8d8] dark:border-[#244029] text-center space-y-1">
+                <p className="text-xs font-bold text-[#265820] dark:text-[#87b92a]">Ponte Pilas Santa Cruz</p>
+                <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">Gestión responsable de residuos especiales</p>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {/* 5. POINT BOTTOM SHEET */}
+        {sheet.mounted && (
+          <div id="point-sheet-overlay" className="fixed inset-0 z-40">
+            <div onClick={sheet.close} className={`sheet-backdrop fixed inset-0 bg-black/55 ${sheet.shown ? "" : "opacity-0"}`}></div>
+            <div
+              className={`sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto max-h-[91dvh] bg-[#fafbf7] dark:bg-[#0f1f12] rounded-t-3xl border-t border-[#e2e8d8] dark:border-[#244029] shadow-2xl flex flex-col ${
+                sheet.shown ? "" : "translate-y-full"
+              }`}
+            >
+              <div className="pt-3 pb-2 px-5 flex items-center justify-between border-b border-[#e2e8d8] dark:border-[#244029] shrink-0">
+                <div className="w-10 h-1.5 rounded-full bg-[#cbd5c0] dark:bg-[#2d4d33] mx-auto"></div>
+                <button
+                  type="button"
+                  onClick={sheet.close}
+                  aria-label="Cerrar panel"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[#14301a] dark:text-[#f2f7f0] hover:bg-[#e4f1c5] dark:hover:bg-[#162b1a] -mr-2"
+                >
+                  <IconX />
+                </button>
+              </div>
+              <div id="point-sheet-body" className="p-5 overflow-y-auto space-y-4">
+                {sheetSuccess ? (
+                  <SheetSuccessView
+                    success={sheetSuccess}
+                    onCopy={copyTrackingCode}
+                    onBack={() => {
+                      sheet.close();
+                      navigateTo("home");
+                    }}
+                  />
+                ) : (
+                  <DeliveryForm
+                    key={sheetKey}
+                    pointId={sheetPointId}
+                    onPointChange={setSheetPointId}
+                    mode={deliveryMode}
+                    onModeChange={setDeliveryMode}
+                    user={user}
+                    showToast={showToast}
+                    onConfirm={(result, citizenName, citizenCI) => {
+                      // Save name and CI when they were empty in settings.
+                      const next = {
+                        ...user,
+                        name: user.name || citizenName,
+                        ci: user.ci || citizenCI,
+                      };
+                      setUser(next);
+                      persist(darkMode, next);
+                      syncSettingsForm(next);
+                      setSheetSuccess(result);
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* CAMPAIGN DETAIL AND VOLUNTEER MODAL */}
+        {modal.mounted && modalContent && (
+          <div id="campaign-modal-overlay" className="fixed inset-0 z-40">
+            <div onClick={closeCampaignModal} className={`fixed inset-0 bg-black/55 transition-opacity ${modal.shown ? "" : "opacity-0"}`}></div>
+            <div className="fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
+              <div
+                className={`pointer-events-auto w-full max-w-[480px] max-h-[90dvh] bg-[#fafbf7] dark:bg-[#0f1f12] rounded-t-3xl sm:rounded-3xl border border-[#e2e8d8] dark:border-[#244029] shadow-2xl overflow-y-auto p-5 transform transition-all duration-250 ${
+                  modal.shown ? "" : "translate-y-6 opacity-0"
+                }`}
+              >
+                <CampaignModalContent
+                  content={modalContent}
+                  user={user}
+                  onClose={closeCampaignModal}
+                  onShow={setModalContent}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TOASTS */}
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] pointer-events-none flex flex-col items-center gap-2" role="status" aria-live="polite">
+          {toasts.map((toast) => (
+            <div
+              key={toast.id}
+              className={`px-4 py-3 rounded-xl bg-[#14301a] dark:bg-[#d7f36f] text-white dark:text-[#14301a] text-xs font-extrabold shadow-lg border border-[#87b92a]/40 transition-all duration-300 ${
+                toast.visible ? "" : "opacity-0 translate-y-2"
+              }`}
+            >
+              {toast.message}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   MAP OF SANTA CRUZ DE LA SIERRA (rings, avenues, Piraí river)
+====================================================================== */
+function SczMap({
+  points,
+  selectedPointId,
+  onSelect,
+}: {
+  points: typeof APP_DATA.points;
+  selectedPointId: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <svg id="scz-map-svg" viewBox="0 0 440 500" className="w-full h-full object-cover" aria-label="Mapa de anillos y puntos de acopio de Santa Cruz de la Sierra">
+      <defs>
+        <radialGradient id="cityGlow" cx="50%" cy="46%" r="52%">
+          <stop offset="0%" stopColor="#f5fdcd" stopOpacity="0.75" />
+          <stop offset="65%" stopColor="#e4f1c5" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#d8e6c8" stopOpacity="0.1" />
+        </radialGradient>
+      </defs>
+
+      <rect width="440" height="500" className="fill-[#eef4e6] dark:fill-[#0c1a0f]" />
+      <circle cx="215" cy="235" r="220" fill="url(#cityGlow)" className="dark:opacity-20" />
+
+      <path d="M 65 0 Q 42 135 55 245 T 32 500" fill="none" stroke="#9ecae1" strokeWidth="18" strokeLinecap="round" opacity="0.55" />
+      <path d="M 65 0 Q 42 135 55 245 T 32 500" fill="none" stroke="#7fb8d8" strokeWidth="4" strokeDasharray="10 8" opacity="0.7" />
+      <text x="24" y="135" transform="rotate(-84 24 135)" className="fill-[#477996] dark:fill-[#7ab0cf] text-[9px] font-bold tracking-widest uppercase">
+        Río Piraí
+      </text>
+
+      <circle cx="242" cy="245" r="14" className="fill-[#cde6a8] dark:fill-[#1d3b22]" />
+      <circle cx="155" cy="180" r="12" className="fill-[#cde6a8] dark:fill-[#1d3b22]" />
+      <ellipse cx="385" cy="195" rx="22" ry="15" className="fill-[#cde6a8] dark:fill-[#1d3b22]" />
+
+      <g className="stroke-[#ffffff] dark:stroke-[#1e3823]" strokeWidth="3.2" strokeLinecap="round">
+        <line x1="215" y1="235" x2="215" y2="10" />
+        <line x1="215" y1="235" x2="105" y2="55" />
+        <line x1="215" y1="235" x2="430" y2="195" />
+        <line x1="215" y1="235" x2="415" y2="330" />
+        <line x1="215" y1="235" x2="78" y2="415" />
+        <line x1="215" y1="235" x2="310" y2="485" />
+      </g>
+
+      <circle cx="215" cy="235" r="158" fill="none" className="stroke-[#ffffff] dark:stroke-[#26472c]" strokeWidth="5" />
+      <circle cx="215" cy="235" r="158" fill="none" className="stroke-[#b6de44]/60 dark:stroke-[#87b92a]/40" strokeWidth="1.2" strokeDasharray="6 4" />
+      <circle cx="215" cy="235" r="116" fill="none" className="stroke-[#ffffff] dark:stroke-[#26472c]" strokeWidth="4.2" />
+      <circle cx="215" cy="235" r="76" fill="none" className="stroke-[#ffffff] dark:stroke-[#26472c]" strokeWidth="4.5" />
+      <circle cx="215" cy="235" r="40" fill="none" className="stroke-[#ffffff] dark:stroke-[#2d5434]" strokeWidth="4.5" />
+
+      <g className="fill-[#56735c] dark:fill-[#8fb094] text-[8.5px] font-bold">
+        <text x="215" y="191" textAnchor="middle">1er Anillo</text>
+        <text x="215" y="154" textAnchor="middle">2do Anillo</text>
+        <text x="215" y="114" textAnchor="middle">3er Anillo</text>
+        <text x="215" y="72" textAnchor="middle">4to Anillo</text>
+      </g>
+
+      <g className="fill-[#3d5943] dark:fill-[#a4bfa8] text-[9.5px] font-extrabold tracking-tight uppercase opacity-80">
+        <text x="215" y="238" textAnchor="middle">Centro</text>
+        <text x="128" y="118" textAnchor="middle">Equipetrol</text>
+        <text x="368" y="168" textAnchor="middle">Pampa de la Isla</text>
+        <text x="366" y="305" textAnchor="middle">Villa 1ro de Mayo</text>
+        <text x="302" y="445" textAnchor="middle">Plan 3000</text>
+      </g>
+
+      <g id="map-markers-layer">
+        {points.map((pt) => {
+          const isSelected = pt.id === selectedPointId;
+          const isOpen = pt.status === "open";
+          const fillMain = isSelected ? "#265820" : isOpen ? "#87b92a" : "#78857a";
+          const fillInner = isSelected ? "#d7f36f" : "#ffffff";
+          const scale = isSelected ? 1.22 : 1;
+          return (
+            <g
+              key={pt.id}
+              transform={`translate(${pt.coords.x}, ${pt.coords.y})`}
+              onClick={() => onSelect(pt.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") onSelect(pt.id);
+              }}
+              className="cursor-pointer"
+              role="button"
+              tabIndex={0}
+              aria-label={`Seleccionar ${pt.name}`}
+            >
+              {isSelected && <circle cx="0" cy="-14" r="22" fill="#87b92a" className="marker-pulse" />}
+              <g transform={`scale(${scale})`}>
+                <ellipse cx="0" cy="3" rx="9" ry="3.5" fill="rgba(20,48,26,0.25)" />
+                <path
+                  d="M0 -34C-10.5 -34 -19 -25.5 -19 -15C-19 -4 0 2 0 2C0 2 19 -4 19 -15C19 -25.5 10.5 -34 0 -34Z"
+                  fill={fillMain}
+                  stroke="#14301a"
+                  strokeWidth="2.4"
+                />
+                <circle cx="0" cy="-16" r="7.5" fill={fillInner} />
+                <rect x="-3.5" y="-19" width="7" height="6" rx="1.5" fill="#14301a" />
+              </g>
+              <rect x="-38" y="6" width="76" height="16" rx="8" fill={isSelected ? "#14301a" : "#ffffff"} stroke="#14301a" strokeWidth="1" />
+              <text x="0" y="17" textAnchor="middle" fill={isSelected ? "#d7f36f" : "#14301a"} fontSize="8.5" fontWeight="800">
+                {pt.barrio}
+              </text>
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
+
+/* =====================================================================
+   DELIVERY FORM (bottom sheet): "Lo llevo yo" / "Que vengan a recoger",
+   hazardous waste stamp, name and CI from settings, tracking code.
+====================================================================== */
+function DeliveryForm({
+  pointId,
+  onPointChange,
+  mode,
+  onModeChange,
+  user,
+  showToast,
+  onConfirm,
+}: {
+  pointId: string;
+  onPointChange: (id: string) => void;
+  mode: "dropoff" | "pickup";
+  onModeChange: (mode: "dropoff" | "pickup") => void;
+  user: User;
+  showToast: (message: string) => void;
+  onConfirm: (result: SheetSuccess, citizenName: string, citizenCI: string) => void;
+}) {
+  const pt = APP_DATA.points.find((p) => p.id === pointId) || APP_DATA.points[0];
+  const [tomorrow] = useState(() => new Date(Date.now() + 86400000).toISOString().split("T")[0]);
+  const [wasteType, setWasteType] = useState("Pilas y baterías");
+  const [quantity, setQuantity] = useState("");
+  const [hazardous, setHazardous] = useState(false);
+  const [address, setAddress] = useState("");
+  const [barrio, setBarrio] = useState("Equipetrol");
+  const [date, setDate] = useState(tomorrow);
+  const [slot, setSlot] = useState("Mañana (08:30 - 12:00)");
+  const [citizenName, setCitizenName] = useState(user.name);
+  const [citizenCI, setCitizenCI] = useState(user.ci);
+  const addressRef = useRef<HTMLInputElement>(null);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    let modeSummary: ReactNode;
+    if (mode === "dropoff") {
+      modeSummary = (
+        <>
+          Entrega presencial en <strong>{pt.name}</strong> ({pt.barrio})
+        </>
+      );
+    } else {
+      if (!address.trim()) {
+        showToast("Por favor ingresa tu dirección exacta para el recojo");
+        addressRef.current?.focus();
+        return;
+      }
+      modeSummary = (
+        <>
+          Recojo a domicilio en <strong>{barrio}</strong> ({address.trim()}) el <strong>{date}</strong> en horario <strong>{slot}</strong>
+        </>
+      );
+    }
+    // Unique tracking code PP-SCZ-XXXX
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    onConfirm(
+      {
+        trackingCode: `PP-SCZ-${randomNum}`,
+        citizenName: citizenName.trim(),
+        citizenCI: citizenCI.trim(),
+        wasteType,
+        quantity: quantity.trim(),
+        modeSummary,
+        isHazardous: hazardous,
+      },
+      citizenName.trim(),
+      citizenCI.trim(),
+    );
+  };
+
+  const inputBase = "w-full min-h-[46px] px-3 rounded-xl";
+
+  return (
+    <div className="space-y-4 pb-6">
+      <div>
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#d7f36f] text-[#14301a]">Registro Ciudadano</span>
+        <h2 className="text-lg font-extrabold text-[#14301a] dark:text-[#f2f7f0] mt-1">Entrega o Recojo de Residuos</h2>
+      </div>
+
+      <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#e4f1c5]/70 dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029]">
+        <button type="button" id="seg-dropoff" onClick={() => onModeChange("dropoff")} className={segBtnClass(mode === "dropoff")}>
+          Lo llevo yo
+        </button>
+        <button type="button" id="seg-pickup" onClick={() => onModeChange("pickup")} className={segBtnClass(mode === "pickup")}>
+          Que vengan a recoger
+        </button>
+      </div>
+
+      {mode === "dropoff" && (
+        <div id="dropoff-point-info" className="p-3.5 rounded-2xl bg-[#f5fdcd] dark:bg-[#162b1a] border border-[#b6de44]/70 dark:border-[#244029] space-y-2.5">
+          <label htmlFor="sheet-point-select" className="block text-[11px] font-extrabold uppercase tracking-wide text-[#265820] dark:text-[#87b92a]">
+            Punto de Acopio Destino
+          </label>
+          <select
+            id="sheet-point-select"
+            value={pt.id}
+            onChange={(e) => onPointChange(e.target.value)}
+            className="w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]"
+          >
+            {APP_DATA.points.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} - {p.barrio}
+              </option>
+            ))}
+          </select>
+          <div id="dropoff-point-details">
+            <p className="text-xs font-extrabold text-[#14301a] dark:text-[#f2f7f0]">
+              {pt.name} ({pt.barrio})
+            </p>
+            <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] mt-0.5">{pt.address}</p>
+            <p className="text-[11px] font-semibold text-[#265820] dark:text-[#87b92a] mt-1">
+              Horario: {pt.hours} • Ref: {pt.reference}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <form id="delivery-request-form" onSubmit={submit} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label htmlFor="req-waste-type" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+              Tipo de residuo *
+            </label>
+            <select
+              id="req-waste-type"
+              required
+              value={wasteType}
+              onChange={(e) => setWasteType(e.target.value)}
+              className={`${inputBase} bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029] text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]`}
+            >
+              <option value="Pilas y baterías">Pilas y baterías</option>
+              <option value="Aparatos electrónicos">Aparatos electrónicos</option>
+              <option value="Focos / fluorescentes">Focos / fluorescentes</option>
+              <option value="Aceite usado de cocina">Aceite usado de cocina</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="req-quantity" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+              Cantidad estimada *
+            </label>
+            <input
+              type="text"
+              id="req-quantity"
+              required
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              placeholder="Ej. 12 pilas / 2 litros / 1 CPU"
+              className={`${inputBase} bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029] text-xs font-medium text-[#14301a] dark:text-[#f2f7f0]`}
+            />
+          </div>
+        </div>
+
+        <label
+          htmlFor="chk-hazardous"
+          className="flex items-start gap-3 p-3.5 rounded-xl bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029] cursor-pointer min-h-[48px]"
+        >
+          <input
+            type="checkbox"
+            id="chk-hazardous"
+            checked={hazardous}
+            onChange={(e) => setHazardous(e.target.checked)}
+            className="w-5 h-5 mt-0.5 rounded accent-[#d95d1e] shrink-0"
+          />
+          <span className="text-xs font-bold text-[#14301a] dark:text-[#f2f7f0] leading-snug">
+            ¿Incluye alguna batería hinchada, sulfatada o con fugas?
+          </span>
+        </label>
+
+        {hazardous && (
+          <div id="hazardous-warning-banner" className="rounded-2xl overflow-hidden border-2 border-[#141414] shadow-md">
+            <div className="hazard-tape px-3 py-2 flex items-center justify-center">
+              <span className="bg-[#141414] text-[#facc15] px-3 py-1 rounded-md text-xs font-extrabold tracking-wider uppercase flex items-center gap-1.5">
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                RESIDUO PELIGROSO
+              </span>
+            </div>
+            <div className="bg-[#fff3eb] p-3.5 text-[#14301a] space-y-1">
+              <p className="text-xs font-extrabold text-[#d95d1e]">Protocolo obligatorio de seguridad:</p>
+              <p className="text-xs leading-relaxed font-medium text-[#14301a]">
+                Aísla los polos con cinta adhesiva, guarda la batería dañada en una bolsa plástica individual bien cerrada y{" "}
+                <strong>no la perfores ni la aplastes</strong>. Entrégala en mano al operador.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {mode === "pickup" && (
+          <div id="pickup-conditional-fields" className="space-y-3 p-3.5 rounded-2xl bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029]">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-[#265820] dark:text-[#87b92a]">Datos para recojo a domicilio</p>
+            <div className="space-y-1">
+              <label htmlFor="req-address" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+                Dirección exacta y referencia *
+              </label>
+              <input
+                ref={addressRef}
+                type="text"
+                id="req-address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Ej. Calle Las Begonias #45, portón verde"
+                className={`${inputBase} bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-xs font-medium text-[#14301a] dark:text-[#f2f7f0]`}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="req-barrio" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+                Barrio / Zona *
+              </label>
+              <select
+                id="req-barrio"
+                value={barrio}
+                onChange={(e) => setBarrio(e.target.value)}
+                className={`${inputBase} bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]`}
+              >
+                <option value="Equipetrol">Equipetrol</option>
+                <option value="Centro">Centro</option>
+                <option value="Plan 3000">Plan 3000</option>
+                <option value="Pampa de la Isla">Pampa de la Isla</option>
+                <option value="Villa 1ro de Mayo">Villa 1ro de Mayo</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label htmlFor="req-date" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+                  Fecha de recojo *
+                </label>
+                <input
+                  type="date"
+                  id="req-date"
+                  value={date}
+                  min={tomorrow}
+                  onChange={(e) => setDate(e.target.value)}
+                  className={`${inputBase} bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]`}
+                />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="req-slot" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+                  Franja horaria *
+                </label>
+                <select
+                  id="req-slot"
+                  value={slot}
+                  onChange={(e) => setSlot(e.target.value)}
+                  className={`${inputBase} bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]`}
+                >
+                  <option value="Mañana (08:30 - 12:00)">Mañana (08:30 - 12:00)</option>
+                  <option value="Tarde (14:30 - 18:00)">Tarde (14:30 - 18:00)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029] space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Datos del ciudadano</span>
+            <span className="text-[10px] font-bold text-[#265820] dark:text-[#87b92a]">Sincronizado con perfil</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="space-y-1">
+              <label htmlFor="req-citizen-name" className="block text-xs font-bold text-[#3d5943] dark:text-[#b8ccb9]">
+                Nombre completo *
+              </label>
+              <input
+                type="text"
+                id="req-citizen-name"
+                required
+                value={citizenName}
+                onChange={(e) => setCitizenName(e.target.value)}
+                placeholder="Tu nombre completo"
+                className={`${inputBase} bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]`}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="req-citizen-ci" className="block text-xs font-bold text-[#3d5943] dark:text-[#b8ccb9]">
+                CI (Carnet) *
+              </label>
+              <input
+                type="text"
+                id="req-citizen-ci"
+                required
+                value={citizenCI}
+                onChange={(e) => setCitizenCI(e.target.value)}
+                placeholder="Ej. 8945123 SC"
+                className={`${inputBase} bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]`}
+              />
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="w-full min-h-[50px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-sm shadow-md hover:opacity-95 active:scale-[0.99] transition-all"
+        >
+          Confirmar
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function SheetSuccessView({
+  success,
+  onCopy,
+  onBack,
+}: {
+  success: SheetSuccess;
+  onCopy: (code: string) => void;
+  onBack: () => void;
+}) {
+  return (
+    <div className="py-4 text-center space-y-4">
+      <div className="w-16 h-16 rounded-2xl bg-[#d7f36f] text-[#14301a] mx-auto flex items-center justify-center shadow-sm">
+        <IconCheck className="w-9 h-9" width="2.8" />
+      </div>
+      <div className="space-y-1">
+        <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase bg-[#e4f1c5] text-[#14301a]">Solicitud Registrada</span>
+        <h2 className="text-xl font-extrabold text-[#14301a] dark:text-[#f2f7f0] pt-1">¡Gracias por ponerte pilas!</h2>
+        <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Tu código de seguimiento ciudadano es:</p>
+      </div>
+      <div className="p-4 rounded-2xl bg-[#f5fdcd] dark:bg-[#162b1a] border-2 border-dashed border-[#87b92a] flex items-center justify-between gap-3">
+        <span id="tracking-code-text" className="text-xl font-extrabold tracking-wider text-[#14301a] dark:text-[#d7f36f]">
+          {success.trackingCode}
+        </span>
+        <button
+          type="button"
+          onClick={() => onCopy(success.trackingCode)}
+          className="min-h-[44px] px-3.5 rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] text-xs font-extrabold flex items-center gap-1.5 shrink-0"
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span>Copiar</span>
+        </button>
+      </div>
+      <div className="text-left p-4 rounded-2xl bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029] space-y-2 text-xs text-[#14301a] dark:text-[#f2f7f0]">
+        <p>
+          <strong>Ciudadano:</strong> {success.citizenName} (CI: {success.citizenCI})
+        </p>
+        <p>
+          <strong>Residuo:</strong> {success.wasteType} ({success.quantity})
+        </p>
+        <p>
+          <strong>Modalidad:</strong> {success.modeSummary}
+        </p>
+        {success.isHazardous && (
+          <p className="text-[#d95d1e] font-extrabold pt-1">Incluye alerta de Residuo Peligroso (batería con daño/fuga).</p>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={onBack}
+        className="w-full min-h-[48px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-sm"
+      >
+        Volver al inicio
+      </button>
+    </div>
+  );
+}
+
+/* =====================================================================
+   CAMPAIGN MODALS ("SABER MÁS", "QUIERO SER VOLUNTARIO") + IMAGE VIEWER
+====================================================================== */
+function CampaignModalContent({
+  content,
+  user,
+  onClose,
+  onShow,
+}: {
+  content: ModalContent;
+  user: User;
+  onClose: () => void;
+  onShow: (content: ModalContent) => void;
+}) {
+  const closeBtn = (label: string) => (
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label={label}
+      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[#14301a] dark:text-[#f2f7f0] hover:bg-[#e4f1c5] dark:hover:bg-[#162b1a]"
+    >
+      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  );
+
+  if (content.kind === "volunteer-done") {
+    return (
+      <div className="text-center py-4 space-y-4">
+        <div className="w-16 h-16 rounded-2xl bg-[#d7f36f] text-[#14301a] mx-auto flex items-center justify-center">
+          <IconCheck className="w-9 h-9" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-lg font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Registro de voluntario confirmado</h2>
+          <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] max-w-[300px] mx-auto">
+            Muchas gracias, <strong>{content.name}</strong>. Te contactaremos por WhatsApp para coordinar tu participación en{" "}
+            <strong>{content.barrio}</strong> ({content.avail}).
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full min-h-[46px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-sm"
+        >
+          Volver a Inicio
+        </button>
+      </div>
+    );
+  }
+
+  const camp = APP_DATA.campaigns.find((c) => c.id === content.campaignId);
+
+  if (content.kind === "image") {
+    if (!camp) return null;
+    const image = camp.images[content.index];
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase bg-[#d7f36f] text-[#14301a]">
+            {camp.barrio} • {content.index + 1}/{camp.images.length}
+          </span>
+          {closeBtn("Cerrar imagen")}
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image.src} alt={image.alt} className="w-full h-auto rounded-2xl" />
+        {camp.images.length > 1 && (
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => onShow({ ...content, index: (content.index - 1 + camp.images.length) % camp.images.length })}
+              className="min-h-[46px] rounded-xl border border-[#e2e8d8] dark:border-[#244029] text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]"
+            >
+              Anterior
+            </button>
+            <button
+              type="button"
+              onClick={() => onShow({ ...content, index: (content.index + 1) % camp.images.length })}
+              className="min-h-[46px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] text-xs font-extrabold"
+            >
+              Siguiente
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (content.kind === "detail") {
+    if (!camp) return null;
+    return (
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase bg-[#d7f36f] text-[#14301a]">
+            Detalle de Campaña • {camp.barrio}
+          </span>
+          {closeBtn("Cerrar detalle")}
+        </div>
+        <h2 className="text-lg font-extrabold text-[#14301a] dark:text-[#f2f7f0] leading-snug">{camp.title}</h2>
+        <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] leading-relaxed">{camp.details}</p>
+        <div className="p-3.5 rounded-2xl bg-[#f5fdcd] dark:bg-[#162b1a] border border-[#b6de44]/60 dark:border-[#244029] space-y-2 text-xs font-semibold text-[#14301a] dark:text-[#f2f7f0]">
+          <p>
+            <strong>Fecha:</strong> {camp.date}
+          </p>
+          <p>
+            <strong>Horario:</strong> {camp.time}
+          </p>
+          <p>
+            <strong>Ubicación:</strong> {camp.place}
+          </p>
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#3d5943] dark:text-[#b8ccb9]">Residuos aceptados</h3>
+          <div className="flex flex-wrap gap-1.5">
+            <WasteChips keys={camp.accepted} />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#3d5943] dark:text-[#b8ccb9]">Recomendaciones</h3>
+          <ul className="space-y-2">
+            {camp.requirements.map((r) => (
+              <li key={r} className="flex items-start gap-2 text-xs text-[#14301a] dark:text-[#f2f7f0]">
+                <span className="w-5 h-5 rounded-full bg-[#d7f36f] text-[#14301a] font-extrabold flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                <span>{r}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <CampaignImages images={camp.images} onOpen={(index) => onShow({ kind: "image", campaignId: camp.id, index })} />
+        <div className="pt-2 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-[46px] rounded-xl border border-[#e2e8d8] dark:border-[#244029] text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]"
+          >
+            Cerrar
+          </button>
+          <button
+            type="button"
+            onClick={() => onShow({ kind: "volunteer", campaignId: camp.id })}
+            className="min-h-[46px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] text-xs font-extrabold"
+          >
+            Quiero ser voluntario
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return <VolunteerForm camp={camp} user={user} closeBtn={closeBtn("Cerrar formulario")} onDone={onShow} />;
+}
+
+function VolunteerForm({
+  camp,
+  user,
+  closeBtn,
+  onDone,
+}: {
+  camp: Campaign | undefined;
+  user: User;
+  closeBtn: ReactNode;
+  onDone: (content: ModalContent) => void;
+}) {
+  const [name, setName] = useState(user.name || "");
+  const [phone, setPhone] = useState("");
+  const [barrio, setBarrio] = useState(camp && (camp.barrio === "Plan 3000" || camp.barrio === "Centro") ? camp.barrio : "Plan 3000");
+  const [avail, setAvail] = useState("Turno Mañana (08:30 - 12:00)");
+  const field =
+    "w-full min-h-[46px] px-3.5 rounded-xl bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029] text-sm text-[#14301a] dark:text-[#f2f7f0]";
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onDone({ kind: "volunteer-done", name: name.trim(), barrio, avail });
+      }}
+      className="space-y-4"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#d7f36f] text-[#14301a]">Voluntariado Ciudadano</span>
+          <h2 className="text-lg font-extrabold text-[#14301a] dark:text-[#f2f7f0] mt-1">Quiero ser voluntario</h2>
+        </div>
+        {closeBtn}
+      </div>
+      <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">
+        Actividad: <strong className="text-[#14301a] dark:text-[#f2f7f0]">{camp ? camp.title : "Brigada Ponte Pilas"}</strong>
+      </p>
+      <div className="space-y-1">
+        <label htmlFor="vol-name" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+          Nombre completo *
+        </label>
+        <input type="text" id="vol-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre y apellido" className={field} />
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="vol-phone" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+          Teléfono / WhatsApp *
+        </label>
+        <input type="tel" id="vol-phone" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Ej. 76012345" className={field} />
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="vol-barrio" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+          Barrio de residencia *
+        </label>
+        <select id="vol-barrio" required value={barrio} onChange={(e) => setBarrio(e.target.value)} className={field}>
+          <option value="Plan 3000">Plan 3000</option>
+          <option value="Centro">Centro</option>
+          <option value="Equipetrol">Equipetrol</option>
+          <option value="Pampa de la Isla">Pampa de la Isla</option>
+          <option value="Villa 1ro de Mayo">Villa 1ro de Mayo</option>
+          <option value="Otro barrio de Santa Cruz">Otro barrio de Santa Cruz</option>
+        </select>
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="vol-avail" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
+          Disponibilidad horaria *
+        </label>
+        <select id="vol-avail" required value={avail} onChange={(e) => setAvail(e.target.value)} className={field}>
+          <option value="Turno Mañana (08:30 - 12:00)">Turno Mañana (08:30 - 12:00)</option>
+          <option value="Turno Tarde (12:00 - 15:00)">Turno Tarde (12:00 - 15:00)</option>
+          <option value="Jornada Completa">Jornada Completa</option>
+        </select>
+      </div>
+      <button
+        type="submit"
+        className="w-full min-h-[48px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-sm shadow-sm"
+      >
+        Enviar inscripción de voluntariado
+      </button>
+    </form>
+  );
+}

@@ -51,7 +51,7 @@ body {
   background-color: #eef2e6;
   color: #14301a;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .pp-root * {
   -webkit-tap-highlight-color: transparent;
@@ -72,7 +72,7 @@ html.dark .pp-root {
   box-shadow: 0 0 40px rgba(20, 48, 26, 0.12);
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition:
     background-color 0.25s ease,
     color 0.25s ease;

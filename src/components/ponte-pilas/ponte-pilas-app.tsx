@@ -21,13 +21,33 @@ import {
   type CampaignImage,
   type WasteKey,
 } from "./data";
+import {
+  STATUS_FLOW,
+  STATUS_HINT,
+  STATUS_LABEL,
+  cancelDelivery,
+  canCancel,
+  createDelivery,
+  isClosed,
+  isValidCode,
+  loadDeliveries,
+  nextStatus,
+  normalizeCode,
+  progressOf,
+  saveDeliveries,
+  simulateNextStep,
+  sortNewestFirst,
+  type Delivery,
+  type DeliveryStatus,
+  type NewDelivery,
+} from "./tracking";
 
 /* =====================================================================
    STATE AND LOCALSTORAGE PERSISTENCE (same key and shape as the reference)
 ====================================================================== */
 const STORAGE_KEY = "ponte_pilas_scz_v1";
 
-type View = "home" | "map" | "settings";
+type View = "home" | "map" | "deliveries" | "settings";
 type User = { name: string; ci: string; avatarType: "preset" | "custom"; avatarValue: string };
 
 const DEFAULT_USER: User = { name: "", ci: "", avatarType: "preset", avatarValue: "av-pila" };
@@ -102,6 +122,14 @@ const IconGear = ({ className }: { className: string }) => (
     <path d={GEAR_PATH} />
   </svg>
 );
+const IconTrack = ({ className }: { className: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="7" width="13" height="10" rx="1.5" />
+    <path d="M16 10h3l2 3v4h-5" />
+    <circle cx="7.5" cy="18" r="1.6" />
+    <circle cx="17.5" cy="18" r="1.6" />
+  </svg>
+);
 const IconCheck = ({ className, width = "2.6" }: { className: string; width?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
     <polyline points="20 6 9 17 4 12" />
@@ -122,6 +150,7 @@ const desktopNavClass = (active: boolean) =>
 const DESKTOP_NAV: { view: View; label: string }[] = [
   { view: "home", label: "Inicio" },
   { view: "map", label: "Puntos" },
+  { view: "deliveries", label: "Mis entregas" },
   { view: "settings", label: "Configuración" },
 ];
 const drawerItemClass = (active: boolean) =>
@@ -226,9 +255,9 @@ type SheetSuccess = {
 
 type Toast = { id: number; message: string; visible: boolean };
 
-export function PontePilasApp() {
+export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: string } = {}) {
   /* ---- global state ---- */
-  const [currentView, setCurrentView] = useState<View>("home");
+  const [currentView, setCurrentView] = useState<View>(initialTrackingCode ? "deliveries" : "home");
   const [homeFilter, setHomeFilter] = useState<"all" | "campaign" | "point">("all");
   const [wasteFilter, setWasteFilterState] = useState<"all" | WasteKey>("all");
   const [mapViewMode, setMapViewMode] = useState<"map" | "list">("map");
@@ -239,7 +268,8 @@ export function PontePilasApp() {
   const [cfgCI, setCfgCI] = useState("");
 
   /* ---- splash ---- */
-  const [splash, setSplash] = useState<"shown" | "fading" | "gone">("shown");
+  // A tracking link goes straight to the delivery, without the splash.
+  const [splash, setSplash] = useState<"shown" | "fading" | "gone">(initialTrackingCode ? "gone" : "shown");
   const finishSplash = useCallback(() => {
     setSplash((s) => {
       if (s !== "shown") return s;
@@ -263,6 +293,66 @@ export function PontePilasApp() {
     }, 2600);
   }, []);
 
+  /* ---- deliveries and tracking ---- */
+  const [deliveries, setDeliveries] = useState<Delivery[]>([]);
+  const [selectedCode, setSelectedCode] = useState<string | null>(null);
+  /** A tracking link whose code is not on this device. */
+  const [trackingNotFound, setTrackingNotFound] = useState<string | null>(null);
+
+  const updateDeliveries = (next: Delivery[]) => {
+    const sorted = sortNewestFirst(next);
+    setDeliveries(sorted);
+    try {
+      saveDeliveries(localStorage, sorted);
+    } catch (err) {
+      console.warn("No se pudo guardar en localStorage:", err);
+    }
+  };
+  const replaceDelivery = (updated: Delivery) =>
+    updateDeliveries(deliveries.map((d) => (d.code === updated.code ? updated : d)));
+
+  /** Opens the tracking of a code typed by the citizen. Returns false when it is not here. */
+  const trackCode = (input: string): boolean => {
+    const code = normalizeCode(input);
+    if (!deliveries.some((d) => d.code === code)) {
+      showToast(
+        isValidCode(code)
+          ? `No encontramos ${code} en este dispositivo`
+          : "Revisa el código: tiene la forma PP-XXXXXX",
+      );
+      return false;
+    }
+    setTrackingNotFound(null);
+    setSelectedCode(code);
+    navigateTo("deliveries");
+    return true;
+  };
+
+  const simulateStep = (delivery: Delivery) => {
+    const updated = simulateNextStep(delivery, new Date());
+    replaceDelivery(updated);
+    showToast(`Demo: ${delivery.code} pasó a "${STATUS_LABEL[updated.status]}"`);
+  };
+  const cancelTracked = (delivery: Delivery) => {
+    replaceDelivery(cancelDelivery(delivery, new Date()));
+    showToast(`Solicitud ${delivery.code} cancelada`);
+  };
+  const removeExamples = () => {
+    updateDeliveries(deliveries.filter((d) => !d.demo));
+    if (deliveries.find((d) => d.code === selectedCode)?.demo) setSelectedCode(null);
+    showToast("Ejemplos eliminados");
+  };
+  const shareTracking = async (code: string) => {
+    const locale = window.location.pathname.split("/")[1] || "es";
+    const url = `${window.location.origin}/${locale}/seguimiento/${code}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Enlace de seguimiento copiado");
+    } catch {
+      showToast(url);
+    }
+  };
+
   /* ---- init: load localStorage, then the splash leaves after 2 s ---- */
   useEffect(() => {
     const saved = loadSaved();
@@ -272,9 +362,16 @@ export function PontePilasApp() {
     setUser(saved.user);
     setCfgName(saved.user.name);
     setCfgCI(saved.user.ci);
+    const loaded = loadDeliveries(localStorage, new Date());
+    setDeliveries(loaded);
+    if (initialTrackingCode) {
+      const code = normalizeCode(initialTrackingCode);
+      if (loaded.some((d) => d.code === code)) setSelectedCode(code);
+      else setTrackingNotFound(code);
+    }
     const timer = setTimeout(finishSplash, 2000);
     return () => clearTimeout(timer);
-  }, [finishSplash]);
+  }, [finishSplash, initialTrackingCode]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -521,6 +618,8 @@ export function PontePilasApp() {
                   <span>Entregar residuo</span>
                 </button>
               </div>
+
+              <TrackingSearch onTrack={trackCode} onOpenList={() => navigateTo("deliveries")} />
 
               <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="Filtrar avisos">
                 <button type="button" onClick={() => setHomeFilter("all")} className={homeFilterClass(homeFilter === "all")}>
@@ -833,6 +932,27 @@ export function PontePilasApp() {
             </section>
           )}
 
+          {/* MY DELIVERIES AND TRACKING */}
+          {currentView === "deliveries" && (
+            <DeliveriesView
+              deliveries={deliveries}
+              selectedCode={selectedCode}
+              notFoundCode={trackingNotFound}
+              onSelect={(code) => {
+                setTrackingNotFound(null);
+                setSelectedCode(code);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              onTrack={trackCode}
+              onSimulate={simulateStep}
+              onCancel={cancelTracked}
+              onCopy={copyTrackingCode}
+              onShare={shareTracking}
+              onRemoveExamples={removeExamples}
+              onNew={() => openPointSheet(null)}
+            />
+          )}
+
           {/* 3B. SETTINGS */}
           {currentView === "settings" && (
             <section id="view-settings" className="view-section mx-auto w-full max-w-2xl px-4 md:px-6 pt-5 md:pt-8 pb-24 md:pb-12 space-y-5">
@@ -984,7 +1104,7 @@ export function PontePilasApp() {
         {/* BOTTOM TAB BAR */}
         <nav
           aria-label="Navegación rápida"
-          className="md:hidden sticky bottom-0 z-20 bg-[#ffffff]/95 dark:bg-[#162b1a]/95 backdrop-blur-md border-t border-[#e2e8d8] dark:border-[#244029] px-3 py-1.5 grid grid-cols-3 gap-1"
+          className="md:hidden sticky bottom-0 z-20 bg-[#ffffff]/95 dark:bg-[#162b1a]/95 backdrop-blur-md border-t border-[#e2e8d8] dark:border-[#244029] px-3 py-1.5 grid grid-cols-4 gap-1"
         >
           <button type="button" onClick={() => navigateTo("home")} className={navBtnClass(currentView === "home")}>
             <IconHome className="w-5 h-5" />
@@ -997,6 +1117,10 @@ export function PontePilasApp() {
               <line x1="15" y1="6" x2="15" y2="21" />
             </svg>
             <span>Puntos</span>
+          </button>
+          <button type="button" onClick={() => navigateTo("deliveries")} className={navBtnClass(currentView === "deliveries")}>
+            <IconTrack className="w-5 h-5" />
+            <span>Entregas</span>
           </button>
           <button
             type="button"
@@ -1060,6 +1184,10 @@ export function PontePilasApp() {
                     <IconPin className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
                     <span>Puntos Ponte Pilas</span>
                   </button>
+                  <button type="button" onClick={() => goFromDrawer("deliveries")} className={drawerItemClass(currentView === "deliveries")}>
+                    <IconTrack className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
+                    <span>Mis entregas</span>
+                  </button>
                   <button type="button" onClick={() => goFromDrawer("settings")} className={drawerItemClass(currentView === "settings")}>
                     <IconGear className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
                     <span>Configuración</span>
@@ -1100,6 +1228,11 @@ export function PontePilasApp() {
                   <SheetSuccessView
                     success={sheetSuccess}
                     onCopy={copyTrackingCode}
+                    onTrack={(code) => {
+                      sheet.close();
+                      setSelectedCode(code);
+                      navigateTo("deliveries");
+                    }}
                     onBack={() => {
                       sheet.close();
                       navigateTo("home");
@@ -1114,17 +1247,27 @@ export function PontePilasApp() {
                     onModeChange={setDeliveryMode}
                     user={user}
                     showToast={showToast}
-                    onConfirm={(result, citizenName, citizenCI) => {
+                    onConfirm={(input, modeSummary) => {
                       // Save name and CI when they were empty in settings.
                       const next = {
                         ...user,
-                        name: user.name || citizenName,
-                        ci: user.ci || citizenCI,
+                        name: user.name || input.citizenName,
+                        ci: user.ci || input.citizenCI,
                       };
                       setUser(next);
                       persist(darkMode, next);
                       syncSettingsForm(next);
-                      setSheetSuccess(result);
+                      const delivery = createDelivery(input, new Date(), new Set(deliveries.map((d) => d.code)));
+                      updateDeliveries([delivery, ...deliveries]);
+                      setSheetSuccess({
+                        trackingCode: delivery.code,
+                        citizenName: delivery.citizenName,
+                        citizenCI: delivery.citizenCI,
+                        wasteType: delivery.wasteType,
+                        quantity: delivery.quantity,
+                        modeSummary,
+                        isHazardous: delivery.hazardous,
+                      });
                     }}
                   />
                 )}
@@ -1300,7 +1443,7 @@ function DeliveryForm({
   onModeChange: (mode: "dropoff" | "pickup") => void;
   user: User;
   showToast: (message: string) => void;
-  onConfirm: (result: SheetSuccess, citizenName: string, citizenCI: string) => void;
+  onConfirm: (input: NewDelivery, modeSummary: ReactNode) => void;
 }) {
   const pt = APP_DATA.points.find((p) => p.id === pointId) || APP_DATA.points[0];
   const [tomorrow] = useState(() => new Date(Date.now() + 86400000).toISOString().split("T")[0]);
@@ -1336,20 +1479,19 @@ function DeliveryForm({
         </>
       );
     }
-    // Unique tracking code PP-SCZ-XXXX
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    const common = {
+      wasteType,
+      quantity: quantity.trim(),
+      hazardous,
+      citizenName: citizenName.trim(),
+      citizenCI: citizenCI.trim(),
+    };
+    // The tracking code is assigned by the app when it saves the delivery.
     onConfirm(
-      {
-        trackingCode: `PP-SCZ-${randomNum}`,
-        citizenName: citizenName.trim(),
-        citizenCI: citizenCI.trim(),
-        wasteType,
-        quantity: quantity.trim(),
-        modeSummary,
-        isHazardous: hazardous,
-      },
-      citizenName.trim(),
-      citizenCI.trim(),
+      mode === "dropoff"
+        ? { ...common, mode, pointId: pt.id, pointName: pt.name, barrio: pt.barrio }
+        : { ...common, mode, barrio, address: address.trim(), date, slot },
+      modeSummary,
     );
   };
 
@@ -1590,10 +1732,12 @@ function DeliveryForm({
 function SheetSuccessView({
   success,
   onCopy,
+  onTrack,
   onBack,
 }: {
   success: SheetSuccess;
   onCopy: (code: string) => void;
+  onTrack: (code: string) => void;
   onBack: () => void;
 }) {
   return (
@@ -1636,13 +1780,471 @@ function SheetSuccessView({
           <p className="text-[#d95d1e] font-extrabold pt-1">Incluye alerta de Residuo Peligroso (batería con daño/fuga).</p>
         )}
       </div>
+      <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">
+        Guarda este código: con él sigues tu entrega en &quot;Mis entregas&quot; y lo muestras al entregar.
+      </p>
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => onTrack(success.trackingCode)}
+          className="w-full min-h-[48px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-sm"
+        >
+          Ver seguimiento
+        </button>
+        <button
+          type="button"
+          onClick={onBack}
+          className="w-full min-h-[48px] rounded-xl bg-white dark:bg-[#162b1a] text-[#14301a] dark:text-[#f2f7f0] border border-[#e2e8d8] dark:border-[#244029] font-extrabold text-sm"
+        >
+          Volver al inicio
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   TRACKING: code search on the home, "Mis entregas" list and detail
+====================================================================== */
+const dateTimeFormat = new Intl.DateTimeFormat("es-BO", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "America/La_Paz",
+});
+const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(iso));
+const formatDay = (day: string) =>
+  new Intl.DateTimeFormat("es-BO", { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+
+function statusBadgeClass(status: DeliveryStatus) {
+  if (status === "cancelled") return "bg-[#fef3f2] text-[#b42318] border border-[#f5c2bd]";
+  if (status === "handed_to_manager") return "bg-[#265820] text-white";
+  return "bg-[#d7f36f] text-[#14301a]";
+}
+
+function TrackingSearch({ onTrack, onOpenList }: { onTrack: (code: string) => boolean; onOpenList: () => void }) {
+  const [value, setValue] = useState("");
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (value.trim() && onTrack(value)) setValue("");
+      }}
+      className="card-brand p-4 flex flex-col gap-3 md:flex-row md:items-center"
+    >
+      <div className="md:flex-1">
+        <label htmlFor="track-code-input" className="text-sm font-extrabold text-[#14301a] dark:text-[#f2f7f0]">
+          Sigue tu entrega o recojo
+        </label>
+        <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Escribe el código que recibiste al registrarla.</p>
+      </div>
+      <div className="flex gap-2 md:w-[420px]">
+        <input
+          id="track-code-input"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="PP-XXXXXX"
+          autoComplete="off"
+          spellCheck={false}
+          className="min-w-0 flex-1 min-h-[44px] px-3.5 rounded-xl bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-sm font-bold uppercase tracking-wider text-[#14301a] dark:text-[#f2f7f0] placeholder:normal-case placeholder:tracking-normal placeholder:font-medium focus:outline-none focus:border-[#265820] dark:focus:border-[#b6de44]"
+        />
+        <button
+          type="submit"
+          className="min-h-[44px] px-4 rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-bold text-xs shrink-0"
+        >
+          Seguir
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={onOpenList}
+        className="text-left md:text-center min-h-[44px] text-xs font-extrabold text-[#265820] dark:text-[#b6de44] underline underline-offset-2"
+      >
+        Ver mis entregas
+      </button>
+    </form>
+  );
+}
+
+function DeliveriesView({
+  deliveries,
+  selectedCode,
+  notFoundCode,
+  onSelect,
+  onTrack,
+  onSimulate,
+  onCancel,
+  onCopy,
+  onShare,
+  onRemoveExamples,
+  onNew,
+}: {
+  deliveries: Delivery[];
+  selectedCode: string | null;
+  notFoundCode: string | null;
+  onSelect: (code: string | null) => void;
+  onTrack: (code: string) => boolean;
+  onSimulate: (delivery: Delivery) => void;
+  onCancel: (delivery: Delivery) => void;
+  onCopy: (code: string) => void;
+  onShare: (code: string) => void;
+  onRemoveExamples: () => void;
+  onNew: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const selected = deliveries.find((d) => d.code === selectedCode) ?? null;
+  const hasExamples = deliveries.some((d) => d.demo);
+
+  return (
+    <section id="view-deliveries" className="view-section mx-auto w-full max-w-6xl px-4 md:px-6 lg:px-8 pt-4 md:pt-8 pb-24 md:pb-12 space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl md:text-3xl font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Mis entregas</h1>
+          <p className="text-xs md:text-sm text-[#3d5943] dark:text-[#b8ccb9] mt-0.5">
+            Sigue cada entrega o recojo con su código. Se guardan en este dispositivo.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onNew}
+          className="min-h-[44px] px-3.5 rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-bold text-xs flex items-center gap-1.5"
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Nueva entrega
+        </button>
+      </div>
+
+      {notFoundCode && (
+        <div role="alert" className="rounded-2xl border border-[#f5c2bd] bg-[#fef3f2] p-4 text-xs text-[#14301a]">
+          <p className="font-extrabold text-[#b42318]">No encontramos {notFoundCode} en este dispositivo.</p>
+          <p className="mt-1">
+            Por ahora el seguimiento funciona en el teléfono o computadora donde se registró la entrega. Revisa el código o
+            búscalo abajo.
+          </p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
+        {/* List */}
+        <div className={`space-y-3 ${selected ? "hidden lg:block" : ""}`}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (query.trim() && onTrack(query)) setQuery("");
+            }}
+            className="flex gap-2"
+          >
+            <label htmlFor="deliveries-search" className="sr-only">
+              Buscar por código
+            </label>
+            <input
+              id="deliveries-search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar código PP-XXXXXX"
+              autoComplete="off"
+              spellCheck={false}
+              className="min-w-0 flex-1 min-h-[44px] px-3.5 rounded-xl bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029] text-sm font-bold uppercase text-[#14301a] dark:text-[#f2f7f0] placeholder:normal-case placeholder:font-medium focus:outline-none focus:border-[#265820]"
+            />
+            <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-[#e4f1c5] dark:bg-[#244029] text-[#14301a] dark:text-[#d7f36f] font-bold text-xs">
+              Buscar
+            </button>
+          </form>
+
+          {deliveries.length === 0 ? (
+            <div className="card-brand p-6 text-center space-y-2">
+              <p className="text-sm font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Aún no registraste entregas</p>
+              <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Cuando registres una, aparecerá aquí con su código.</p>
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {deliveries.map((d) => {
+                const active = d.code === selectedCode;
+                return (
+                  <li key={d.code}>
+                    <button
+                      type="button"
+                      onClick={() => onSelect(d.code)}
+                      aria-current={active ? "true" : undefined}
+                      className={`card-brand w-full text-left p-4 space-y-2.5 hover:-translate-y-px ${
+                        active ? "outline-2 outline-solid outline-[#265820] dark:outline-[#b6de44]" : ""
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-extrabold tracking-wider text-[#14301a] dark:text-[#f2f7f0]">{d.code}</p>
+                          <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] truncate">
+                            {d.wasteType} · {d.mode === "dropoff" ? "Lo llevo yo" : "Recojo a domicilio"}
+                          </p>
+                        </div>
+                        <span className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-extrabold ${statusBadgeClass(d.status)}`}>
+                          {STATUS_LABEL[d.status]}
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#e2e8d8] dark:bg-[#244029] overflow-hidden" aria-hidden>
+                        <div
+                          className={`h-full rounded-full ${d.status === "cancelled" ? "bg-[#cbd5c0]" : "bg-[#87b92a]"}`}
+                          style={{ width: `${Math.round(progressOf(d) * 100)}%` }}
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#3d5943] dark:text-[#b8ccb9]">
+                        <span>{formatDateTime(d.createdAt)}</span>
+                        {d.hazardous && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#ffcc00] text-[#1a1a1a] font-extrabold">Manejo especial</span>
+                        )}
+                        {d.demo && (
+                          <span className="px-2 py-0.5 rounded-full border border-[#e2e8d8] dark:border-[#244029] font-bold">Ejemplo</span>
+                        )}
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {hasExamples && (
+            <button
+              type="button"
+              onClick={onRemoveExamples}
+              className="min-h-[44px] text-xs font-bold text-[#3d5943] dark:text-[#b8ccb9] underline underline-offset-2"
+            >
+              Quitar entregas de ejemplo
+            </button>
+          )}
+        </div>
+
+        {/* Detail */}
+        <div className={selected ? "" : "hidden lg:block"}>
+          {selected ? (
+            <DeliveryDetail
+              delivery={selected}
+              onBack={() => onSelect(null)}
+              onSimulate={onSimulate}
+              onCancel={onCancel}
+              onCopy={onCopy}
+              onShare={onShare}
+            />
+          ) : (
+            <div className="card-brand p-8 text-center text-sm font-semibold text-[#3d5943] dark:text-[#b8ccb9]">
+              Elige una entrega para ver su seguimiento.
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DeliveryDetail({
+  delivery: d,
+  onBack,
+  onSimulate,
+  onCancel,
+  onCopy,
+  onShare,
+}: {
+  delivery: Delivery;
+  onBack: () => void;
+  onSimulate: (delivery: Delivery) => void;
+  onCancel: (delivery: Delivery) => void;
+  onCopy: (code: string) => void;
+  onShare: (code: string) => void;
+}) {
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const next = nextStatus(d);
+  const flow = STATUS_FLOW[d.mode];
+  const reached = new Map(d.history.map((event) => [event.status, event]));
+  const cancelled = d.status === "cancelled" ? reached.get("cancelled") : undefined;
+  // A cancelled delivery only shows the steps it reached.
+  const steps = cancelled ? flow.filter((status) => reached.has(status)) : flow;
+
+  return (
+    <article className="card-brand p-4 md:p-6 space-y-5">
       <button
         type="button"
         onClick={onBack}
-        className="w-full min-h-[48px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-sm"
+        className="lg:hidden min-h-[44px] -mt-1 text-xs font-extrabold text-[#265820] dark:text-[#b6de44] flex items-center gap-1"
       >
-        Volver al inicio
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+        Volver a mis entregas
       </button>
+
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#265820] dark:text-[#87b92a]">Código de seguimiento</p>
+          <p className="text-2xl font-extrabold tracking-wider text-[#14301a] dark:text-[#d7f36f]">{d.code}</p>
+          <span className={`mt-1 inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold ${statusBadgeClass(d.status)}`}>
+            {STATUS_LABEL[d.status]}
+          </span>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => onCopy(d.code)}
+            className="min-h-[40px] px-3 rounded-xl bg-[#e4f1c5] dark:bg-[#244029] text-[#14301a] dark:text-[#d7f36f] font-bold text-xs"
+          >
+            Copiar código
+          </button>
+          <button
+            type="button"
+            onClick={() => onShare(d.code)}
+            className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-[#14301a] dark:text-[#f2f7f0] font-bold text-xs"
+          >
+            Copiar enlace
+          </button>
+        </div>
+      </header>
+
+      <p className="text-sm text-[#14301a] dark:text-[#f2f7f0]">{STATUS_HINT[d.status]}</p>
+
+      {d.hazardous && !isClosed(d) && (
+        <div className="rounded-2xl overflow-hidden border-2 border-[#141414]">
+          <div className="hazard-tape px-3 py-1.5 flex justify-center">
+            <span className="bg-[#141414] text-[#facc15] px-3 py-0.5 rounded-md text-[11px] font-extrabold tracking-wider uppercase">
+              Residuo peligroso · manejo especial
+            </span>
+          </div>
+          <p className="bg-[#fff3eb] p-3 text-xs font-medium text-[#14301a]">
+            Mantén la batería aislada en su bolsa, lejos del calor, y entrégala en mano. <strong>No la perfores ni la abras.</strong>
+          </p>
+        </div>
+      )}
+
+      {/* Timeline */}
+      <ol className="relative space-y-0" aria-label="Seguimiento">
+        {steps.map((status, index) => {
+          const event = reached.get(status);
+          const current = !cancelled && status === d.status;
+          const last = index === steps.length - 1 && !cancelled;
+          return (
+            <li key={status} className="relative flex gap-3 pb-5 last:pb-0">
+              {!last && (
+                <span
+                  className={`absolute left-[13px] top-7 bottom-0 w-0.5 ${event ? "bg-[#87b92a]" : "bg-[#e2e8d8] dark:bg-[#244029]"}`}
+                  aria-hidden
+                />
+              )}
+              <span
+                className={`relative z-10 w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[11px] font-extrabold ${
+                  current
+                    ? "bg-[#d7f36f] text-[#14301a] ring-4 ring-[#d7f36f]/40"
+                    : event
+                      ? "bg-[#265820] text-white"
+                      : "bg-[#eef2e6] dark:bg-[#162b1a] text-[#8a9a86] border border-[#e2e8d8] dark:border-[#244029]"
+                }`}
+              >
+                {event && !current ? <IconCheck className="w-3.5 h-3.5" width="3" /> : index + 1}
+              </span>
+              <div className="min-w-0 pt-0.5">
+                <p className={`text-sm font-extrabold ${event ? "text-[#14301a] dark:text-[#f2f7f0]" : "text-[#8a9a86]"}`}>
+                  {STATUS_LABEL[status]}
+                  {current && <span className="sr-only"> (estado actual)</span>}
+                </p>
+                {event ? (
+                  <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">
+                    {formatDateTime(event.at)}
+                    {event.simulated && " · simulado (demo)"}
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-[#8a9a86]">Pendiente</p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+        {cancelled && (
+          <li className="relative flex gap-3">
+            <span className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center bg-[#fef3f2] text-[#b42318] border border-[#f5c2bd]">
+              <IconX className="w-3.5 h-3.5" />
+            </span>
+            <div className="pt-0.5">
+              <p className="text-sm font-extrabold text-[#b42318]">Cancelada</p>
+              <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">{formatDateTime(cancelled.at)}</p>
+            </div>
+          </li>
+        )}
+      </ol>
+
+      {/* Details */}
+      <dl className="grid gap-x-4 gap-y-2 text-xs sm:grid-cols-2 p-4 rounded-2xl bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029]">
+        <Detail label="Residuo" value={`${d.wasteType} (${d.quantity})`} />
+        <Detail label="Modalidad" value={d.mode === "dropoff" ? "Lo llevo yo" : "Recojo a domicilio"} />
+        {d.mode === "dropoff" ? (
+          <Detail label="Punto de acopio" value={`${d.pointName ?? "—"} (${d.barrio})`} />
+        ) : (
+          <>
+            <Detail label="Dirección" value={`${d.address ?? "—"} (${d.barrio})`} />
+            <Detail label="Fecha y franja" value={d.date ? `${formatDay(d.date)} · ${d.slot ?? ""}` : "—"} />
+          </>
+        )}
+        <Detail label="Ciudadano" value={`${d.citizenName} (CI: ${d.citizenCI})`} />
+        <Detail label="Registrada" value={formatDateTime(d.createdAt)} />
+      </dl>
+
+      {/* Actions */}
+      {(next || canCancel(d)) && (
+        <div className="space-y-3 border-t border-[#e2e8d8] dark:border-[#244029] pt-4">
+          {next && (
+            <div className="p-3.5 rounded-2xl border border-dashed border-[#b6de44] bg-[#f5fdcd] dark:bg-[#162b1a] dark:border-[#2f5737] flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9] sm:flex-1">
+                <strong className="text-[#14301a] dark:text-[#f2f7f0]">Modo demo.</strong> En el servicio real, este paso lo
+                registra el punto de acopio o el recolector.
+              </p>
+              <button
+                type="button"
+                onClick={() => onSimulate(d)}
+                className="min-h-[44px] px-4 rounded-xl bg-[#d7f36f] text-[#14301a] font-extrabold text-xs shrink-0"
+              >
+                Simular paso: {STATUS_LABEL[next]}
+              </button>
+            </div>
+          )}
+          {canCancel(d) &&
+            (confirmCancel ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">¿Cancelar esta solicitud? No se puede deshacer.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmCancel(false);
+                    onCancel(d);
+                  }}
+                  className="min-h-[40px] px-3 rounded-xl bg-[#b42318] text-white font-bold text-xs"
+                >
+                  Sí, cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmCancel(false)}
+                  className="min-h-[40px] px-3 rounded-xl border border-[#e2e8d8] dark:border-[#244029] text-[#14301a] dark:text-[#f2f7f0] font-bold text-xs"
+                >
+                  No
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmCancel(true)}
+                className="min-h-[40px] px-3 rounded-xl border border-[#f5c2bd] bg-[#fef3f2] text-[#b42318] font-bold text-xs"
+              >
+                Cancelar solicitud
+              </button>
+            ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="font-bold text-[#3d5943] dark:text-[#b8ccb9]">{label}</dt>
+      <dd className="font-semibold text-[#14301a] dark:text-[#f2f7f0]">{value}</dd>
     </div>
   );
 }

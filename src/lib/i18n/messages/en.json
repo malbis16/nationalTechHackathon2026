@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "WasteFlow",
+    "name": "Ponte Pilas",
     "tagline": "Individual and neighborhood coordination of special waste"
   },
   "nav": {
@@ -63,7 +63,7 @@
   },
   "workspace": {
     "ownTitle": "You are using your own data",
-    "ownHint": "Presenting WasteFlow? Load simulated households, waste, requests and groups to walk through every module. Your data is kept separately.",
+    "ownHint": "Presenting Ponte Pilas? Load simulated households, waste, requests and groups to walk through every module. Your data is kept separately.",
     "show": "Show simulated data",
     "simulatedTitle": "You are viewing simulated data",
     "simulatedHint": "Households, waste, requests and groups are fictitious and regenerated with today's dates every time you turn this mode on. Your data is kept separately.",

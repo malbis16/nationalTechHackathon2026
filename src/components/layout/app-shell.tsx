@@ -1,23 +1,31 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
-import { FlaskConical, Menu, Recycle, X } from "lucide-react";
+import { FlaskConical, Menu, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { LanguageSwitcher } from "./language-switcher";
 import { SimulatedBanner } from "./simulated-banner";
 import { navItems } from "./nav-items";
 
-function Brand() {
+/** Full logo on light surfaces; icon and name on the forest-green top bar. */
+function Brand({ compact = false }: { compact?: boolean }) {
   const { locale, t } = useI18n();
   return (
-    <Link href={`/${locale}/dashboard`} className="flex items-center gap-2.5">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-brand-700 text-sand">
-        <Recycle className="size-5" aria-hidden />
-      </span>
-      <span className="text-lg font-semibold tracking-tight">{t.app.name}</span>
+    <Link href={`/${locale}/dashboard`} className="flex items-center gap-2.5" aria-label={t.app.name}>
+      {compact ? (
+        <>
+          <span className="flex size-9 items-center justify-center rounded-xl bg-surface">
+            <Image src="/brand/ponte-pilas-icon.png" alt="" width={32} height={32} priority />
+          </span>
+          <span className="text-lg font-semibold tracking-tight text-white">{t.app.name}</span>
+        </>
+      ) : (
+        <Image src="/brand/ponte-pilas-logo.png" alt={t.app.name} width={150} height={60} priority />
+      )}
     </Link>
   );
 }
@@ -52,7 +60,7 @@ function NavLinkList({ pathname, onNavigate }: { pathname: string; onNavigate?: 
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-brand-50 text-brand-700"
+                    ? "bg-brand-100 text-ink"
                     : "text-muted hover:bg-canvas hover:text-ink"
                 }`}
               >
@@ -95,15 +103,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
-        <Brand />
+      <header className="sticky top-0 z-30 flex items-center justify-between bg-forest px-4 py-3 lg:hidden">
+        <Brand compact />
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t.nav.openMenu}
           aria-expanded={open}
           aria-controls="mobile-nav"
-          className="rounded-lg p-2 text-muted hover:bg-canvas hover:text-ink"
+          className="rounded-lg p-2 text-white hover:bg-white/15"
         >
           <Menu className="size-5" aria-hidden />
         </button>
@@ -116,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             aria-label={t.nav.closeMenu}
             onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-night/40"
+            className="absolute inset-0 bg-ink/40"
           />
           <div
             id="mobile-nav"

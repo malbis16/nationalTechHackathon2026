@@ -63,7 +63,7 @@ export function WasteItemCard({
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {hazardous && <Badge tone="warning">{w.hazardous}</Badge>}
+            {hazardous && <Badge tone="hazard">{w.hazardous}</Badge>}
             {WASTE_CATALOG[item.subtype].needsGuidance && <Badge tone="warning">{w.pendingGuidance}</Badge>}
             <Badge tone={STATUS_TONE[item.status]}>{t.domain.itemStatus[item.status]}</Badge>
           </div>

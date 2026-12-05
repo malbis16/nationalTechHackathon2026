@@ -42,7 +42,7 @@ export function SimulatedDataToggle() {
       <span
         className={cn(
           "flex size-10 shrink-0 items-center justify-center rounded-xl",
-          simulated ? "bg-accent text-night" : "bg-brand-50 text-brand-700",
+          simulated ? "bg-lime text-ink" : "bg-brand-50 text-brand-700",
         )}
       >
         <Icon className="size-5" aria-hidden />

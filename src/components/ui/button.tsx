@@ -2,14 +2,16 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "accent" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-brand-600 text-white hover:bg-brand-700",
+  /** Lime: a highlighted second action next to the primary one. */
+  accent: "bg-lime text-ink hover:bg-brand-100",
   secondary: "border border-border bg-surface text-ink hover:bg-canvas",
   ghost: "text-muted hover:bg-canvas hover:text-ink",
-  danger: "border border-accent bg-accent-soft text-ink hover:bg-sand",
+  danger: "border border-danger/40 bg-danger-soft text-danger hover:border-danger",
 };
 
 const SIZES: Record<Size, string> = {

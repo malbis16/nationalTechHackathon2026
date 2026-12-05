@@ -12,3 +12,20 @@ export async function getOperator(ctx: ServiceContext, operatorId: string): Prom
   if (!operator) throw new ServiceError("not_found", ["operator", operatorId]);
   return operator;
 }
+
+export type OperatorStatusChange = Partial<Pick<Operator, "availability" | "active">>;
+
+/**
+ * Administration of demo destinations: availability and whether they are active.
+ * Changes apply to new matches at once; existing requests keep their destination.
+ */
+export async function updateOperatorStatus(
+  ctx: ServiceContext,
+  operatorId: string,
+  changes: OperatorStatusChange,
+): Promise<Operator> {
+  const operator = await getOperator(ctx, operatorId);
+  const updated = { ...operator, ...changes };
+  await ctx.repository.save("operators", updated);
+  return updated;
+}

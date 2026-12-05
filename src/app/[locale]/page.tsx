@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
-import { getLocale } from "@/lib/i18n/dictionaries";
+import { PontePilasApp } from "@/components/ponte-pilas/ponte-pilas-app";
 
-export default async function LocaleHome() {
-  redirect(`/${await getLocale()}/dashboard`);
+export default function LocaleHome() {
+  return <PontePilasApp />;
 }

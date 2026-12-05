@@ -49,3 +49,169 @@ body {
   outline: 2px solid var(--color-forest);
   outline-offset: 2px;
 }
+
+/* ===================================================================
+ * Ponte Pilas citizen app (src/components/ponte-pilas): styles of the
+ * reference design, ported as is.
+ * =================================================================== */
+
+/* Night mode follows the `dark` class on <html>, as in the reference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.pp-root {
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #eef2e6;
+  color: #14301a;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+.pp-root * {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+html.dark .pp-root {
+  background-color: #08120a;
+  color: #f2f7f0;
+}
+
+/* Mobile-first frame, centered on large screens */
+#app-shell {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background-color: #fafbf7;
+  position: relative;
+  box-shadow: 0 0 40px rgba(20, 48, 26, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+html.dark #app-shell {
+  background-color: #0f1f12;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Soft card from the brand guide */
+.card-brand {
+  background-color: #ffffff;
+  border: 1px solid #e2e8d8;
+  box-shadow: 0 4px 16px rgba(20, 48, 26, 0.05);
+  border-radius: 16px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+html.dark .card-brand {
+  background-color: #162b1a;
+  border-color: #244029;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Caution tape for RESIDUO PELIGROSO */
+.hazard-tape {
+  background: repeating-linear-gradient(-45deg, #facc15, #facc15 10px, #141414 10px, #141414 20px);
+}
+
+@keyframes mascotPulse {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.03);
+  }
+}
+@keyframes sparkBlink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+@keyframes progressFill {
+  0% {
+    width: 0%;
+  }
+  60% {
+    width: 78%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+.animate-mascot {
+  animation: mascotPulse 2.2s ease-in-out infinite;
+}
+.animate-sparks {
+  animation: sparkBlink 1.4s ease-in-out infinite;
+}
+.animate-progress {
+  animation: progressFill 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.view-section {
+  animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.drawer-backdrop {
+  transition: opacity 0.28s ease;
+}
+.drawer-panel {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sheet-backdrop {
+  transition: opacity 0.28s ease;
+}
+.sheet-panel {
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes markerRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.marker-pulse {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: markerRing 2s ease-out infinite;
+}
+
+.pp-root ::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.pp-root ::-webkit-scrollbar-thumb {
+  background: rgba(135, 185, 42, 0.45);
+  border-radius: 9999px;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

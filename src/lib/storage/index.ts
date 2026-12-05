@@ -12,9 +12,25 @@ export type { Repository } from "./repository";
 const instances: Partial<Record<WorkspaceMode, Repository>> = {};
 let fallbackStorage: KeyValueStorage | null = null;
 
+/** Data of earlier data models (the food-lots versions used `wasteflow:v1:*` and `wasteflow:v2:*`). */
+const LEGACY_PREFIXES = ["wasteflow:v1:", "wasteflow:v2:"];
+let legacyCleared = false;
+
+function clearLegacyKeys(storage: Storage) {
+  if (legacyCleared) return;
+  legacyCleared = true;
+  const stale = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter(
+    (key): key is string => key !== null && LEGACY_PREFIXES.some((prefix) => key.startsWith(prefix)),
+  );
+  for (const key of stale) storage.removeItem(key);
+}
+
 export function browserStorage(): KeyValueStorage {
   try {
-    if (typeof window !== "undefined" && window.localStorage) return window.localStorage;
+    if (typeof window !== "undefined" && window.localStorage) {
+      clearLegacyKeys(window.localStorage);
+      return window.localStorage;
+    }
   } catch {
     // Access can throw in private mode or when storage is disabled.
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type DependencyList } from "react";
-import { useWorkspace } from "./use-workspace";
+import { useCurrentUser, useWorkspace } from "./use-workspace";
 
 export type AsyncState<T> =
   | { status: "loading" }
@@ -10,13 +10,14 @@ export type AsyncState<T> =
 
 /**
  * Loads client-side data (services read localStorage, which only exists in the browser).
- * Re-runs automatically when the data workspace changes (own ↔ simulated);
+ * Re-runs automatically when the data workspace (own ↔ simulated) or the active household changes;
  * `reload()` re-runs it on demand, e.g. after a mutation.
  */
 export function useAsyncData<T>(load: () => Promise<T>, deps: DependencyList) {
   const [state, setState] = useState<AsyncState<T>>({ status: "loading" });
   const [version, setVersion] = useState(0);
   const { mode } = useWorkspace();
+  const { userId } = useCurrentUser();
 
   useEffect(() => {
     let active = true;
@@ -29,7 +30,7 @@ export function useAsyncData<T>(load: () => Promise<T>, deps: DependencyList) {
     };
     // `load` is recreated every render; callers declare its real inputs in `deps`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, version, mode]);
+  }, [...deps, version, mode, userId]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   return { state, reload };

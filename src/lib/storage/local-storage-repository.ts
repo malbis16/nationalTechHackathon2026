@@ -1,29 +1,19 @@
-import { z } from "zod";
+import type { z } from "zod";
 import { buildDemoDataset } from "@/data/demo-dataset";
-import type { RepositoryData } from "./memory-repository";
-import { assignmentSchema } from "@/features/allocation/assignment.schema";
-import { lotSchema } from "@/features/lots/lot.schema";
-import { operatorSchema } from "@/features/operators/operator.schema";
-import { lotEventSchema } from "@/features/tracking/lot-event.schema";
+import { COLLECTION_NAMES, COLLECTIONS, type CollectionName, type RepositoryData } from "./collections";
 import type { Repository } from "./repository";
 
 /** Minimal subset of the Web Storage API, so tests can inject an in-memory store. */
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 /** Default key prefix: the simulated workspace. Each workspace uses its own prefix. */
-export const DEFAULT_PREFIX = "wasteflow:v2:simulated";
+export const DEFAULT_PREFIX = "wasteflow:v3:simulated";
 
-const keysFor = (prefix: string) =>
-  ({
-    lots: `${prefix}:lots`,
-    operators: `${prefix}:operators`,
-    assignments: `${prefix}:assignments`,
-    events: `${prefix}:events`,
-    seeded: `${prefix}:seeded`,
-  }) as const;
+const keyOf = (prefix: string, name: CollectionName | "seeded") => `${prefix}:${name}`;
 
 type Collection<T> = {
   read(): T[];
+  remove(id: string): void;
   upsert(item: T): void;
   write(items: T[]): void;
 };
@@ -57,6 +47,9 @@ function collection<T extends { id: string }>(
   return {
     read,
     write,
+    remove(id) {
+      write(read().filter((item) => item.id !== id));
+    },
     upsert(item) {
       const valid = schema.parse(item);
       const items = read();
@@ -80,26 +73,25 @@ export function createLocalStorageRepository(
   storage: KeyValueStorage,
   { now = () => new Date(), prefix = DEFAULT_PREFIX, seed: buildSeed = buildDemoDataset }: RepositoryOptions = {},
 ): Repository {
-  const KEYS = keysFor(prefix);
-  const lots = collection(storage, KEYS.lots, lotSchema);
-  const operators = collection(storage, KEYS.operators, operatorSchema);
-  const assignments = collection(storage, KEYS.assignments, assignmentSchema);
-  const events = collection(storage, KEYS.events, lotEventSchema);
+  const collections = Object.fromEntries(
+    COLLECTION_NAMES.map((name) => [
+      name,
+      collection(storage, keyOf(prefix, name), COLLECTIONS[name] as z.ZodType<{ id: string }>),
+    ]),
+  ) as Record<CollectionName, Collection<{ id: string }>>;
+  const seededKey = keyOf(prefix, "seeded");
 
   const seed = async () => {
     const data = await buildSeed(now());
-    lots.write(data.lots);
-    operators.write(data.operators);
-    assignments.write(data.assignments);
-    events.write(data.events);
-    storage.setItem(KEYS.seeded, now().toISOString());
+    for (const name of COLLECTION_NAMES) collections[name].write(data[name]);
+    storage.setItem(seededKey, now().toISOString());
   };
 
-  // Seed demo data once; afterwards an empty collection is a legitimate state.
+  // Seed once; afterwards an empty collection is a legitimate state.
   // Concurrent first reads share the same seeding run.
   let seeding: Promise<void> | null = null;
   const ensureSeeded = async () => {
-    if (storage.getItem(KEYS.seeded)) return;
+    if (storage.getItem(seededKey)) return;
     seeding ??= seed().finally(() => {
       seeding = null;
     });
@@ -107,37 +99,17 @@ export function createLocalStorageRepository(
   };
 
   return {
-    async getLots() {
+    async list(name) {
       await ensureSeeded();
-      return lots.read();
+      return collections[name].read() as never;
     },
-    async saveLot(lot) {
+    async save(name, item) {
       await ensureSeeded();
-      lots.upsert(lot);
+      collections[name].upsert(item);
     },
-    async getOperators() {
+    async remove(name, id) {
       await ensureSeeded();
-      return operators.read();
-    },
-    async saveOperator(operator) {
-      await ensureSeeded();
-      operators.upsert(operator);
-    },
-    async getAssignments() {
-      await ensureSeeded();
-      return assignments.read();
-    },
-    async saveAssignment(assignment) {
-      await ensureSeeded();
-      assignments.upsert(assignment);
-    },
-    async getEvents() {
-      await ensureSeeded();
-      return events.read();
-    },
-    async saveEvent(event) {
-      await ensureSeeded();
-      events.upsert(event);
+      collections[name].remove(id);
     },
     async resetDemoData() {
       await seed();

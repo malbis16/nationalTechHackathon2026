@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { NavKey } from "./nav-items";
 
-/** Temporary page body for modules not yet built (Stage 1 only). */
+/** Temporary page body for modules built in a later stage. */
 export async function ModulePlaceholder({ module }: { module: NavKey }) {
   const t = await getDictionary();
   const page = t.pages[module];

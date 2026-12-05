@@ -1,15 +1,16 @@
 {
   "app": {
     "name": "WasteFlow",
-    "tagline": "Smart surplus and organic waste allocation"
+    "tagline": "Individual and neighborhood coordination of special waste"
   },
   "nav": {
     "label": "Main navigation",
     "dashboard": "Dashboard",
-    "lots": "Lots",
-    "operators": "Operators",
-    "allocation": "Allocation",
-    "tracking": "Tracking",
+    "waste": "My waste",
+    "destinations": "Destinations",
+    "requests": "Requests",
+    "community": "Community",
+    "admin": "Administration",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
@@ -21,23 +22,27 @@
   "pages": {
     "dashboard": {
       "title": "Dashboard",
-      "description": "Indicators for registered, assigned, received and processed lots."
+      "description": "Registered waste, requests, active groups and completed deliveries."
     },
-    "lots": {
-      "title": "Lots",
-      "description": "Register, edit and evaluate food surplus and organic waste lots."
+    "waste": {
+      "title": "My waste",
+      "description": "Register the special waste you have at home: we tell you how to keep it safe until you hand it over."
     },
-    "operators": {
-      "title": "Operators",
-      "description": "Receiving organizations, accepted categories and available capacity."
+    "destinations": {
+      "title": "Destinations",
+      "description": "Reception points and collection services: accepted materials, service type and conditions."
     },
-    "allocation": {
-      "title": "Allocation",
-      "description": "Evaluated routes, eligible and blocked destinations, and an explainable recommendation."
+    "requests": {
+      "title": "Requests",
+      "description": "Drop-off or pickup requests and their tracking."
     },
-    "tracking": {
-      "title": "Tracking",
-      "description": "Status history, received and processed quantities, and rejection reasons."
+    "community": {
+      "title": "Community",
+      "description": "Neighborhood groups that organize collective pickups by area."
+    },
+    "admin": {
+      "title": "Administration",
+      "description": "Operator responses and status changes of requests and groups."
     }
   },
   "common": {
@@ -52,388 +57,434 @@
     "yes": "Yes",
     "no": "No",
     "notAvailable": "Not available",
-    "kg": "kg",
     "retry": "Retry",
-    "clearFilters": "Clear filters"
-  },
-  "domain": {
-    "lotType": {
-      "food_surplus": "Food surplus",
-      "organic_waste": "Organic waste"
-    },
-    "category": {
-      "fruits": "Fruits",
-      "vegetables": "Vegetables",
-      "bakery": "Bakery",
-      "dairy": "Dairy",
-      "packaged_goods": "Packaged goods",
-      "prepared_food": "Prepared food",
-      "vegetable_scraps": "Vegetable scraps",
-      "garden_waste": "Garden waste",
-      "mixed_organic": "Mixed organic"
-    },
-    "condition": {
-      "good": "Good",
-      "near_expiry": "Near expiry",
-      "damaged": "Damaged",
-      "spoiled": "Spoiled"
-    },
-    "separation": {
-      "separated": "Separated",
-      "mixed": "Mixed"
-    },
-    "expiryDateType": {
-      "use_by": "Use-by date",
-      "best_before": "Best-before date",
-      "none": "No date"
-    },
-    "humanInspection": {
-      "pending": "Pending",
-      "approved": "Approved",
-      "rejected": "Rejected",
-      "not_required": "Not required"
-    },
-    "source": {
-      "manual": "Manual",
-      "ai": "AI-assisted",
-      "demo": "Demo"
-    },
-    "lotStatus": {
-      "draft": "Draft",
-      "pending_review": "Pending review",
-      "evaluated": "Evaluated",
-      "proposed": "Proposed",
-      "assigned": "Assigned",
-      "received": "Received",
-      "processed": "Processed",
-      "rejected": "Rejected",
-      "cancelled": "Cancelled"
-    },
-    "operatorType": {
-      "food_recovery": "Food recovery",
-      "composting": "Composting",
-      "organic_processing": "Organic processing"
-    },
-    "availability": {
-      "confirmed": "Confirmed",
-      "unconfirmed": "Unconfirmed",
-      "unavailable": "Unavailable"
-    },
-    "assignmentStatus": {
-      "proposed": "Proposed",
-      "confirmed": "Confirmed",
-      "received": "Received",
-      "processed": "Processed",
-      "rejected": "Rejected",
-      "cancelled": "Cancelled"
-    },
-    "zone": {
-      "centro": "Downtown",
-      "norte": "North",
-      "sur": "South",
-      "este": "East",
-      "oeste": "West"
-    },
-    "demoBadge": "Demo",
-    "route": {
-      "food_recovery": "Food recovery",
-      "organic_recovery": "Organic recovery"
-    }
-  },
-  "reasons": {
-    "not_food_surplus": "The lot is not a food surplus",
-    "expired": "The use-by date has passed",
-    "contamination_reported": "Contamination was reported",
-    "condition_spoiled": "The product is spoiled",
-    "condition_damaged": "A damaged product is not proposed for donation",
-    "inspection_rejected": "The human inspection was rejected",
-    "operator_inactive": "The operator is inactive",
-    "availability_not_confirmed": "The operator's availability is not confirmed",
-    "route_not_handled": "The operator does not handle this route",
-    "category_not_accepted": "The operator does not accept this category",
-    "condition_not_accepted": "The operator does not accept this condition",
-    "separation_required": "The operator requires separated material",
-    "contamination_rejected": "The operator does not accept material with reported contamination",
-    "insufficient_capacity": "The quantity exceeds the available capacity",
-    "human_inspection_pending": "Human inspection is pending",
-    "receiver_acceptance_required": "The receiver must accept the lot",
-    "best_before_passed": "The best-before date has passed; it depends on the receiver's policy",
-    "expiry_date_missing": "The use-by date is missing",
-    "mixed_material_review": "Mixed material requires review",
-    "category_accepted": "Accepts the category",
-    "condition_accepted": "Accepts the declared condition",
-    "separation_ok": "Meets the separation requirement",
-    "capacity_available": "Has enough capacity",
-    "same_zone": "Is in the same zone",
-    "nearby_zone": "Is in a nearby zone",
-    "urgent_lot": "The lot is urgent"
-  },
-  "eventAction": {
-    "registered": "Lot registered",
-    "edited": "Lot edited",
-    "inspection_recorded": "Inspection recorded",
-    "evaluated": "Lot evaluated",
-    "proposal_rejected": "Proposal rejected",
-    "assigned": "Assignment confirmed",
-    "operator_rejected": "The operator rejected the lot",
-    "received": "Reception recorded",
-    "processed": "Processing recorded",
-    "cancelled": "Lot cancelled"
-  },
-  "errors": {
-    "invalid_lot": "The lot data is not valid.",
-    "lot_not_found": "The lot was not found.",
-    "operator_not_found": "The operator was not found.",
-    "assignment_not_found": "The assignment was not found.",
-    "invalid_transition": "This action is not allowed in the lot's current status.",
-    "lot_not_editable": "The lot can no longer be changed because it has a confirmed assignment.",
-    "inspection_not_applicable": "Human inspection only applies to food surplus.",
-    "destination_not_eligible": "The destination is not eligible for this lot.",
-    "confirmation_blocked": "The assignment cannot be confirmed yet.",
-    "review_not_acknowledged": "Confirm that you reviewed the flagged data before assigning.",
-    "reason_required": "Please provide a reason.",
-    "invalid_quantity": "The quantity is not valid.",
-    "invalid_operator_settings": "The operator settings are not valid.",
-    "unexpected": "An unexpected error occurred."
-  },
-  "lots": {
-    "newLot": "New lot",
-    "editLot": "Edit lot",
-    "registerTitle": "Register lot",
-    "list": {
-      "searchPlaceholder": "Search by description or address",
-      "statusFilter": "Status",
-      "typeFilter": "Type",
-      "count": "{count} lots",
-      "empty": "No lots registered yet.",
-      "noResults": "No lots match the filters.",
-      "columns": {
-        "lot": "Lot",
-        "type": "Type",
-        "quantity": "Quantity",
-        "zone": "Zone",
-        "status": "Status",
-        "updated": "Updated"
-      }
-    },
-    "form": {
-      "sections": {
-        "material": "Material",
-        "dates": "Dates and condition",
-        "location": "Location",
-        "notes": "Description"
-      },
-      "type": "Lot type",
-      "typeHint": {
-        "food_surplus": "Could go to human consumption after inspection.",
-        "organic_waste": "Material for composting or other organic recovery."
-      },
-      "category": "Category",
-      "quantity": "Quantity (kg)",
-      "condition": "Declared condition",
-      "conditionHint": "The declared condition does not certify food safety.",
-      "separation": "Separation",
-      "expiryDateType": "Date type",
-      "expiryDateTypeHint": "A passed use-by date blocks donation; a best-before date depends on the receiver's policy.",
-      "expiryDate": "Date",
-      "reportedContamination": "Contamination reported",
-      "reportedContaminationHint": "Blocks food recovery.",
-      "zone": "Zone",
-      "address": "Address or reference",
-      "addressPlaceholder": "Market, street, stall…",
-      "description": "Description",
-      "descriptionPlaceholder": "What the lot contains, how it is packed, notes…",
-      "select": "Select…",
-      "submitNew": "Register lot",
-      "submitEdit": "Save changes",
-      "saving": "Saving…",
-      "editWarning": "Saving moves the lot back to draft: the previous evaluation and, for food, the human inspection are discarded.",
-      "invalid": "Check the highlighted fields.",
-      "fieldErrors": {
-        "type": "Select the lot type.",
-        "category": "Select a category.",
-        "quantity": "Enter a quantity greater than 0.",
-        "condition": "Select the declared condition.",
-        "separation": "Indicate whether it is separated or mixed.",
-        "expiryDate": "Enter the date, or choose “No date”.",
-        "zone": "Select the zone.",
-        "address": "Enter an address or reference.",
-        "description": "The description is too long."
-      }
-    },
-    "detail": {
-      "notFound": "The lot was not found.",
-      "data": "Lot data",
-      "quantities": "Quantities",
-      "quantitiesHint": "Each quantity is recorded separately: a recommendation is not a result.",
-      "history": "History",
-      "registered": "Registered",
-      "recommended": "Recommended",
-      "assigned": "Assigned",
-      "received": "Received",
-      "processed": "Processed",
-      "humanInspection": "Human inspection",
-      "source": "Data source",
-      "contamination": "Reported contamination",
-      "expiry": "Date",
-      "noExpiry": "No date",
-      "location": "Location",
-      "createdAt": "Registered",
-      "noDescription": "No description.",
-      "cancelLot": "Cancel lot",
-      "cancelTitle": "Cancel this lot?",
-      "cancelHint": "Its proposals will be closed and any reserved capacity released. This cannot be undone.",
-      "cancelReason": "Cancellation reason",
-      "confirmCancel": "Yes, cancel lot",
-      "keep": "No, keep it",
-      "allocate": "Evaluate and allocate"
-    }
-  },
-  "operators": {
-    "count": "{count} operators",
-    "empty": "No operators configured.",
-    "active": "Active",
-    "inactive": "Inactive",
-    "availability": "Availability",
-    "capacity": "Capacity",
-    "capacitySummary": "{available} available of {max}",
-    "committed": "Committed: {committed}",
-    "committedHint": "Committed capacity is reserved and released by assignments; it is not edited by hand.",
-    "acceptedCategories": "Accepted categories",
-    "acceptedConditions": "Accepted conditions",
-    "requirements": "Requirements",
-    "requiresSeparated": "Requires separated material",
-    "acceptsMixed": "Accepts mixed material",
-    "rejectsContamination": "Rejects reported contamination",
-    "acceptsContamination": "Accepts reported contamination",
-    "edit": "Edit parameters",
-    "editTitle": "Demo parameters",
-    "maxCapacity": "Maximum capacity (kg)",
-    "maxCapacityHint": "Cannot be lower than the committed capacity ({committed}).",
-    "activeLabel": "Active operator",
-    "saving": "Saving…",
-    "saved": "Changes saved.",
-    "reset": {
-      "button": "Reset demo data",
-      "title": "Reset the demo data?",
-      "hint": "All lots, assignments and history will be deleted and the sample data restored. This cannot be undone.",
-      "confirm": "Yes, reset",
-      "done": "Demo data restored."
-    }
+    "clearFilters": "Clear filters",
+    "keep": "No, keep it"
   },
   "workspace": {
     "ownTitle": "You are using your own data",
-    "ownHint": "Presenting WasteFlow? Load simulated lots, assignments and history to walk through every module. Your own data is kept separately.",
+    "ownHint": "Presenting WasteFlow? Load simulated households, waste, requests and groups to walk through every module. Your data is kept separately.",
     "show": "Show simulated data",
     "simulatedTitle": "You are viewing simulated data",
-    "simulatedHint": "Lots, assignments and indicators are fictitious and regenerated with today's dates every time you turn this mode on. Your own data is kept separately.",
+    "simulatedHint": "Households, waste, requests and groups are fictitious and regenerated with today's dates every time you turn this mode on. Your data is kept separately.",
     "hide": "Back to my data",
     "switching": "Switching…",
     "banner": "Simulated data: everything you see is fictitious and for demonstration only.",
-    "noticeOwn": "Your data. Operators are demo (fictitious).",
-    "noticeSimulated": "Simulated data mode: lots, operators and history are fictitious."
+    "noticeOwn": "Your data. Destinations are demo (fictitious).",
+    "noticeSimulated": "Simulated data mode: households, waste and destinations are fictitious.",
+    "actingAs": "Acting as"
   },
-  "allocation": {
-    "inbox": {
-      "count": "{count} lots to allocate",
-      "empty": "No lots are waiting for allocation.",
+  "domain": {
+    "demoBadge": "Demo",
+    "category": {
+      "raee": "Small e-waste (WEEE)",
+      "batteries": "Batteries",
+      "special": "Other special waste"
+    },
+    "subtype": {
+      "mobile_phone": "Mobile phones",
+      "laptop": "Laptops",
+      "tablet": "Tablets",
+      "peripheral": "Keyboards, mice and peripherals",
+      "charger_cable": "Chargers and cables",
+      "small_appliance": "Small appliances",
+      "other_raee": "Other electronic device",
+      "household_battery": "Household batteries (AA, AAA, 9V)",
+      "button_cell": "Button cells",
+      "device_battery": "Device batteries",
+      "other_battery": "Other battery",
+      "fluorescent_lamp": "Fluorescent lamps and tubes",
+      "ink_cartridge": "Ink and toner cartridges",
+      "used_cooking_oil": "Used cooking oil",
+      "other_special": "Other special waste"
+    },
+    "unit": {
+      "unit": "units",
+      "kg": "kg",
+      "package": "packages",
+      "liter": "liters"
+    },
+    "condition": {
+      "working": "Works",
+      "damaged": "Damaged or not working",
+      "swollen_or_leaking": "Swollen or leaking",
+      "unknown": "Not sure"
+    },
+    "itemStatus": {
+      "available": "Available",
+      "reserved": "In a request",
+      "delivered": "Delivered"
+    },
+    "deliveryMode": {
+      "dropoff": "Drop-off at a point",
+      "pickup": "Home pickup"
+    },
+    "requestStatus": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "under_review": "Under review",
+      "accepted": "Accepted",
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "confirmationType": {
+      "not_sent": "Not sent",
+      "awaiting_operator": "Waiting for the operator",
+      "operator_confirmed": "Confirmed by the operator",
+      "demo": "Simulated confirmation"
+    },
+    "groupStatus": {
       "open": "Open",
-      "inspectionPending": "Inspection pending",
-      "groups": {
-        "pending_review": "Need review",
-        "proposed": "With a proposal",
-        "evaluated": "Evaluated, no destination",
-        "draft": "Not evaluated",
-        "rejected": "Rejected"
-      }
+      "collecting": "Collecting contributions",
+      "ready_to_submit": "Ready to submit",
+      "submitted": "Proposal sent",
+      "accepted": "Accepted",
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
     },
-    "back": "Allocation",
-    "viewLot": "View lot",
-    "notOpen": "This lot no longer accepts allocation changes.",
-    "evaluate": "Evaluate and propose",
-    "reevaluate": "Re-evaluate",
-    "evaluating": "Evaluating…",
-    "previewNotice": "Preview: this lot has not been evaluated yet. This is what the rules engine would compute with the current data.",
-    "rulesVersion": "Rules {version} · evaluated on {date}",
-    "routes": {
-      "title": "Evaluated routes",
-      "open": "Viable",
-      "closed": "Blocked",
-      "pending": "Pending requirements"
+    "operatorType": {
+      "reception_point": "Reception point",
+      "collection_service": "Collection service",
+      "specialized_manager": "Specialized handler"
     },
-    "eligible": {
-      "title": "Eligible destinations",
-      "hint": "Sorted by route priority and score.",
-      "none": "No destination meets the mandatory restrictions.",
-      "recommended": "Recommended",
-      "available": "Available: {kg}",
-      "score": "Score",
-      "outOf": "of 100",
-      "parts": {
-        "compatibility": "Compatibility",
-        "capacity": "Capacity",
-        "urgency": "Urgency",
-        "logistics": "Logistics"
+    "authorization": {
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "not_applicable": "Not applicable"
+    },
+    "availability": {
+      "available": "Available",
+      "limited": "Limited",
+      "unavailable": "Unavailable",
+      "unknown": "Unknown"
+    },
+    "neighborhood": {
+      "centro": "Downtown",
+      "equipetrol": "Equipetrol",
+      "urbari": "Urbarí",
+      "las_palmas": "Las Palmas",
+      "hamacas": "Hamacas",
+      "villa_1ro_de_mayo": "Villa 1ro de Mayo",
+      "plan_3000": "Plan 3000",
+      "pampa_de_la_isla": "Pampa de la Isla"
+    }
+  },
+  "handling": {
+    "erase_personal_data": "Back up and erase your personal data before handing it over.",
+    "do_not_open": "Do not open or dismantle it.",
+    "keep_batteries_separate": "Keep batteries apart from other waste, in a closed container.",
+    "hazardous_condition": "Swollen or leaking battery: do not handle or transport it without instructions from a specialized handler.",
+    "do_not_break_lamp": "Do not break it: it may contain mercury. Protect it for transport.",
+    "closed_container": "Keep it cool and in a closed plastic container.",
+    "needs_guidance": "This material has no identified management route: it stays pending guidance."
+  },
+  "reasons": {
+    "category_accepted": "Takes this category of waste.",
+    "subtype_accepted": "Takes this specific type.",
+    "dropoff_offered": "Receives drop-offs at its point.",
+    "pickup_offered": "Offers home pickup.",
+    "in_coverage": "Collects in the given neighborhood.",
+    "conditions_documented": "Its reception conditions are documented.",
+    "available": "It is available.",
+    "damaged_accepted": "Accepts swollen or leaking batteries.",
+    "subtype_unconfirmed": "Takes this category, but does not confirm this specific type.",
+    "coverage_unknown": "It is not known which neighborhoods it collects in.",
+    "conditions_undocumented": "Its reception conditions are not documented.",
+    "availability_unknown": "Its current availability is unknown.",
+    "availability_limited": "It has limited availability.",
+    "operator_inactive": "It is no longer active.",
+    "operator_unavailable": "It is not available for now.",
+    "no_dropoff": "It does not receive drop-offs.",
+    "no_pickup": "It does not offer home pickup.",
+    "outside_coverage": "It does not collect in the given neighborhood.",
+    "category_not_accepted": "It does not take this category of waste.",
+    "subtype_not_accepted": "It does not take this specific type.",
+    "hazardous_not_accepted": "It does not accept swollen or leaking batteries.",
+    "needs_guidance": "This waste has no identified management route."
+  },
+  "errors": {
+    "invalid_data": "The data is not valid.",
+    "not_found": "The record was not found.",
+    "invalid_transition": "This action is not allowed in the current status.",
+    "reason_required": "Please give a reason.",
+    "invalid_quantity": "The quantity is not valid.",
+    "item_not_editable": "This item is already part of a request or was delivered: it can no longer be changed.",
+    "item_not_available": "One of the items is already in another request or was delivered.",
+    "mixed_batteries": "Batteries are handed over separately: do not mix them with other waste in the same request.",
+    "destination_not_compatible": "This destination cannot take these items the way you chose.",
+    "evidence_required": "Record how the handover was received (for example, who received it or the receipt number).",
+    "unexpected": "An unexpected error occurred."
+  },
+  "destinations": {
+    "notice": "Every destination in this list is fictitious and only demonstrates how the platform works. They do not represent real entities, services or partnerships.",
+    "empty": "There are no destinations in the catalog yet.",
+    "noMatches": "No destination matches the filters.",
+    "count": {
+      "one": "{count} destination",
+      "other": "{count} destinations"
+    },
+    "filtersLabel": "Filter destinations",
+    "filterCategory": "Material",
+    "filterService": "Service",
+    "filterNeighborhood": "Neighborhood",
+    "inactive": "Inactive",
+    "availability": "Availability",
+    "dropOff": "Drop-off at the facility",
+    "pickup": "Home pickup",
+    "materials": "Accepted materials",
+    "subtypesNotSpecified": "types not specified",
+    "acceptsDamagedBatteries": "Accepts swollen or leaking batteries, under its reception conditions.",
+    "coverage": "Pickup coverage",
+    "coverageUnknown": "Coverage not reported",
+    "conditions": "Reception conditions",
+    "conditionsUnknown": "Not documented: confirmation required.",
+    "authorization": "Authorization",
+    "lastVerified": "Last verified",
+    "neverVerified": "never",
+    "source": "Source",
+    "demoDisclaimer": "Fictitious operator: it does not represent a real entity or service."
+  },
+  "waste": {
+    "register": "Register waste",
+    "newTitle": "Register a waste item",
+    "editTitle": "Edit waste item",
+    "household": "Household",
+    "empty": "You have not registered any waste yet. Start with an old phone, some used batteries or the cooking oil you have at home.",
+    "count": {
+      "one": "{count} item",
+      "other": "{count} items"
+    },
+    "summaryLabel": "Summary by category",
+    "hazardousNotice": {
+      "one": "You have {count} swollen or leaking item. It is restricted: it is never grouped with ordinary waste and can only go to a manager that accepts damaged batteries.",
+      "other": "You have {count} swollen or leaking items. They are restricted: they are never grouped with ordinary waste and can only go to a manager that accepts damaged batteries."
+    },
+    "guidanceNotice": {
+      "one": "{count} item has no identified management route: it is pending guidance.",
+      "other": "{count} items have no identified management route: they are pending guidance."
+    },
+    "listLabel": "Registered waste",
+    "registeredOn": "Registered on {date}",
+    "preference": "Prefers: {mode}",
+    "hazardous": "Restricted",
+    "pendingGuidance": "Pending guidance",
+    "locked": "It is already part of a request: it can no longer be edited or deleted.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{name}”? This cannot be undone.",
+    "deleteYes": "Yes, delete",
+    "deleted": "Item deleted.",
+    "saved": "Item registered.",
+    "updated": "Changes saved.",
+    "photoAlt": "Photo of {name}",
+    "backToList": "Back to my waste",
+    "unitOne": {
+      "unit": "unit",
+      "kg": "kg",
+      "package": "package",
+      "liter": "liter"
+    },
+    "form": {
+      "sections": {
+        "what": "What do you want to hand over?",
+        "state": "What condition is it in?",
+        "delivery": "Handover",
+        "details": "Optional details"
       },
-      "weights": "Score = 0.40·C + 0.25·K + 0.20·U + 0.15·L. Initial design weights, not validated with real operators."
-    },
-    "blocked": {
-      "title": "Blocked destinations",
-      "none": "No destination was blocked."
-    },
-    "confirm": {
-      "button": "Confirm allocation",
-      "confirming": "Confirming…",
-      "needsEvaluation": "Evaluate the lot to be able to confirm an allocation.",
-      "reviewTitle": "This lot needs review",
-      "reviewAck": "I reviewed the flagged data and confirm the allocation is appropriate.",
-      "done": "Allocation confirmed: the operator's capacity was reserved."
-    },
-    "reject": {
-      "button": "Reject proposal",
-      "title": "Reject the proposal?",
-      "reason": "Rejection reason",
-      "confirm": "Yes, reject"
-    },
-    "inspection": {
-      "title": "Human inspection",
-      "hint": "Mandatory for food surplus. The declared condition does not certify food safety.",
-      "status": "Status",
-      "note": "Notes",
-      "approve": "Approve",
-      "reject": "Reject",
-      "saving": "Saving…"
-    },
-    "explanation": {
-      "title": "Explanation",
-      "source": "Generated from the rules",
-      "summary": "{evaluated} destinations evaluated: {eligible} eligible and {blocked} blocked.",
-      "recommendation": "{operator} ({route}) is recommended with {score} points out of 100.",
-      "rankedBy": {
-        "food_priority": "Even though another option scores higher, food recovery takes priority over organic recovery.",
-        "best_score": "It is the highest-scoring option within its route.",
-        "only_option": "It is the only destination that meets every restriction."
+      "category": "Category",
+      "categoryHint": {
+        "raee": "Phones, laptops, chargers and small appliances.",
+        "batteries": "Regular batteries, button cells and device batteries.",
+        "special": "Lamps, ink cartridges and used cooking oil."
       },
-      "none": "With the current restrictions there is no eligible destination for this lot.",
-      "why": "Why this destination",
-      "pending": "Before confirming",
-      "closedRoutes": "Closed routes",
-      "restrictions": "Restrictions that excluded destinations",
-      "timesExcluded": "{count} destination(s)",
-      "review": "Data to review",
-      "disclaimer": "A recommendation is not a result: it requires human confirmation and the receiver's acceptance."
+      "subtype": "Type",
+      "subtypeFirst": "Choose a category first",
+      "select": "Select…",
+      "name": "Short name",
+      "nameHint": "To recognize it in your list.",
+      "namePlaceholder": "E.g. Old phone",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "condition": "Condition",
+      "conditionHint": "If you are not sure, choose “Not sure”: it will be handled with caution.",
+      "neighborhood": "Neighborhood",
+      "neighborhoodHint": "Your household's neighborhood by default.",
+      "preferredMode": "How would you rather hand it over?",
+      "modeHint": {
+        "dropoff": "I take it to a drop-off point.",
+        "pickup": "I would rather have it picked up at home."
+      },
+      "modeNote": "This is only a preference: the destination depends on which operators accept this waste.",
+      "photo": "Photo",
+      "photoHint": "Optional. It is resized and stored only in this browser.",
+      "photoAdd": "Add photo",
+      "photoChange": "Change photo",
+      "photoRemove": "Remove photo",
+      "photoError": "The image could not be read. Try another one.",
+      "description": "Notes",
+      "descriptionPlaceholder": "E.g. brand, model or anything the operator should know.",
+      "safetyTitle": "Before handing it over",
+      "invalid": "Please check the highlighted fields.",
+      "fieldErrors": {
+        "name": "Enter a short name.",
+        "category": "Choose a category.",
+        "subtype": "Choose the type of waste.",
+        "quantity": "Enter a quantity greater than zero.",
+        "unit": "Choose a unit.",
+        "condition": "Tell us its condition.",
+        "neighborhood": "Choose the neighborhood.",
+        "preferredMode": "Choose how you would rather hand it over.",
+        "description": "The notes are too long."
+      },
+      "save": "Save",
+      "saveAndNew": "Save and register another",
+      "saving": "Saving…",
+      "savedAnother": "“{name}” registered. You can register the next one."
+    }
+  },
+  "matching": {
+    "title": "Where can I hand it over?",
+    "action": "See where to hand it over",
+    "mode": "Handover",
+    "neighborhood": "Handover neighborhood",
+    "level": {
+      "compatible": "Compatible",
+      "needs_confirmation": "Needs confirmation",
+      "not_compatible": "Not compatible"
     },
-    "current": {
-      "title": "Confirmed allocation",
+    "section": {
+      "compatible": "Compatible destinations",
+      "needs_confirmation": "Subject to confirmation",
+      "not_compatible": "Not compatible"
+    },
+    "sectionHint": {
+      "compatible": "They meet every known condition.",
+      "needs_confirmation": "They might take it, but some details must be confirmed with the operator.",
+      "not_compatible": "They cannot take it the way you chose. Here is why."
+    },
+    "showIncompatible": {
+      "one": "See {count} incompatible destination",
+      "other": "See {count} incompatible destinations"
+    },
+    "noneCompatible": "No destination meets every condition for the handover you chose.",
+    "noneAtAll": "No destination can take this waste right now with the handover you chose. Try the other one.",
+    "guidance": "This waste has no identified management route, so it is not assigned to any destination automatically. It is pending specialized guidance.",
+    "hazardous": "Swollen or leaking battery: only destinations that explicitly accept damaged batteries can take it. Do not handle or carry it without the manager's instructions.",
+    "disclaimer": "A compatible destination has not accepted your waste yet: the operator must confirm it. Every destination is fictitious.",
+    "rulesNote": "Result computed with fixed rules from each destination's data.",
+    "met": "Meets",
+    "pending": "To confirm",
+    "failed": "Does not meet",
+    "location": "Location"
+  },
+  "requests": {
+    "new": "New request",
+    "newTitle": "New request",
+    "detailTitle": "Request",
+    "empty": "You have no requests yet. Choose one or more items and we show you which destinations can take them.",
+    "count": {
+      "one": "{count} request",
+      "other": "{count} requests"
+    },
+    "items": {
+      "one": "{count} item",
+      "other": "{count} items"
+    },
+    "sentOn": "Sent on {date}",
+    "back": "Back to my requests",
+    "viewRequest": "View request",
+    "requestHere": "Request this destination",
+    "active": "In progress",
+    "closed": "Finished",
+    "next": {
+      "draft": "Request being prepared.",
+      "pending": "Waiting for the operator's answer. Sending a request does not confirm it.",
+      "under_review": "The operator is reviewing your request.",
+      "accepted": "The operator accepted it. A date still has to be agreed.",
+      "scheduled": "Scheduled for {date}.",
+      "completed": "Handover recorded. This does not certify the recycling or final disposal of the waste.",
+      "rejected": "The operator rejected it. Your items are available for another request.",
+      "cancelled": "You cancelled this request. Your items are available again."
+    },
+    "detail": {
+      "progress": "Progress",
+      "items": "Items",
+      "destination": "Destination",
+      "mode": "Handover",
+      "neighborhood": "Neighborhood",
+      "address": "Address",
+      "preferredDate": "Preferred date",
+      "timeSlot": "Preferred time",
+      "notes": "Notes",
+      "scheduledFor": "Scheduled for",
+      "confirmation": "Confirmation",
+      "rejectionReason": "Rejection reason",
+      "history": "History",
+      "noDestination": "Destination not found",
+      "demoConfirmation": "The acceptance comes from a fictitious operator: it is a simulated confirmation."
+    },
+    "progressStep": {
+      "pending": "Sent",
+      "accepted": "Accepted",
+      "scheduled": "Scheduled",
+      "completed": "Delivered"
+    },
+    "action": {
+      "submit": "Request sent",
+      "review": "The operator started reviewing it",
+      "accept": "Accepted by the operator",
+      "schedule": "Date scheduled",
+      "complete": "Handover recorded",
+      "reject": "Rejected by the operator",
+      "cancel": "Cancelled by the household"
+    },
+    "actor": {
+      "user": "Household",
       "operator": "Operator",
-      "quantity": "Assigned quantity",
-      "score": "Score",
-      "confirmedAt": "Confirmed"
+      "system": "System"
     },
-    "done": {
-      "evaluate": "Evaluation updated with the current rules.",
-      "inspection": "Inspection recorded and lot evaluated with the current rules.",
-      "reject": "Proposal rejected. The lot can be evaluated again."
+    "cancel": "Cancel request",
+    "cancelTitle": "Cancel this request?",
+    "cancelHint": "Your items will be available again. The operator will see that you cancelled it.",
+    "cancelReason": "Reason (optional)",
+    "cancelConfirm": "Yes, cancel",
+    "cancelled": "Request cancelled.",
+    "form": {
+      "steps": {
+        "items": "What will you hand over?",
+        "mode": "How will you hand it over?",
+        "destination": "Choose a destination",
+        "details": "Details and sending"
+      },
+      "itemsHint": "Only your available items are listed. Batteries are handed over separately.",
+      "noItems": "You have no available items to request a handover for.",
+      "guidanceDisabled": "Pending guidance: it cannot be requested yet.",
+      "neighborhood": "Pickup neighborhood",
+      "address": "Address (optional)",
+      "addressHint": "Only shared with the operator of this pickup.",
+      "chooseItems": "Choose at least one item to see which destinations can take it.",
+      "noDestinations": "No destination can take these items this way. Try the other handover or fewer items.",
+      "hiddenIncompatible": {
+        "one": "{count} destination cannot take them.",
+        "other": "{count} destinations cannot take them."
+      },
+      "seeWhy": "See why in each item's “Where can I hand it over?”.",
+      "confirmationNeeded": "To confirm with the operator:",
+      "preferredDate": "Preferred date (optional)",
+      "timeSlot": "Preferred time (optional)",
+      "timeSlotPlaceholder": "E.g. Saturday morning",
+      "notes": "Notes for the operator (optional)",
+      "summary": "You will send {items} to {operator}.",
+      "pendingNote": "The request stays pending until the operator answers: sending it does not confirm it.",
+      "chooseDestination": "Choose a destination to continue.",
+      "send": "Send request",
+      "sending": "Sending…",
+      "sent": "Request sent. You can follow its status here.",
+      "invalidDate": "Choose today or a future date.",
+      "fixSelection": "Separate the batteries from the rest to see which destinations can take them."
     }
   }
 }

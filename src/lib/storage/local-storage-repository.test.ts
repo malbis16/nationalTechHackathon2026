@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { demoOperators } from "@/data/demo-operators";
-import type { Assignment, LotEvent } from "@/types";
+import type { HistoryEvent } from "@/types";
 import { createLocalStorageRepository, createMemoryStorage, type KeyValueStorage } from "./local-storage-repository";
 
 const now = () => new Date("2026-12-05T12:00:00.000Z");
@@ -15,96 +15,73 @@ describe("localStorage repository", () => {
 
   it("seeds the demo dataset on first read", async () => {
     const repo = createLocalStorageRepository(storage, { now });
-    const lots = await repo.getLots();
-    expect(lots.length).toBeGreaterThan(4);
-    expect(lots.every((lot) => lot.source === "demo")).toBe(true);
-    expect(await repo.getOperators()).toEqual(demoOperators);
-    expect((await repo.getAssignments()).length).toBeGreaterThan(0);
-    expect((await repo.getEvents()).length).toBeGreaterThanOrEqual(lots.length);
+    const items = await repo.list("wasteItems");
+    expect(items.length).toBeGreaterThan(5);
+    expect(items.every((item) => item.source === "demo")).toBe(true);
+    expect(await repo.list("operators")).toEqual(demoOperators);
+    expect((await repo.list("users")).length).toBeGreaterThan(1);
   });
 
   it("does not reseed once the user has emptied data", async () => {
     const repo = createLocalStorageRepository(storage, { now });
-    await repo.getLots();
-    storage.setItem("wasteflow:v2:simulated:lots", "[]");
-    expect(await createLocalStorageRepository(storage, { now }).getLots()).toEqual([]);
+    await repo.list("wasteItems");
+    storage.setItem("wasteflow:v3:simulated:wasteItems", "[]");
+    expect(await createLocalStorageRepository(storage, { now }).list("wasteItems")).toEqual([]);
   });
 
-  it("upserts lots by id and persists across instances", async () => {
+  it("upserts by id and persists across instances", async () => {
     const repo = createLocalStorageRepository(storage, { now });
-    const [first, ...rest] = await repo.getLots();
-    const seededLots = rest.length + 1;
+    const [first, ...rest] = await repo.list("wasteItems");
 
-    await repo.saveLot({ ...first, quantity: 999 });
-    await repo.saveLot({ ...first, id: "lot-new" });
+    await repo.save("wasteItems", { ...first, quantity: 9 });
+    await repo.save("wasteItems", { ...first, id: "item-new" });
 
-    const reloaded = await createLocalStorageRepository(storage, { now }).getLots();
-    expect(reloaded).toHaveLength(seededLots + 1);
-    expect(reloaded.find((lot) => lot.id === first.id)?.quantity).toBe(999);
+    const reloaded = await createLocalStorageRepository(storage, { now }).list("wasteItems");
+    expect(reloaded).toHaveLength(rest.length + 2);
+    expect(reloaded.find((item) => item.id === first.id)?.quantity).toBe(9);
   });
 
   it("refuses to save invalid data", async () => {
     const repo = createLocalStorageRepository(storage, { now });
-    const [first] = await repo.getLots();
-    await expect(repo.saveLot({ ...first, quantity: -1 })).rejects.toThrow();
-    expect((await repo.getLots()).find((lot) => lot.id === first.id)?.quantity).toBe(first.quantity);
+    const [first] = await repo.list("wasteItems");
+    await expect(repo.save("wasteItems", { ...first, quantity: -1 })).rejects.toThrow();
+    // A subtype from another category is invalid too.
+    await expect(repo.save("wasteItems", { ...first, category: "batteries", subtype: "laptop" })).rejects.toThrow();
+    expect((await repo.list("wasteItems")).find((item) => item.id === first.id)).toEqual(first);
   });
 
-  it("updates operator capacity", async () => {
+  it("stores history events", async () => {
     const repo = createLocalStorageRepository(storage, { now });
-    const [op] = await repo.getOperators();
-    await repo.saveOperator({ ...op, committedKg: 0, maxCapacityKg: 800 });
-    expect((await repo.getOperators())[0]).toMatchObject({ committedKg: 0, maxCapacityKg: 800 });
-  });
-
-  it("stores assignments and events", async () => {
-    const repo = createLocalStorageRepository(storage, { now });
-    const assignment: Assignment = {
-      id: "as-1",
-      lotId: "demo-lot-frutas",
-      operatorId: "demo-op-centro-solidario",
-      recommendedQuantityKg: 120,
-      assignedQuantityKg: null,
-      receivedQuantityKg: null,
-      processedQuantityKg: null,
-      score: 82.5,
-      reasons: ["category_accepted"],
-      status: "proposed",
-      rejectionReason: null,
-      rulesVersion: "test",
-      createdAt: now().toISOString(),
-      confirmedAt: null,
-    };
-    const event: LotEvent = {
+    const event: HistoryEvent = {
       id: "ev-1",
-      lotId: "demo-lot-frutas",
+      subjectType: "request",
+      subjectId: "req-1",
+      action: "submit",
       previousStatus: "draft",
-      newStatus: "evaluated",
-      action: "evaluated",
+      newStatus: "pending",
       note: "",
+      actorType: "user",
       createdAt: now().toISOString(),
     };
-    await repo.saveAssignment(assignment);
-    await repo.saveEvent(event);
-    expect((await repo.getAssignments()).at(-1)).toEqual(assignment);
-    expect((await repo.getEvents()).at(-1)).toEqual(event);
+    await repo.save("events", event);
+    expect((await repo.list("events")).find((e) => e.id === "ev-1")).toEqual(event);
   });
 
   it("skips corrupted records and survives invalid JSON", async () => {
     const repo = createLocalStorageRepository(storage, { now });
-    const lots = await repo.getLots();
-    storage.setItem("wasteflow:v2:simulated:lots", JSON.stringify([...lots, { id: "broken" }]));
-    expect(await repo.getLots()).toHaveLength(lots.length);
+    const items = await repo.list("wasteItems");
+    storage.setItem("wasteflow:v3:simulated:wasteItems", JSON.stringify([...items, { id: "broken" }]));
+    expect(await repo.list("wasteItems")).toHaveLength(items.length);
 
-    storage.setItem("wasteflow:v2:simulated:operators", "{not json");
-    expect(await repo.getOperators()).toEqual([]);
+    storage.setItem("wasteflow:v3:simulated:operators", "{not json");
+    expect(await repo.list("operators")).toEqual([]);
   });
 
   it("resets to the demo dataset", async () => {
     const repo = createLocalStorageRepository(storage, { now });
-    const seeded = await repo.getLots();
-    await repo.saveLot({ ...seeded[0], id: "extra" });
+    const seeded = await repo.list("wasteItems");
+    await repo.save("wasteItems", { ...seeded[0], id: "extra" });
     await repo.resetDemoData();
-    expect(await repo.getLots()).toEqual(seeded);
+    expect(await repo.list("wasteItems")).toEqual(seeded);
   });
 });

@@ -26,7 +26,7 @@
     },
     "waste": {
       "title": "My waste",
-      "description": "Register your special waste by hand or by describing it in your own words."
+      "description": "Register the special waste you have at home: we tell you how to keep it safe until you hand it over."
     },
     "destinations": {
       "title": "Destinations",
@@ -71,7 +71,8 @@
     "switching": "Switching…",
     "banner": "Simulated data: everything you see is fictitious and for demonstration only.",
     "noticeOwn": "Your data. Destinations are demo (fictitious).",
-    "noticeSimulated": "Simulated data mode: households, waste and destinations are fictitious."
+    "noticeSimulated": "Simulated data mode: households, waste and destinations are fictitious.",
+    "actingAs": "Acting as"
   },
   "domain": {
     "demoBadge": "Demo",
@@ -188,6 +189,7 @@
     "invalid_transition": "This action is not allowed in the current status.",
     "reason_required": "Please give a reason.",
     "invalid_quantity": "The quantity is not valid.",
+    "item_not_editable": "This item is already part of a request or was delivered: it can no longer be changed.",
     "unexpected": "An unexpected error occurred."
   },
   "destinations": {
@@ -218,5 +220,102 @@
     "neverVerified": "never",
     "source": "Source",
     "demoDisclaimer": "Fictitious operator: it does not represent a real entity or service."
+  },
+  "waste": {
+    "register": "Register waste",
+    "newTitle": "Register a waste item",
+    "editTitle": "Edit waste item",
+    "household": "Household",
+    "empty": "You have not registered any waste yet. Start with an old phone, some used batteries or the cooking oil you have at home.",
+    "count": {
+      "one": "{count} item",
+      "other": "{count} items"
+    },
+    "summaryLabel": "Summary by category",
+    "hazardousNotice": {
+      "one": "You have {count} swollen or leaking item. It is restricted: it is never grouped with ordinary waste and can only go to a manager that accepts damaged batteries.",
+      "other": "You have {count} swollen or leaking items. They are restricted: they are never grouped with ordinary waste and can only go to a manager that accepts damaged batteries."
+    },
+    "guidanceNotice": {
+      "one": "{count} item has no identified management route: it is pending guidance.",
+      "other": "{count} items have no identified management route: they are pending guidance."
+    },
+    "listLabel": "Registered waste",
+    "registeredOn": "Registered on {date}",
+    "preference": "Prefers: {mode}",
+    "hazardous": "Restricted",
+    "pendingGuidance": "Pending guidance",
+    "locked": "It is already part of a request: it can no longer be edited or deleted.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{name}”? This cannot be undone.",
+    "deleteYes": "Yes, delete",
+    "deleted": "Item deleted.",
+    "saved": "Item registered.",
+    "updated": "Changes saved.",
+    "photoAlt": "Photo of {name}",
+    "backToList": "Back to my waste",
+    "unitOne": {
+      "unit": "unit",
+      "kg": "kg",
+      "package": "package",
+      "liter": "liter"
+    },
+    "form": {
+      "sections": {
+        "what": "What do you want to hand over?",
+        "state": "What condition is it in?",
+        "delivery": "Handover",
+        "details": "Optional details"
+      },
+      "category": "Category",
+      "categoryHint": {
+        "raee": "Phones, laptops, chargers and small appliances.",
+        "batteries": "Regular batteries, button cells and device batteries.",
+        "special": "Lamps, ink cartridges and used cooking oil."
+      },
+      "subtype": "Type",
+      "subtypeFirst": "Choose a category first",
+      "select": "Select…",
+      "name": "Short name",
+      "nameHint": "To recognize it in your list.",
+      "namePlaceholder": "E.g. Old phone",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "condition": "Condition",
+      "conditionHint": "If you are not sure, choose “Not sure”: it will be handled with caution.",
+      "neighborhood": "Neighborhood",
+      "neighborhoodHint": "Your household's neighborhood by default.",
+      "preferredMode": "How would you rather hand it over?",
+      "modeHint": {
+        "dropoff": "I take it to a drop-off point.",
+        "pickup": "I would rather have it picked up at home."
+      },
+      "modeNote": "This is only a preference: the destination depends on which operators accept this waste.",
+      "photo": "Photo",
+      "photoHint": "Optional. It is resized and stored only in this browser.",
+      "photoAdd": "Add photo",
+      "photoChange": "Change photo",
+      "photoRemove": "Remove photo",
+      "photoError": "The image could not be read. Try another one.",
+      "description": "Notes",
+      "descriptionPlaceholder": "E.g. brand, model or anything the operator should know.",
+      "safetyTitle": "Before handing it over",
+      "invalid": "Please check the highlighted fields.",
+      "fieldErrors": {
+        "name": "Enter a short name.",
+        "category": "Choose a category.",
+        "subtype": "Choose the type of waste.",
+        "quantity": "Enter a quantity greater than zero.",
+        "unit": "Choose a unit.",
+        "condition": "Tell us its condition.",
+        "neighborhood": "Choose the neighborhood.",
+        "preferredMode": "Choose how you would rather hand it over.",
+        "description": "The notes are too long."
+      },
+      "save": "Save",
+      "saveAndNew": "Save and register another",
+      "saving": "Saving…",
+      "savedAnother": "“{name}” registered. You can register the next one."
+    }
   }
 }

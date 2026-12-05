@@ -13,6 +13,7 @@ const keyOf = (prefix: string, name: CollectionName | "seeded") => `${prefix}:${
 
 type Collection<T> = {
   read(): T[];
+  remove(id: string): void;
   upsert(item: T): void;
   write(items: T[]): void;
 };
@@ -46,6 +47,9 @@ function collection<T extends { id: string }>(
   return {
     read,
     write,
+    remove(id) {
+      write(read().filter((item) => item.id !== id));
+    },
     upsert(item) {
       const valid = schema.parse(item);
       const items = read();
@@ -102,6 +106,10 @@ export function createLocalStorageRepository(
     async save(name, item) {
       await ensureSeeded();
       collections[name].upsert(item);
+    },
+    async remove(name, id) {
+      await ensureSeeded();
+      collections[name].remove(id);
     },
     async resetDemoData() {
       await seed();

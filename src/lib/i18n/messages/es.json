@@ -26,7 +26,7 @@
     },
     "waste": {
       "title": "Mis residuos",
-      "description": "Registra tus residuos especiales a mano o describiéndolos con tus palabras."
+      "description": "Registra los residuos especiales que tienes en casa: te indicamos cómo guardarlos de forma segura hasta entregarlos."
     },
     "destinations": {
       "title": "Destinos",
@@ -71,7 +71,8 @@
     "switching": "Cambiando…",
     "banner": "Datos simulados: todo lo que ves es ficticio y solo sirve para demostración.",
     "noticeOwn": "Tus datos. Los destinos son de demostración (ficticios).",
-    "noticeSimulated": "Modo de datos simulados: hogares, residuos y destinos son ficticios."
+    "noticeSimulated": "Modo de datos simulados: hogares, residuos y destinos son ficticios.",
+    "actingAs": "Actuando como"
   },
   "domain": {
     "demoBadge": "Demo",
@@ -188,6 +189,7 @@
     "invalid_transition": "Esta acción no está permitida en el estado actual.",
     "reason_required": "Indica un motivo.",
     "invalid_quantity": "La cantidad no es válida.",
+    "item_not_editable": "Este residuo ya forma parte de una solicitud o fue entregado: no se puede modificar.",
     "unexpected": "Ocurrió un error inesperado."
   },
   "destinations": {
@@ -218,5 +220,102 @@
     "neverVerified": "nunca",
     "source": "Fuente",
     "demoDisclaimer": "Operador ficticio: no representa una entidad ni un servicio real."
+  },
+  "waste": {
+    "register": "Registrar residuo",
+    "newTitle": "Registrar un residuo",
+    "editTitle": "Editar residuo",
+    "household": "Hogar",
+    "empty": "Aún no registraste residuos. Empieza por un celular viejo, unas pilas usadas o el aceite de cocina que tengas en casa.",
+    "count": {
+      "one": "{count} residuo",
+      "other": "{count} residuos"
+    },
+    "summaryLabel": "Resumen por categoría",
+    "hazardousNotice": {
+      "one": "Tienes {count} residuo hinchado o con fugas. Queda restringido: no se agrupa con residuos comunes y solo puede ir a un gestor que acepte baterías dañadas.",
+      "other": "Tienes {count} residuos hinchados o con fugas. Quedan restringidos: no se agrupan con residuos comunes y solo pueden ir a un gestor que acepte baterías dañadas."
+    },
+    "guidanceNotice": {
+      "one": "{count} residuo no tiene una ruta de gestión identificada: queda pendiente de orientación.",
+      "other": "{count} residuos no tienen una ruta de gestión identificada: quedan pendientes de orientación."
+    },
+    "listLabel": "Residuos registrados",
+    "registeredOn": "Registrado el {date}",
+    "preference": "Prefiere: {mode}",
+    "hazardous": "Restringido",
+    "pendingGuidance": "Pendiente de orientación",
+    "locked": "Ya forma parte de una solicitud: no se puede editar ni eliminar.",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar «{name}»? No se puede deshacer.",
+    "deleteYes": "Sí, eliminar",
+    "deleted": "Residuo eliminado.",
+    "saved": "Residuo registrado.",
+    "updated": "Cambios guardados.",
+    "photoAlt": "Foto de {name}",
+    "backToList": "Volver a mis residuos",
+    "unitOne": {
+      "unit": "unidad",
+      "kg": "kg",
+      "package": "paquete",
+      "liter": "litro"
+    },
+    "form": {
+      "sections": {
+        "what": "¿Qué quieres entregar?",
+        "state": "¿En qué estado está?",
+        "delivery": "Entrega",
+        "details": "Detalles opcionales"
+      },
+      "category": "Categoría",
+      "categoryHint": {
+        "raee": "Celulares, laptops, cargadores y pequeños aparatos.",
+        "batteries": "Pilas comunes, pilas botón y baterías de dispositivos.",
+        "special": "Lámparas, cartuchos de tinta y aceite de cocina usado."
+      },
+      "subtype": "Tipo",
+      "subtypeFirst": "Elige primero una categoría",
+      "select": "Selecciona…",
+      "name": "Nombre corto",
+      "nameHint": "Para reconocerlo en tu lista.",
+      "namePlaceholder": "Ej.: Celular viejo",
+      "quantity": "Cantidad",
+      "unit": "Unidad",
+      "condition": "Estado",
+      "conditionHint": "Si no estás seguro, elige «No sé»: se tratará con precaución.",
+      "neighborhood": "Barrio",
+      "neighborhoodHint": "Por defecto, el barrio de tu hogar.",
+      "preferredMode": "¿Cómo prefieres entregarlo?",
+      "modeHint": {
+        "dropoff": "Lo llevo a un punto de recepción.",
+        "pickup": "Prefiero que lo recojan en mi domicilio."
+      },
+      "modeNote": "Es solo una preferencia: el destino depende de qué operadores aceptan este residuo.",
+      "photo": "Foto",
+      "photoHint": "Opcional. Se reduce de tamaño y se guarda solo en este navegador.",
+      "photoAdd": "Agregar foto",
+      "photoChange": "Cambiar foto",
+      "photoRemove": "Quitar foto",
+      "photoError": "No se pudo leer la imagen. Prueba con otra.",
+      "description": "Notas",
+      "descriptionPlaceholder": "Ej.: marca, modelo o algo que el operador deba saber.",
+      "safetyTitle": "Antes de entregarlo",
+      "invalid": "Revisa los campos marcados.",
+      "fieldErrors": {
+        "name": "Escribe un nombre corto.",
+        "category": "Elige una categoría.",
+        "subtype": "Elige el tipo de residuo.",
+        "quantity": "Indica una cantidad mayor que cero.",
+        "unit": "Elige una unidad.",
+        "condition": "Indica el estado.",
+        "neighborhood": "Elige el barrio.",
+        "preferredMode": "Elige cómo prefieres entregarlo.",
+        "description": "Las notas son demasiado largas."
+      },
+      "save": "Guardar",
+      "saveAndNew": "Guardar y registrar otro",
+      "saving": "Guardando…",
+      "savedAnother": "«{name}» registrado. Ya puedes registrar el siguiente."
+    }
   }
 }

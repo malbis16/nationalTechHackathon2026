@@ -19,6 +19,9 @@ export function createInMemoryRepository(initial: Partial<RepositoryData> = {}) 
       if (index === -1) items.push(structuredClone(item));
       else items[index] = structuredClone(item);
     },
+    remove: async (name, id) => {
+      (data[name] as { id: string }[]) = (data[name] as { id: string }[]).filter((item) => item.id !== id);
+    },
     resetDemoData: async () => {
       data = snapshot();
     },

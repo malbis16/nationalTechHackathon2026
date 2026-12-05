@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { demoOperators } from "@/data/demo-operators";
 import { WORKSPACE_SEEDS } from "@/data/workspaces";
 import { createLocalStorageRepository, createMemoryStorage, type KeyValueStorage } from "./local-storage-repository";
-import { MODE_KEY, prefixFor, readMode, writeMode } from "./workspace";
+import { MODE_KEY, prefixFor, readCurrentUser, readMode, writeCurrentUser, writeMode } from "./workspace";
 
 const now = () => new Date("2026-12-05T12:00:00.000Z");
 const repoFor = (storage: KeyValueStorage, mode: "own" | "simulated") =>
@@ -52,5 +52,20 @@ describe("data workspaces", () => {
 
     expect((await own.list("wasteItems")).map((item) => item.id)).toEqual(["mine"]);
     expect((await simulated.list("wasteItems")).some((item) => item.id === "mine")).toBe(false);
+  });
+});
+
+describe("active household", () => {
+  it("is always the own household in the own workspace", () => {
+    const storage = createMemoryStorage();
+    writeCurrentUser(storage, "own", "demo-user-luis");
+    expect(readCurrentUser(storage, "own")).toBe("me");
+  });
+
+  it("defaults to the first demo household and remembers the choice per workspace", () => {
+    const storage = createMemoryStorage();
+    expect(readCurrentUser(storage, "simulated")).toBe("demo-user-ana");
+    writeCurrentUser(storage, "simulated", "demo-user-carla");
+    expect(readCurrentUser(storage, "simulated")).toBe("demo-user-carla");
   });
 });

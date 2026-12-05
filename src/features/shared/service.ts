@@ -35,6 +35,7 @@ export const SERVICE_ERROR_CODES = [
   "invalid_transition",
   "reason_required",
   "invalid_quantity",
+  "item_not_editable",
 ] as const;
 export type ServiceErrorCode = (typeof SERVICE_ERROR_CODES)[number];
 

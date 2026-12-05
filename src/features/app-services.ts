@@ -1,6 +1,7 @@
 import * as operators from "@/features/operators/operator.service";
 import { createServiceContext, type ServiceContext } from "@/features/shared/service";
 import * as users from "@/features/users/user.service";
+import * as waste from "@/features/waste/waste.service";
 import type { WorkspaceMode } from "@/data/workspaces";
 import { getRepository, getWorkspaceMode } from "@/lib/storage";
 
@@ -21,6 +22,7 @@ export function createServices(ctx: ServiceContext) {
   return {
     users: bind(ctx, users),
     operators: bind(ctx, operators),
+    waste: bind(ctx, waste),
   };
 }
 

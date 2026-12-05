@@ -13,6 +13,9 @@ export const WORKSPACE_MODES = ["own", "simulated"] as const;
 export type WorkspaceMode = (typeof WORKSPACE_MODES)[number];
 export const DEFAULT_WORKSPACE: WorkspaceMode = "own";
 
+/** Household each workspace starts acting as. */
+export const DEFAULT_HOUSEHOLD: Record<WorkspaceMode, string> = { own: "me", simulated: "demo-user-ana" };
+
 export function isWorkspaceMode(value: unknown): value is WorkspaceMode {
   return typeof value === "string" && (WORKSPACE_MODES as readonly string[]).includes(value);
 }

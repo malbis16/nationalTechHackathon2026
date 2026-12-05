@@ -8,6 +8,8 @@ import type { CollectionName, EntityOf } from "./collections";
 export interface Repository {
   list<K extends CollectionName>(name: K): Promise<EntityOf<K>[]>;
   save<K extends CollectionName>(name: K, item: EntityOf<K>): Promise<void>;
+  /** Deletes by id; a missing id is not an error. */
+  remove(name: CollectionName, id: string): Promise<void>;
   /** Wipes this workspace and restores its initial data (regenerated for today). */
   resetDemoData(): Promise<void>;
 }

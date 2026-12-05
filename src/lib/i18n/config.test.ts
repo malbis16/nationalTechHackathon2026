@@ -36,31 +36,3 @@ describe("i18n config", () => {
     expect(keysOf(en).sort()).toEqual(keysOf(es).sort());
   });
 });
-
-describe("domain labels", () => {
-  it("labels every enum value in both languages", async () => {
-    const domain = await import("@/types/domain");
-    const groups = {
-      category: domain.WASTE_CATEGORIES,
-      subtype: domain.WASTE_SUBTYPES,
-      unit: domain.QUANTITY_UNITS,
-      condition: domain.WASTE_CONDITIONS,
-      itemStatus: domain.WASTE_ITEM_STATUSES,
-      deliveryMode: domain.DELIVERY_MODES,
-      requestStatus: domain.REQUEST_STATUSES,
-      confirmationType: domain.CONFIRMATION_TYPES,
-      groupStatus: domain.GROUP_STATUSES,
-      operatorType: domain.OPERATOR_TYPES,
-      authorization: domain.AUTHORIZATION_STATUSES,
-      availability: domain.OPERATOR_AVAILABILITY,
-      neighborhood: domain.NEIGHBORHOODS,
-    } as const;
-
-    for (const dict of [es, en]) {
-      for (const [group, values] of Object.entries(groups)) {
-        const labels = dict.domain[group as keyof typeof groups] as Record<string, string>;
-        expect(Object.keys(labels).sort()).toEqual([...values].sort());
-      }
-    }
-  });
-});

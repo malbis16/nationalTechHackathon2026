@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ServiceWorker } from "@/components/layout/service-worker";
-import { I18nProvider } from "@/lib/i18n/client";
 import { locales } from "@/lib/i18n/config";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
 import "../globals.css";
@@ -43,7 +42,6 @@ const THEME_BOOT = `try{var s=JSON.parse(localStorage.getItem("ponte_pilas_scz_v
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
-  const dictionary = await getDictionary();
 
   return (
     <html
@@ -55,9 +53,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
       <body className="min-h-full font-sans">
-        <I18nProvider locale={locale} dictionary={dictionary}>
-          {children}
-        </I18nProvider>
+        {children}
         <ServiceWorker />
       </body>
     </html>

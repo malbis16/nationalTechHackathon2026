@@ -25,18 +25,6 @@
   --color-hazard: #ffcc00;
   --color-hazard-ink: #1a1a1a;
 
-  /* Semantic roles used by components. */
-  --color-brand-50: color-mix(in oklab, var(--color-forest) 7%, white);
-  --color-brand-100: color-mix(in oklab, var(--color-lime) 40%, white);
-  --color-brand-500: color-mix(in oklab, var(--color-lime) 55%, var(--color-forest));
-  --color-brand-600: var(--color-forest);
-  --color-brand-700: color-mix(in oklab, var(--color-forest) 70%, var(--color-ink));
-  --color-brand-900: var(--color-ink);
-
-  /* Attention: demo notices, pending checks, warnings. */
-  --color-accent: var(--color-warning);
-  --color-accent-soft: var(--color-warning-soft);
-
   --color-border: color-mix(in oklab, var(--color-forest) 14%, white);
 }
 

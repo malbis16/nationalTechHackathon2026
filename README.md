@@ -1,10 +1,8 @@
-# WasteFlow
+# Ponte Pilas
 
-Smart Surplus & Organic Waste Allocation — MVP de hackathon (Santa Cruz de la Sierra).
-
-Evalúa lotes de excedentes alimentarios y residuos orgánicos con un motor de reglas
-determinista, compara operadores elegibles y coordina su asignación. La IA interpreta
-descripciones y explica resultados; las reglas tienen la última palabra.
+Acopio y recojo ciudadano de residuos especiales (pilas, electrónicos, focos, aceite usado)
+en Santa Cruz de la Sierra — MVP de hackathon. Web para escritorio, adaptable a móvil e
+instalable como app (PWA).
 
 ## Requisitos
 
@@ -25,15 +23,13 @@ descripciones y explica resultados; las reglas tienen la última palabra.
 
 ```
 src/
-  app/[locale]/     Rutas por idioma (es, en): dashboard, lots, operators, allocation, tracking
-  app/api/          Endpoints de IA (etapa 5)
-  components/       UI por módulo (layout, ui, dashboard, lots, ...)
-  features/         Lógica de dominio sin React, Gemini ni localStorage
-  lib/i18n/         Configuración de idiomas y diccionarios (messages/es.json, en.json)
-  lib/storage/      Adaptador de persistencia (localStorage)
-  data/             Datos de demostración (ficticios)
-  types/            Tipos compartidos
+  app/[locale]/           Portada por idioma (es, en): la app de Ponte Pilas
+  app/manifest.ts         Manifiesto de la PWA (íconos en public/brand)
+  components/ponte-pilas/ App ciudadana: campañas, puntos, entregas, voluntariado, perfil
+  components/layout/      Registro del service worker (public/sw.js)
+  lib/i18n/               Idiomas y metadatos (messages/es.json, en.json)
+  proxy.ts                Redirige las rutas sin idioma a /es o /en
 ```
 
-Todos los textos de la interfaz viven en `src/lib/i18n/messages/`. Una prueba verifica que
-ambos idiomas tengan las mismas claves.
+Los datos de campañas y puntos son de ejemplo (`components/ponte-pilas/data.ts`); las
+preferencias del usuario se guardan en localStorage.

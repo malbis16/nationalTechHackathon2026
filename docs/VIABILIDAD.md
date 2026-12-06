@@ -1,6 +1,6 @@
 # Viabilidad y sostenibilidad — Ponte Pilas
 
-> Los campos marcados **[definir]** los completa el equipo. Los precios de Gemini se tomaron de la
+> Los campos marcados **[por definir]** los completa el equipo luego de la hackathon en caso de ganar. Los precios de Gemini se tomaron de la
 > [página oficial de precios](https://ai.google.dev/gemini-api/docs/pricing) el 6 de diciembre de 2026 y cambian
 > con frecuencia: confirmarlos antes de presentar.
 
@@ -65,14 +65,14 @@ antes de enviarse; las reglas básicas responden sin costo cuando no hay IA o no
 
 | Concepto | Piloto | Producción |
 |---|---|---|
-| Alojamiento web (por ejemplo Vercel) | Plan gratuito | Plan de pago **[definir proveedor y precio vigente]** |
-| Base de datos | No hace falta | PostgreSQL administrado **[definir]** |
-| Mapas | OpenStreetMap público | Proveedor de mapas **[definir]** |
-| Dominio | **[definir]** | **[definir]** |
+| Alojamiento web (por ejemplo Vercel) | Plan gratuito | Plan de pago **[por definir proveedor y precio vigente]** |
+| Base de datos | No hace falta | PostgreSQL administrado **[por definir]** |
+| Mapas | OpenStreetMap público | Proveedor de mapas **[por definir]** |
+| Dominio | **[por definir]** | **[por definir]** |
 
 ## 4. Modelo de sostenibilidad
 
-Ponte Pilas es un servicio público: el vecino no paga. Opciones para cubrir el costo (**[definir cuál proponemos]**):
+Ponte Pilas es un servicio público: el vecino no paga.
 
 - **Convenio con la Alcaldía o la empresa de aseo**, que ya financia la gestión de residuos y gana datos por barrio para
   planificar campañas y recojos.
@@ -82,7 +82,7 @@ Ponte Pilas es un servicio público: el vecino no paga. Opciones para cubrir el 
 
 ## 5. Mantenimiento después del evento
 
-**Responsable: [definir: el equipo, la Alcaldía o una institución aliada].**
+**Responsable: [por definir: el equipo, la Alcaldía o una institución aliada].**
 
 | Tarea | Frecuencia | Cómo |
 |---|---|---|

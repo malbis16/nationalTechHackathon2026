@@ -2,7 +2,7 @@
 
 Registro de los cambios del proyecto, en orden, con el motivo de cada decisión.
 Proyecto presentado al hackathon NationalTech 2026 (Santa Cruz de la Sierra, Bolivia).
-Todo el trabajo se hizo el 5 de diciembre de 2026.
+El trabajo se hizo entre el 5 y el 6 de diciembre de 2026.
 
 Cada entrada indica los commits donde quedó el cambio (`git show <hash>` para verlo).
 
@@ -121,12 +121,90 @@ Cada entrada indica los commits donde quedó el cambio (`git show <hash>` para v
 - La gamificación desviaba la atención del propósito, y un perfil con estadísticas no era lo que se buscaba: el asistente acompaña al vecino en el momento, sin pantallas aparte.
 - Las cifras se calculan con factores fijos y referenciales; la IA (Gemini, vía `/api/impact`) solo las redacta. Si su texto incluye un número inventado o promete reciclaje, se descarta y se muestra el mensaje base.
 
+## 9. Datos de demostración completos
+
+**Commits:** `9d0d282`
+
+**Qué se hizo**
+- Cinco entregas de ejemplo, una por cada etapa del seguimiento (registrada, solicitada, programada, recibida y entregada a gestor), con un vecino ficticio ("Vecina de ejemplo").
+- Preguntas de ejemplo en el asistente ("Batería de celular hinchada", "2 litros de aceite usado", etc.).
+
+**Por qué**
+- La demo ante el jurado no puede empezar de cero: cada función debe tener algo que mostrar.
+- Todo lo ficticio lleva la etiqueta "Ejemplo" para no presentarlo como real.
+
+## 10. Español e inglés, e interruptor de datos simulados
+
+**Commits:** `9323887`
+
+**Qué se hizo**
+- Toda la app en español e inglés: interfaz, datos de ejemplo, estados, fechas y números, asistente y mensajes de impacto. El cambio es instantáneo (selector ES | EN) y queda en la dirección (`/es`, `/en`).
+- Un test falla si algún texto queda sin traducción.
+- Interruptor "Datos simulados: Sí/No" y botón "Reiniciar", en la barra superior en escritorio y en el menú lateral en móvil. Apagarlo oculta los ejemplos, no los borra.
+
+**Por qué**
+- El sistema debía funcionar en los dos idiomas (además, el soporte en inglés da bonus en la rúbrica).
+- El equipo eligió un interruptor siempre visible para mostrar y reiniciar la demo sin entrar a Configuración.
+
+## 11. Video de demostración
+
+**Commits:** `0a7a7c2`
+
+**Qué se hizo**
+- Video de 60 segundos con la versión web y la móvil a la vez, grabadas en paralelo con el mismo guion, y subtítulos en español e inglés en pantalla (más archivos `.srt` por idioma).
+
+**Por qué**
+- Mostrar en un minuto el flujo completo en los dos formatos, y tener un respaldo si la demo en vivo falla.
+
+## 12. Evidencia de la IA, modo sin conexión y uso responsable
+
+**Commits:** `c0fc63d`, `9351442`
+
+**Qué se hizo**
+- **Evaluación del asistente:** 49 casos de prueba en 8 tipos (directo, jerga, batería dañada, pide algo inseguro, no se recibe, vago, inglés, varios objetos). El comando `npm run eval:ia` pasa los mismos casos por las reglas y por Gemini y genera [EVALUACION-IA.md](EVALUACION-IA.md) con la tabla de qué módulos usan IA y por qué.
+- **Resultado de las reglas (sin IA):** 86 % de acierto en general, pero 50 % con jerga o errores de tipeo, y 8 de 10 baterías dañadas detectadas.
+- **Asistente sin conexión:** sin internet, o si el servidor no responde en 20 s, el teléfono responde con las mismas reglas y lo avisa.
+- **Uso responsable:** [USO-RESPONSABLE.md](USO-RESPONSABLE.md) con fuentes de datos, privacidad, sesgos, supervisión humana y manejo de errores.
+- Los puntos de acopio se marcan en el mapa y en el inicio como "de ejemplo, no oficiales".
+
+**Por qué**
+- La rúbrica pide comparar con una alternativa sin IA usando los mismos casos y presentar métricas. El clasificador por reglas ya existía como respaldo, así que sirve de línea base.
+- Las reglas no se ajustaron para subir su nota: sus fallas quedaron como resultado medido.
+- Funcionar en baja conectividad da bonus y es realista para muchos barrios.
+- Al escribir la lista de uso responsable apareció que los puntos de ejemplo no se identificaban como tales en el mapa.
+
+## 13. Problema, impacto y viabilidad
+
+**Commits:** `b09d9a7`, `59e50ed`
+
+**Qué se hizo**
+- [IMPACTO.md](IMPACTO.md): contexto nacional con fuentes, delimitación a Santa Cruz de la Sierra, 10 supuestos explícitos, impacto en tres escenarios (0,5 %, 2 % y 5 % de los hogares) y un piloto con las métricas que reemplazan cada supuesto.
+- [VIABILIDAD.md](VIABILIDAD.md): usuarios, arquitectura en etapas, costos de IA con precios oficiales, modelo de sostenibilidad y plan de mantenimiento.
+
+**Por qué**
+- El reto es nacional, pero el proyecto se delimitó a Santa Cruz: es el municipio más poblado y permite validar en una ciudad antes de replicar.
+- La rúbrica pide impacto con supuestos explícitos y comprobables, no cifras sueltas: cada número dice si viene de una fuente o es un supuesto a verificar.
+
+## 14. Nivel gratuito de Gemini
+
+**Commits:** `7171f8c`
+
+**Qué se hizo**
+- Se cambió el modelo a `gemini-flash-lite-latest` (variable `GEMINI_MODEL`).
+- Cuando se agota el cupo, la app avisa "La IA alcanzó su límite de consultas por ahora" (antes decía que no respondió a tiempo).
+- La evaluación se detiene sola al agotar el cupo diario y, si queda incompleta, compara reglas e IA solo sobre los casos respondidos.
+
+**Por qué**
+- El nivel gratuito permite 20 consultas al día al modelo por defecto; la primera corrida de la evaluación (49 casos) lo agotó y dejó la app sin IA por varias horas.
+- El equipo decidió no activar la facturación. Para cuidar el cupo de la demo, la evaluación con Gemini se omitió: la columna de Gemini del reporte queda pendiente y se puede completar cuando haya cupo.
+
 ---
 
 ## Estado actual
 
-- App ciudadana web, adaptable a móvil e instalable (PWA).
-- Funciones: campañas, mapa de puntos, registro de entregas y recojos con código de seguimiento, voluntariado, perfil con modo noche, asistente con IA y mensajes de impacto.
-- **Datos de ejemplo:** los puntos de acopio, las campañas y las coordenadas son ilustrativos; las entregas se guardan en el dispositivo.
-- **Pendiente:** configurar `GEMINI_API_KEY` para activar la IA (sin ella responden las reglas). Un backend y las notificaciones quedaron fuera del alcance del MVP.
-- **Calidad:** cada etapa se verificó con lint, verificación de tipos, pruebas unitarias (Vitest), build de producción y pruebas en el navegador (escritorio y móvil).
+- App ciudadana web, adaptable a móvil e instalable (PWA), en español e inglés.
+- Funciones: campañas, mapa de puntos, registro de entregas y recojos con código de seguimiento, voluntariado, perfil con modo noche, asistente con IA (también sin conexión) y mensajes de impacto.
+- **IA:** Gemini en el nivel gratuito (`gemini-flash-lite-latest`), con reglas de seguridad encima y respaldo por reglas cuando falla, se agota el cupo o no hay conexión.
+- **Datos de ejemplo:** los puntos de acopio, las campañas y las entregas de demostración son ilustrativos y están marcados como tales; las entregas se guardan en el dispositivo.
+- **Pendiente:** medir el acierto de Gemini con `npm run eval:ia` cuando haya cupo. Un backend con base de datos, las pantallas del operador y del recolector, y las notificaciones quedaron fuera del alcance del MVP.
+- **Calidad:** 60 pruebas unitarias (Vitest), lint, verificación de tipos, build de producción y pruebas en el navegador (escritorio y móvil) en cada etapa.

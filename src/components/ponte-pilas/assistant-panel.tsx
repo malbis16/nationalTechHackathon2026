@@ -7,12 +7,16 @@ import {
   FORM_WASTE_TYPE,
   MAX_TEXT,
   acceptedWaste,
+  classifyByRules,
   type AssistantResult,
 } from "./assistant";
 import { APP_DATA } from "./data";
 import { ImpactBubble, upcomingImpact } from "./impact-bubble";
 import { directionsUrl, distanceKm, formatDistance, type LatLng } from "./geo";
 import { useLang } from "./lang-context";
+
+/** The server waits up to 15 s for Gemini; past this, the phone answers on its own. */
+const OFFLINE_AFTER_MS = 20_000;
 
 type Photo = { mimeType: "image/jpeg"; data: string; preview: string };
 
@@ -75,16 +79,38 @@ export function AssistantPanel({
     }
     setBusy(true);
     setError(null);
+    // Offline or a very slow connection: the basic rules run on the phone itself.
+    const answerOffline = () => {
+      if (!text.trim()) {
+        setError(tr("Sin conexión, las fotos no se pueden analizar: escribe qué es el objeto."));
+        return;
+      }
+      setResult(classifyByRules(text.trim(), tr("Sin conexión: te mostramos una sugerencia básica hecha en tu teléfono."), lang));
+    };
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      answerOffline();
+      setBusy(false);
+      return;
+    }
+    let response: Response;
     try {
-      const response = await fetch("/api/assistant", {
+      response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(OFFLINE_AFTER_MS),
         body: JSON.stringify({
           text: text.trim(),
           lang,
           image: photo ? { mimeType: photo.mimeType, data: photo.data } : undefined,
         }),
       });
+    } catch {
+      // No network or no answer in time.
+      answerOffline();
+      setBusy(false);
+      return;
+    }
+    try {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? tr("No pudimos consultar"));
       setResult(body as AssistantResult);

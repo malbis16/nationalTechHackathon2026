@@ -1,15 +1,12 @@
 import {
-  MODEL_RESPONSE_SCHEMA,
-  SYSTEM_INSTRUCTION,
   assistantRequestSchema,
   classifyByRules,
-  fromModel,
-  modelOutputSchema,
   type AssistantRequest,
   type AssistantResult,
 } from "@/components/ponte-pilas/assistant";
 import { translate, type Lang } from "@/components/ponte-pilas/i18n";
-import { generateJson, geminiConfigured } from "@/lib/gemini";
+import { classifyWithGemini } from "@/lib/assistant-ai";
+import { geminiConfigured } from "@/lib/gemini";
 
 /**
  * POST /api/assistant — classifies a waste item from a description and/or a photo.
@@ -35,10 +32,15 @@ export async function POST(request: Request) {
   }
 
   try {
-    return Response.json(await askGemini(input));
+    return Response.json((await classifyWithGemini(input)).result);
   } catch (error) {
     console.warn("[assistant] Gemini failed, using rules:", error instanceof Error ? error.message : error);
-    return Response.json(fallback(input, translate(input.lang, "La IA no respondió a tiempo: te mostramos una sugerencia básica.")));
+    // Free tier: a 429 means the request limit was reached, not that the AI was slow.
+    const limit = error instanceof Error && error.message.includes("429");
+    const notice = limit
+      ? "La IA alcanzó su límite de consultas por ahora: te mostramos una sugerencia básica."
+      : "La IA no respondió a tiempo: te mostramos una sugerencia básica.";
+    return Response.json(fallback(input, translate(input.lang, notice)));
   }
 }
 
@@ -51,17 +53,6 @@ function fallback(input: AssistantRequest, notice: string): AssistantResult {
     };
   }
   return classifyByRules(input.text, notice, input.lang);
-}
-
-async function askGemini(input: AssistantRequest): Promise<AssistantResult> {
-  const parts: object[] = [
-    { text: input.text ? `Descripción del vecino: ${input.text}` : "El vecino solo envió una foto." },
-  ];
-  if (input.lang === "en") parts.push({ text: "Responde en inglés: itemName, explanation y tips en inglés sencillo." });
-  if (input.image) parts.push({ inlineData: { mimeType: input.image.mimeType, data: input.image.data } });
-
-  const json = await generateJson({ system: SYSTEM_INSTRUCTION, parts, schema: MODEL_RESPONSE_SCHEMA });
-  return fromModel(modelOutputSchema.parse(json), input.text, input.lang);
 }
 
 /** Language for an error, before the body is validated. */

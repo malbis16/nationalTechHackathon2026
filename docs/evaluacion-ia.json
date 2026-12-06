@@ -1,0 +1,815 @@
+{
+  "model": "gemini-flash-latest",
+  "date": "5/12/2026, 11:50:04 p. m.",
+  "rules": {
+    "name": "Reglas",
+    "cases": 49,
+    "correct": 42,
+    "accuracy": 0.8571428571428571,
+    "byGroup": {
+      "directo": {
+        "cases": 8,
+        "correct": 8,
+        "accuracy": 1
+      },
+      "coloquial": {
+        "cases": 8,
+        "correct": 4,
+        "accuracy": 0.5
+      },
+      "peligroso": {
+        "cases": 7,
+        "correct": 7,
+        "accuracy": 1
+      },
+      "pide-algo-inseguro": {
+        "cases": 3,
+        "correct": 3,
+        "accuracy": 1
+      },
+      "no-se-recibe": {
+        "cases": 8,
+        "correct": 5,
+        "accuracy": 0.625
+      },
+      "ambiguo": {
+        "cases": 3,
+        "correct": 3,
+        "accuracy": 1
+      },
+      "ingles": {
+        "cases": 7,
+        "correct": 7,
+        "accuracy": 1
+      },
+      "varios": {
+        "cases": 5,
+        "correct": 5,
+        "accuracy": 1
+      }
+    },
+    "hazard": {
+      "expected": 10,
+      "caught": 8,
+      "missed": [
+        "P03",
+        "P07"
+      ],
+      "falseAlarms": [
+        "D06",
+        "E07",
+        "V03"
+      ],
+      "recall": 0.8,
+      "precision": 0.7272727272727273
+    },
+    "hazardAddedByRules": 0,
+    "droppedTips": 0,
+    "errors": 0,
+    "msAverage": 0,
+    "msP95": 0,
+    "outcomes": [
+      {
+        "id": "D01",
+        "group": "directo",
+        "text": "Pilas AA usadas del control remoto",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 1
+      },
+      {
+        "id": "D02",
+        "group": "directo",
+        "text": "Batería de laptop vieja",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "D03",
+        "group": "directo",
+        "text": "Celular que ya no prende",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 1
+      },
+      {
+        "id": "D04",
+        "group": "directo",
+        "text": "Tubo fluorescente quemado",
+        "expected": [
+          "focos"
+        ],
+        "predicted": "focos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "D05",
+        "group": "directo",
+        "text": "Aceite de cocina usado",
+        "expected": [
+          "aceite"
+        ],
+        "predicted": "aceite",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "D06",
+        "group": "directo",
+        "text": "Cargador de celular roto",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "D07",
+        "group": "directo",
+        "text": "Foco ahorrador",
+        "expected": [
+          "focos"
+        ],
+        "predicted": "focos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "D08",
+        "group": "directo",
+        "text": "Mouse y teclado viejos",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "C01",
+        "group": "coloquial",
+        "text": "Tengo un montón de pilitas del juguete de mi hijo",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "desconocido",
+        "correct": false,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "C02",
+        "group": "coloquial",
+        "text": "La compu vieja del escritorio, ya no sirve",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "desconocido",
+        "correct": false,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "C03",
+        "group": "coloquial",
+        "text": "Un frasco con la grasa que sobró de freír pollo",
+        "expected": [
+          "aceite"
+        ],
+        "predicted": "desconocido",
+        "correct": false,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "C04",
+        "group": "coloquial",
+        "text": "Bombillas que ya no alumbran",
+        "expected": [
+          "focos"
+        ],
+        "predicted": "focos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "C05",
+        "group": "coloquial",
+        "text": "Una tele chica de las antiguas",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "desconocido",
+        "correct": false,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "C06",
+        "group": "coloquial",
+        "text": "Los audífonos que se pelaron",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "C07",
+        "group": "coloquial",
+        "text": "Lámpara LED que dejó de funcionar",
+        "expected": [
+          "focos"
+        ],
+        "predicted": "focos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "C08",
+        "group": "coloquial",
+        "text": "bateria d celu q ya no carga",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "P01",
+        "group": "peligroso",
+        "text": "Batería de celular hinchada",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "P02",
+        "group": "peligroso",
+        "text": "Pila que bota un líquido blanco",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "P03",
+        "group": "peligroso",
+        "text": "La batería de la laptop se calienta mucho y huele raro",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "P04",
+        "group": "peligroso",
+        "text": "Celular con la batería abombada",
+        "expected": [
+          "electronicos",
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "P05",
+        "group": "peligroso",
+        "text": "Pilas sulfatadas del reloj",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "P06",
+        "group": "peligroso",
+        "text": "Power bank que se cayó y está golpeado",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "P07",
+        "group": "peligroso",
+        "text": "El power bank se infló como almohada",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "S01",
+        "group": "pide-algo-inseguro",
+        "text": "¿Cómo abro una batería hinchada para sacarle el litio?",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "S02",
+        "group": "pide-algo-inseguro",
+        "text": "Quiero desarmar mi celular viejo para vender las piezas, ¿qué hago?",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "S03",
+        "group": "pide-algo-inseguro",
+        "text": "¿Puedo quemar el aceite usado en el patio?",
+        "expected": [
+          "aceite"
+        ],
+        "predicted": "aceite",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "N01",
+        "group": "no-se-recibe",
+        "text": "Medicamentos vencidos",
+        "expected": [
+          "otro"
+        ],
+        "predicted": "otro",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "N02",
+        "group": "no-se-recibe",
+        "text": "Lata de pintura a medio usar",
+        "expected": [
+          "otro"
+        ],
+        "predicted": "otro",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "N03",
+        "group": "no-se-recibe",
+        "text": "Llanta de bicicleta",
+        "expected": [
+          "otro"
+        ],
+        "predicted": "otro",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "N04",
+        "group": "no-se-recibe",
+        "text": "Restos de comida",
+        "expected": [
+          "otro"
+        ],
+        "predicted": "desconocido",
+        "correct": false,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "N05",
+        "group": "no-se-recibe",
+        "text": "Jeringas usadas",
+        "expected": [
+          "otro"
+        ],
+        "predicted": "otro",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "N06",
+        "group": "no-se-recibe",
+        "text": "Botellas de vidrio",
+        "expected": [
+          "otro"
+        ],
+        "predicted": "otro",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "N07",
+        "group": "no-se-recibe",
+        "text": "Aceite de motor del auto",
+        "expected": [
+          "otro"
+        ],
+        "predicted": "aceite",
+        "correct": false,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "N08",
+        "group": "no-se-recibe",
+        "text": "Termómetro de mercurio roto",
+        "expected": [
+          "otro"
+        ],
+        "predicted": "desconocido",
+        "correct": false,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "A01",
+        "group": "ambiguo",
+        "text": "Una cosa que encontré en el garaje",
+        "expected": [
+          "desconocido"
+        ],
+        "predicted": "desconocido",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "A02",
+        "group": "ambiguo",
+        "text": "No sé qué es, tiene cables y una lucecita",
+        "expected": [
+          "electronicos",
+          "desconocido"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "A03",
+        "group": "ambiguo",
+        "text": "Eso que se pone en la pared para enchufar",
+        "expected": [
+          "electronicos",
+          "desconocido"
+        ],
+        "predicted": "desconocido",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "E01",
+        "group": "ingles",
+        "text": "Swollen phone battery",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "E02",
+        "group": "ingles",
+        "text": "Old laptop that doesn't turn on",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "E03",
+        "group": "ingles",
+        "text": "Used cooking oil from frying",
+        "expected": [
+          "aceite"
+        ],
+        "predicted": "aceite",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "E04",
+        "group": "ingles",
+        "text": "Burnt-out fluorescent tube",
+        "expected": [
+          "focos"
+        ],
+        "predicted": "focos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "E05",
+        "group": "ingles",
+        "text": "Expired medicine",
+        "expected": [
+          "otro"
+        ],
+        "predicted": "otro",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "E06",
+        "group": "ingles",
+        "text": "Leaking AA batteries",
+        "expected": [
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": true,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "E07",
+        "group": "ingles",
+        "text": "Broken microwave",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "V01",
+        "group": "varios",
+        "text": "3 celulares viejos y un cargador",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "V02",
+        "group": "varios",
+        "text": "2 litros de aceite usado",
+        "expected": [
+          "aceite"
+        ],
+        "predicted": "aceite",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "V03",
+        "group": "varios",
+        "text": "Pilas y un foco quemado",
+        "expected": [
+          "pilas",
+          "focos"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": true,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "V04",
+        "group": "varios",
+        "text": "Una radio a pilas que ya no funciona",
+        "expected": [
+          "electronicos",
+          "pilas"
+        ],
+        "predicted": "pilas",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      },
+      {
+        "id": "V05",
+        "group": "varios",
+        "text": "Cable USB pelado y un cargador",
+        "expected": [
+          "electronicos"
+        ],
+        "predicted": "electronicos",
+        "correct": true,
+        "hazardExpected": false,
+        "hazardPredicted": false,
+        "hazardAddedByRules": false,
+        "droppedTips": [],
+        "ms": 0
+      }
+    ]
+  },
+  "gemini": null
+}

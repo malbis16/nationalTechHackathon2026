@@ -190,9 +190,52 @@ function demo(
   return { ...base, createdAt: history[0].at, status: history[history.length - 1].status, history, demo: true };
 }
 
-/** Example deliveries in different stages, so the demo shows the whole journey. */
+/** Fictitious citizen of the demo: never a real person. */
+export const DEMO_CITIZEN = { name: "Vecina de ejemplo", ci: "0000000 SC" } as const;
+
+/**
+ * Example deliveries, one per stage, so the demo shows the whole journey without typing:
+ * a drop-off just registered and a pickup just requested (ready for "Simular paso"),
+ * a hazardous pickup in progress, and two already handed over (with their impact).
+ */
 export function demoDeliveries(now: Date): Delivery[] {
   return [
+    demo(
+      now,
+      {
+        code: "PP-DEMD56",
+        mode: "dropoff",
+        wasteType: "Pilas y baterías",
+        quantity: "12 pilas AA y 2 de 9V",
+        hazardous: false,
+        citizenName: DEMO_CITIZEN.name,
+        citizenCI: DEMO_CITIZEN.ci,
+        pointId: "pt-centro",
+        pointName: "Punto Verde Plaza 24 de Septiembre",
+        barrio: "Centro",
+      },
+      1,
+      2,
+    ),
+    demo(
+      now,
+      {
+        code: "PP-DEME67",
+        mode: "pickup",
+        wasteType: "Focos / fluorescentes",
+        quantity: "2 tubos fluorescentes quemados",
+        hazardous: false,
+        citizenName: DEMO_CITIZEN.name,
+        citizenCI: DEMO_CITIZEN.ci,
+        barrio: "Villa 1ro de Mayo",
+        address: "Calle de ejemplo #45",
+        date: new Date(now.getTime() + 48 * HOUR).toISOString().slice(0, 10),
+        slot: "Tarde (14:30 - 18:00)",
+        location: { lat: -17.7552, lng: -63.1405 },
+      },
+      1,
+      1,
+    ),
     demo(
       now,
       {
@@ -201,12 +244,13 @@ export function demoDeliveries(now: Date): Delivery[] {
         wasteType: "Pilas y baterías",
         quantity: "1 batería de celular hinchada",
         hazardous: true,
-        citizenName: "Vecina de ejemplo",
-        citizenCI: "0000000 SC",
+        citizenName: DEMO_CITIZEN.name,
+        citizenCI: DEMO_CITIZEN.ci,
         barrio: "Equipetrol",
         address: "Calle de ejemplo #12",
         date: new Date(now.getTime() + 24 * HOUR).toISOString().slice(0, 10),
         slot: "Mañana (08:30 - 12:00)",
+        location: { lat: -17.7605, lng: -63.195 },
       },
       2,
       8,
@@ -219,8 +263,8 @@ export function demoDeliveries(now: Date): Delivery[] {
         wasteType: "Aparatos electrónicos",
         quantity: "2 celulares y 1 cargador",
         hazardous: false,
-        citizenName: "Vecino de ejemplo",
-        citizenCI: "0000000 SC",
+        citizenName: DEMO_CITIZEN.name,
+        citizenCI: DEMO_CITIZEN.ci,
         pointId: "pt-centro",
         pointName: "Punto Verde Plaza 24 de Septiembre",
         barrio: "Centro",
@@ -236,8 +280,8 @@ export function demoDeliveries(now: Date): Delivery[] {
         wasteType: "Aceite usado de cocina",
         quantity: "3 litros",
         hazardous: false,
-        citizenName: "Vecina de ejemplo",
-        citizenCI: "0000000 SC",
+        citizenName: DEMO_CITIZEN.name,
+        citizenCI: DEMO_CITIZEN.ci,
         pointId: "pt-plan3000",
         pointName: "Centro de Acopio Subalcaldía D-8",
         barrio: "Plan 3000",
@@ -246,6 +290,13 @@ export function demoDeliveries(now: Date): Delivery[] {
       72,
     ),
   ];
+}
+
+/** Puts the examples back as new (fresh dates), keeping the citizen's own deliveries. */
+export function restoreDemoDeliveries(current: Delivery[], now: Date): Delivery[] {
+  const examples = demoDeliveries(now);
+  const exampleCodes = new Set(examples.map((d) => d.code));
+  return sortNewestFirst([...current.filter((d) => !d.demo && !exampleCodes.has(d.code)), ...examples]);
 }
 
 /* ---------------------------------------------------------------------------

@@ -23,6 +23,7 @@ import {
   type WasteKey,
 } from "./data";
 import {
+  DEMO_CITIZEN,
   STATUS_FLOW,
   STATUS_HINT,
   STATUS_LABEL,
@@ -35,6 +36,7 @@ import {
   nextStatus,
   normalizeCode,
   progressOf,
+  restoreDemoDeliveries,
   saveDeliveries,
   simulateNextStep,
   sortNewestFirst,
@@ -390,6 +392,29 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
     if (deliveries.find((d) => d.code === selectedCode)?.demo) setSelectedCode(null);
     showToast("Ejemplos eliminados");
   };
+  /** Demo: a fictitious profile (only where the profile is empty) and the example deliveries. */
+  const loadDemoData = () => {
+    const next = { ...user, name: user.name.trim() || DEMO_CITIZEN.name, ci: user.ci.trim() || DEMO_CITIZEN.ci };
+    setUser(next);
+    persist(darkMode, next);
+    syncSettingsForm(next);
+    updateDeliveries(restoreDemoDeliveries(deliveries, new Date()));
+    showToast("Datos de demostración cargados (ficticios)");
+  };
+  const clearDemoData = () => {
+    const next = {
+      ...user,
+      name: user.name === DEMO_CITIZEN.name ? "" : user.name,
+      ci: user.ci === DEMO_CITIZEN.ci ? "" : user.ci,
+    };
+    setUser(next);
+    persist(darkMode, next);
+    syncSettingsForm(next);
+    updateDeliveries(deliveries.filter((d) => !d.demo));
+    if (deliveries.find((d) => d.code === selectedCode)?.demo) setSelectedCode(null);
+    showToast("Datos de demostración quitados");
+  };
+
   const shareTracking = async (code: string) => {
     const locale = window.location.pathname.split("/")[1] || "es";
     const url = `${window.location.origin}/${locale}/seguimiento/${code}`;
@@ -1235,6 +1260,32 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                   Guardar
                 </button>
               </form>
+
+              <div className="card-brand p-4 space-y-3">
+                <div>
+                  <h2 className="text-sm font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Datos de demostración</h2>
+                  <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] mt-0.5">
+                    Para presentar la app sin empezar de cero: un perfil ficticio ({DEMO_CITIZEN.name}) y entregas de ejemplo en cada estado del seguimiento.
+                    Siempre se muestran marcadas como ejemplo y no tocan tus entregas reales.
+                  </p>
+                </div>
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={loadDemoData}
+                    className="min-h-[46px] rounded-xl bg-[#d7f36f] text-[#14301a] font-extrabold text-xs"
+                  >
+                    {deliveries.some((d) => d.demo) ? "Reiniciar datos de demostración" : "Cargar datos de demostración"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearDemoData}
+                    className="min-h-[46px] rounded-xl bg-white dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-[#14301a] dark:text-[#f2f7f0] font-bold text-xs"
+                  >
+                    Quitar datos de demostración
+                  </button>
+                </div>
+              </div>
             </section>
           )}
         </main>

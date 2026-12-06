@@ -30,6 +30,14 @@ async function preparePhoto(file: File): Promise<Photo> {
 
 export type DeliveryPrefill = { pointId: string; wasteType: string; hazardous: boolean };
 
+/** Quick examples, one per kind of answer (hazardous, by volume, several items, not accepted). */
+const EXAMPLE_QUESTIONS = [
+  "Batería de celular hinchada",
+  "2 litros de aceite usado",
+  "3 celulares viejos y un cargador",
+  "Medicamentos vencidos",
+];
+
 export function AssistantPanel({
   userLocation,
   onRegister,
@@ -138,6 +146,19 @@ export function AssistantPanel({
               placeholder="Ej. una batería de celular que está inflada"
               className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029] text-sm text-[#14301a] dark:text-[#f2f7f0] focus:outline-none focus:border-[#265820] dark:focus:border-[#b6de44]"
             />
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="text-[11px] font-bold text-[#3d5943] dark:text-[#b8ccb9]">Prueba con:</span>
+              {EXAMPLE_QUESTIONS.map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => setText(example)}
+                  className="min-h-[32px] px-2.5 rounded-lg bg-[#f5fdcd] dark:bg-[#162b1a] border border-[#b6de44]/70 dark:border-[#244029] text-[11px] font-bold text-[#14301a] dark:text-[#f2f7f0]"
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="flex items-center gap-3">

@@ -10,6 +10,7 @@ instalable como app (PWA).
 - [Declaración de uso de IA](docs/USO-DE-IA.md): herramientas usadas y límites de la IA en la app.
 - [Evaluación del asistente: reglas vs. IA](docs/EVALUACION-IA.md): casos de prueba y métricas (`npm run eval:ia`)
 - [Uso responsable de datos e IA](docs/USO-RESPONSABLE.md): fuentes, privacidad, sesgos y supervisión humana.
+- [Viabilidad y sostenibilidad](docs/VIABILIDAD.md): usuarios, arquitectura, costos y mantenimiento.
 - [Equipo y aportes](docs/EQUIPO.md): qué aportó cada integrante.
 
 ## Requisitos

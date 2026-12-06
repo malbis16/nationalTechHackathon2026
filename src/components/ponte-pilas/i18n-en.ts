@@ -53,6 +53,7 @@ export const EN: Record<string, string> = {
   "No reconocimos el objeto por la descripción.": "We didn't recognize the item from the description.",
   "El asistente con IA no está configurado: respondemos con reglas básicas.": "The AI assistant isn't set up: we answer with basic rules.",
   "La IA no respondió a tiempo: te mostramos una sugerencia básica.": "The AI didn't answer in time: here is a basic suggestion.",
+  "La IA alcanzó su límite de consultas por ahora: te mostramos una sugerencia básica.": "The AI reached its request limit for now: here is a basic suggestion.",
   "Para fotos hace falta la IA: escribe qué es el objeto.": "Photos need the AI: write what the item is.",
   "No lo reciben estos puntos": "Not accepted at these points",
   "No pudimos identificarlo": "We couldn't identify it",

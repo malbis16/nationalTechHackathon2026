@@ -47,7 +47,7 @@ export async function generateJson({
     },
   );
   if (!response.ok) {
-    throw new Error(`Gemini HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    throw new Error(`Gemini HTTP ${response.status}: ${(await response.text()).slice(0, 800)}`);
   }
   const data = (await response.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];

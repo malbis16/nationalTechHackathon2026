@@ -16,7 +16,7 @@ const GROUP_LABEL: Record<CaseGroup, string> = {
 const pct = (value: number) => `${Math.round(value * 100)} %`;
 const cell = (text: string) => text.replace(/\|/g, "\\|");
 
-export function renderReport({ rules, ai, model, date }: { rules: Summary; ai: Summary | null; model: string; date: string }): string {
+export function renderReport({ rules, ai, model, date, note }: { rules: Summary; ai: Summary | null; model: string; date: string; note?: string }): string {
   const both = (pick: (s: Summary) => string) => `${pick(rules)} | ${ai ? pick(ai) : "pendiente"}`;
   const lines: string[] = [];
   const add = (...more: string[]) => lines.push(...more);
@@ -26,6 +26,7 @@ export function renderReport({ rules, ai, model, date }: { rules: Summary; ai: S
     "",
     `> Generado por \`npm run eval:ia\` el ${date}. Modelo: \`${model}\`. ${rules.cases} casos de prueba en`,
     "> [`src/components/ponte-pilas/evaluation/cases.ts`](../src/components/ponte-pilas/evaluation/cases.ts).",
+    ...(note ? [">", `> **${note}**`] : []),
     "",
     "Los mismos casos pasan por los dos enfoques que tiene la app: el **clasificador por reglas** (palabras clave, sin IA)",
     "y **Gemini con las reglas de seguridad encima**, que es exactamente lo que recibe el vecino.",

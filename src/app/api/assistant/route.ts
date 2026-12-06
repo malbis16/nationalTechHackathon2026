@@ -35,7 +35,12 @@ export async function POST(request: Request) {
     return Response.json((await classifyWithGemini(input)).result);
   } catch (error) {
     console.warn("[assistant] Gemini failed, using rules:", error instanceof Error ? error.message : error);
-    return Response.json(fallback(input, translate(input.lang, "La IA no respondió a tiempo: te mostramos una sugerencia básica.")));
+    // Free tier: a 429 means the request limit was reached, not that the AI was slow.
+    const limit = error instanceof Error && error.message.includes("429");
+    const notice = limit
+      ? "La IA alcanzó su límite de consultas por ahora: te mostramos una sugerencia básica."
+      : "La IA no respondió a tiempo: te mostramos una sugerencia básica.";
+    return Response.json(fallback(input, translate(input.lang, notice)));
   }
 }
 

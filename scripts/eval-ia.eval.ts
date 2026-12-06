@@ -15,6 +15,8 @@ import { classifyWithGemini } from "@/lib/assistant-ai";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const DELAY = Number(process.env.EVAL_DELAY_MS ?? 4500);
+/** Set when the free tier's daily quota runs out: the remaining cases are not sent. */
+let quotaGone = false;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function rules(c: EvalCase): Promise<Prediction> {
@@ -33,7 +35,13 @@ async function gemini(c: EvalCase): Promise<Prediction> {
       return { raw, result, ms: Math.round(performance.now() - start) };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      // Free tier: wait and retry once when the per-minute limit is reached.
+      // Free tier: the daily quota does not come back today, so stop asking.
+      if (message.includes("429") && /per ?day/i.test(message)) {
+        quotaGone = true;
+        console.log(`${c.id} cupo diario agotado: se detiene la evaluación con IA`);
+        return { result: classifyByRules(c.text, undefined, c.lang), ms: 0, error: "cupo diario agotado" };
+      }
+      // The per-minute limit: wait and retry once.
       if (attempt === 1 && message.includes("429")) {
         console.log(`${c.id} límite de la API, reintentando en 30 s`);
         await sleep(30_000);
@@ -47,14 +55,34 @@ async function gemini(c: EvalCase): Promise<Prediction> {
 }
 
 it("evaluates the assistant: rules vs Gemini", async () => {
-  const rulesSummary = await runCases("Reglas", EVAL_CASES, rules);
-  const aiSummary = process.env.GEMINI_API_KEY ? await runCases("Gemini", EVAL_CASES, gemini) : null;
-  if (!aiSummary) console.log("Sin GEMINI_API_KEY: solo se midieron las reglas.");
+  let cases = EVAL_CASES;
+  let aiSummary = null;
+  let note: string | undefined;
+  if (process.env.GEMINI_API_KEY) {
+    const answered: EvalCase[] = [];
+    const predictions = new Map<string, Prediction>();
+    for (const c of EVAL_CASES) {
+      const prediction = await gemini(c);
+      if (quotaGone) break;
+      answered.push(c);
+      predictions.set(c.id, prediction);
+    }
+    if (quotaGone) {
+      // Compare both approaches on the same cases: the ones the AI could answer.
+      cases = answered;
+      note = `Cupo diario del nivel gratuito agotado: se evaluaron ${answered.length} de ${EVAL_CASES.length} casos, y las reglas se miden sobre esos mismos casos.`;
+      console.log(note);
+    }
+    aiSummary = await runCases("Gemini", cases, (c) => Promise.resolve(predictions.get(c.id)!));
+  } else {
+    console.log("Sin GEMINI_API_KEY: solo se midieron las reglas.");
+  }
+  const rulesSummary = await runCases("Reglas", cases, rules);
 
   const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
   const date = new Date().toLocaleString("es-BO", { timeZone: "America/La_Paz" });
-  writeFileSync("docs/EVALUACION-IA.md", renderReport({ rules: rulesSummary, ai: aiSummary, model, date }));
-  writeFileSync("docs/evaluacion-ia.json", JSON.stringify({ model, date, rules: rulesSummary, gemini: aiSummary }, null, 2));
+  writeFileSync("docs/EVALUACION-IA.md", renderReport({ rules: rulesSummary, ai: aiSummary, model, date, note }));
+  writeFileSync("docs/evaluacion-ia.json", JSON.stringify({ model, date, note, rules: rulesSummary, gemini: aiSummary }, null, 2));
 
   const line = (s: typeof rulesSummary) => `${s.name}: categoría ${Math.round(s.accuracy * 100)} %, peligro ${s.hazard.caught}/${s.hazard.expected}`;
   console.log(line(rulesSummary));

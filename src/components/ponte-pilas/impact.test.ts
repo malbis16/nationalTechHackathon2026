@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   allowedNumbers,
-  badgesOf,
-  challengesFor,
   confirmedAt,
   deliveryMessage,
   formatNumber,
-  guessZone,
   impactOf,
-  levelOf,
   parseAmount,
   summarize,
   summaryMessage,
@@ -74,16 +70,18 @@ describe("impact of a delivery", () => {
     expect(impactOf(delivery(pickup, 3))).not.toBeNull(); // collected
   });
 
-  it("turns oil into protected water and rewards reporting damage", () => {
+  it("turns oil into protected water", () => {
     const oil = impactOf(delivery({ wasteType: "Aceite usado de cocina", quantity: "1,5 litros" }, 1))!;
     expect(oil.waterLiters).toBe(1500);
-    const safe = impactOf(delivery({ quantity: "1 batería" }, 1))!;
-    const damaged = impactOf(delivery({ quantity: "1 batería", hazardous: true }, 1))!;
-    expect(damaged.points - safe.points).toBe(10);
+    expect(impactOf(delivery({}, 1))!.waterLiters).toBe(0);
+  });
+
+  it("ignores cancelled deliveries", () => {
+    expect(impactOf({ ...delivery({}, 1), status: "cancelled" })).toBeNull();
   });
 });
 
-describe("summary, levels and badges", () => {
+describe("summary", () => {
   it("adds up the demo deliveries and flags them as examples", () => {
     const summary = summarize(demoDeliveries(NOW));
     // PP-DEMA23 is only scheduled: it does not count yet.
@@ -92,43 +90,6 @@ describe("summary, levels and badges", () => {
     expect(summary.oilLiters).toBe(3);
     expect(summary.waterLiters).toBe(3000);
     expect(summary.electronicos).toBe(3);
-  });
-
-  it("levels up with points", () => {
-    expect(levelOf(0).name).toBe("Semilla");
-    expect(levelOf(60)).toMatchObject({ name: "Brote", next: { name: "Árbol del barrio", missing: 90 } });
-    expect(levelOf(999).next).toBeNull();
-  });
-
-  it("earns badges from what was delivered", () => {
-    const summary = summarize([delivery({}, 1), delivery({ hazardous: true, quantity: "1 batería" }, 1)]);
-    const earned = badgesOf(summary, []).filter((b) => b.earned).map((b) => b.id);
-    expect(earned).toEqual(expect.arrayContaining(["first", "pilas", "hazard"]));
-    expect(earned).not.toContain("aceite");
-  });
-});
-
-describe("neighborhood challenges", () => {
-  it("tracks this month's progress for the zone", () => {
-    const items = summarize([
-      delivery({ wasteType: "Aparatos electrónicos", quantity: "3 cargadores" }, 1),
-      delivery({ wasteType: "Aparatos electrónicos", quantity: "2 cargadores" }, 1),
-    ]).items;
-    const [electronics] = challengesFor("Equipetrol", items, NOW);
-    expect(electronics).toMatchObject({ badge: "Guardián del Piraí", target: 5, progress: 5, done: true });
-  });
-
-  it("raises the goal for whoever beat it last month", () => {
-    const lastMonth = new Date("2026-11-10T12:00:00Z");
-    const items = summarize([delivery({ wasteType: "Aparatos electrónicos", quantity: "10 aparatos" }, 1, lastMonth)]).items;
-    const [electronics] = challengesFor("Equipetrol", items, NOW);
-    expect(electronics.target).toBe(12);
-    expect(electronics.progress).toBe(0);
-  });
-
-  it("guesses the zone from where the citizen delivers", () => {
-    expect(guessZone([delivery({ barrio: "Plan 3000" }, 0), delivery({ barrio: "Plan 3000" }, 0), delivery({}, 0)])).toBe("Plan 3000");
-    expect(guessZone([])).toBe("Equipetrol");
   });
 });
 
@@ -147,7 +108,7 @@ describe("messages", () => {
   });
 
   it("summarizes, or invites to start", () => {
-    const base = { deliveries: 0, oilLiters: 0, waterLiters: 0, pilas: 0, electronicos: 0, focos: 0, hazardousReported: 0, zone: "Centro" as const };
+    const base = { deliveries: 0, oilLiters: 0, waterLiters: 0, pilas: 0, electronicos: 0, focos: 0, hazardousReported: 0 };
     expect(summaryMessage(base)).toContain("Todavía");
     expect(summaryMessage({ ...base, deliveries: 2, oilLiters: 2, waterLiters: 2000, pilas: 5 })).toContain("2.000 litros");
   });

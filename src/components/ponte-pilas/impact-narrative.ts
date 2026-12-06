@@ -6,7 +6,6 @@
 import { z } from "zod";
 import {
   WATER_LITERS_PER_OIL_LITER,
-  ZONES,
   allowedNumbers,
   deliveryMessage,
   summaryMessage,
@@ -34,10 +33,6 @@ export const narrativeRequestSchema = z.discriminatedUnion("kind", [
     electronicos: count,
     focos: count,
     hazardousReported: count,
-    zone: z.enum(ZONES),
-    challenge: z
-      .object({ title: z.string().trim().max(80), remaining: count, task: z.string().trim().max(80) })
-      .optional(),
   }),
 ]);
 export type NarrativeRequest = z.infer<typeof narrativeRequestSchema>;
@@ -45,14 +40,12 @@ export type NarrativeRequest = z.infer<typeof narrativeRequestSchema>;
 export type Narrative = { message: string; source: "gemini" | "plantilla" };
 
 /** The facts the message is built from. Water is always recomputed here, never trusted. */
-type ChallengeFacts = { title: string; remaining: number; task: string };
-
-export function factsOf(request: NarrativeRequest): DeliveryFacts | (SummaryFacts & { challenge?: ChallengeFacts }) {
+export function factsOf(request: NarrativeRequest): DeliveryFacts | SummaryFacts {
   if (request.kind === "delivery") {
     const { waste, amount, hazardous, barrio } = request;
     return { waste, amount, hazardous, barrio, waterLiters: waste === "aceite" ? Math.round(amount.value * WATER_LITERS_PER_OIL_LITER) : 0 };
   }
-  const { deliveries, oilLiters, pilas, electronicos, focos, hazardousReported, zone, challenge } = request;
+  const { deliveries, oilLiters, pilas, electronicos, focos, hazardousReported } = request;
   return {
     deliveries,
     oilLiters,
@@ -60,8 +53,6 @@ export function factsOf(request: NarrativeRequest): DeliveryFacts | (SummaryFact
     electronicos,
     focos,
     hazardousReported,
-    zone,
-    challenge,
     waterLiters: Math.round(oilLiters * WATER_LITERS_PER_OIL_LITER),
   };
 }
@@ -80,7 +71,7 @@ Reglas:
 - Escribe los miles con punto y los decimales con coma (1.500 litros, 1,5 L).
 - Usa referencias de Santa Cruz cuando encajen: los acuíferos que dan agua a la ciudad, el río Piraí, los canales de drenaje, el barrio indicado.
 - Sé prudente: di "hasta" o "puede" con las cifras de agua. Nunca afirmes que algo fue o será reciclado ni des certificaciones.
-- Si hay un reto, puedes cerrar animando a completarlo.`;
+- No hables de puntos, premios, retos ni concursos.`;
 
 export const NARRATIVE_SCHEMA = {
   type: "OBJECT",

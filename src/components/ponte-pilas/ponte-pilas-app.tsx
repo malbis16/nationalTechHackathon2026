@@ -43,7 +43,7 @@ import {
   type NewDelivery,
 } from "./tracking";
 import { AssistantPanel, type DeliveryPrefill } from "./assistant-panel";
-import { ZONE_KEY, badgesOf, challengesFor, guessZone, isZone, summarize, type Zone } from "./impact";
+import { impactOf } from "./impact";
 import { DeliveryImpactNote, IconSprout, ImpactHomeCard, ImpactView } from "./impact-view";
 import { directionsUrl, distanceKm, formatDistance, isNearSantaCruz, mapPinUrl, sortByDistance, type LatLng } from "./geo";
 
@@ -374,40 +374,12 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
     return true;
   };
 
-  /* ---- impact: zone of the neighborhood challenges ---- */
-  const [zone, setZoneState] = useState<Zone>("Equipetrol");
-  /** Today, set once in the browser (the monthly challenges depend on it). */
-  const [today, setToday] = useState<Date | null>(null);
-  const setZone = (next: Zone) => {
-    setZoneState(next);
-    try {
-      localStorage.setItem(ZONE_KEY, next);
-    } catch (err) {
-      console.warn("No se pudo guardar en localStorage:", err);
-    }
-  };
-
-  /** Points earned and badges unlocked when a delivery is confirmed. */
-  const announceImpact = (before: Delivery[], after: Delivery[]) => {
-    const now = new Date();
-    const earnedIds = (list: Delivery[]) => {
-      const summary = summarize(list);
-      return { points: summary.points, badges: badgesOf(summary, challengesFor(zone, summary.items, now)).filter((b) => b.earned) };
-    };
-    const a = earnedIds(before);
-    const b = earnedIds(after);
-    if (b.points > a.points) showToast(`¡+${b.points - a.points} puntos! Mira tu impacto en "Mi impacto"`);
-    for (const badge of b.badges) {
-      if (!a.badges.some((x) => x.id === badge.id)) showToast(`Insignia desbloqueada: ${badge.name}`);
-    }
-  };
-
   const simulateStep = (delivery: Delivery) => {
     const updated = simulateNextStep(delivery, new Date());
     const next = deliveries.map((d) => (d.code === updated.code ? updated : d));
     updateDeliveries(next);
     showToast(`Demo: ${delivery.code} pasó a "${STATUS_LABEL[updated.status]}"`);
-    announceImpact(deliveries, next);
+    if (!impactOf(delivery) && impactOf(updated)) showToast("Entrega confirmada: mira su impacto aquí y en \"Mi impacto\"");
   };
   const cancelTracked = (delivery: Delivery) => {
     replaceDelivery(cancelDelivery(delivery, new Date()));
@@ -440,9 +412,6 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
     setCfgCI(saved.user.ci);
     const loaded = loadDeliveries(localStorage, new Date());
     setDeliveries(loaded);
-    const savedZone = localStorage.getItem(ZONE_KEY);
-    setZoneState(isZone(savedZone) ? savedZone : guessZone(loaded));
-    setToday(new Date());
     if (initialTrackingCode) {
       const code = normalizeCode(initialTrackingCode);
       if (loaded.some((d) => d.code === code)) setSelectedCode(code);
@@ -751,7 +720,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                 </button>
               </div>
 
-              {today && <ImpactHomeCard deliveries={deliveries} zone={zone} now={today} onOpen={() => navigateTo("impact")} />}
+              <ImpactHomeCard deliveries={deliveries} onOpen={() => navigateTo("impact")} />
 
               <TrackingSearch onTrack={trackCode} onOpenList={() => navigateTo("deliveries")} />
 
@@ -1125,12 +1094,9 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
           )}
 
           {/* 3C. IMPACT */}
-          {currentView === "impact" && today && (
+          {currentView === "impact" && (
             <ImpactView
               deliveries={deliveries}
-              zone={zone}
-              now={today}
-              onZoneChange={setZone}
               onOpenDelivery={(code) => {
                 setSelectedCode(code);
                 navigateTo("deliveries");
@@ -1381,7 +1347,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                   </button>
                   <button type="button" onClick={() => goFromDrawer("impact")} className={drawerItemClass(currentView === "impact")}>
                     <IconSprout className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
-                    <span>Mi impacto y retos</span>
+                    <span>Mi impacto</span>
                   </button>
                   <button type="button" onClick={openAssistant} className={drawerItemClass(false)}>
                     <svg className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { CollectionPoint } from "./data";
 import { SANTA_CRUZ_CENTER, type LatLng } from "./geo";
+import { useLang } from "./lang-context";
 
 const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 /** OpenStreetMap standard tiles (fair use with attribution). Night mode darkens them with CSS. */
@@ -77,6 +78,7 @@ export default function PointsMap({
   userLocation: LatLng | null;
   dark: boolean;
 }) {
+  const { tr } = useLang();
   const selected = points.find((p) => p.id === selectedPointId) ?? null;
   // Point objects are stable, so the map only moves when the selection changes.
   const target = selected ? selected.location : null;
@@ -116,7 +118,7 @@ export default function PointsMap({
           radius={9}
           pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }}
         >
-          <Tooltip direction="top">Tu ubicación</Tooltip>
+          <Tooltip direction="top">{tr("Tu ubicación")}</Tooltip>
         </CircleMarker>
       )}
       <FollowSelection target={target} skipFirst />

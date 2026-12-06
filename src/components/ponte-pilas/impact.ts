@@ -4,6 +4,7 @@
  * into words. The factors are reference estimates, shown as such in the app.
  */
 import type { WasteKey } from "./data";
+import type { Lang } from "./i18n";
 import type { Delivery, DeliveryStatus } from "./tracking";
 
 /* ---------------------------------------------------------------------------
@@ -101,20 +102,44 @@ export function impactOf(delivery: Delivery): DeliveryImpact | null {
  * Messages (the fallback when the AI is not there, and its reference)
  * ------------------------------------------------------------------------- */
 
-export function formatNumber(value: number): string {
+export function formatNumber(value: number, lang: Lang = "es"): string {
   const [int, dec] = round1(value).toString().split(".");
-  return int.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (dec ? `,${dec}` : "");
+  const [thousands, decimal] = lang === "en" ? [",", "."] : [".", ","];
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, thousands) + (dec ? `${decimal}${dec}` : "");
 }
-
-const plural = (n: number, one: string, many: string) => `${formatNumber(n)} ${n === 1 ? one : many}`;
 
 export type DeliveryFacts = Pick<DeliveryImpact, "waste" | "amount" | "hazardous" | "barrio" | "waterLiters">;
 
-export function deliveryMessage(f: DeliveryFacts): string {
+/** What each waste releases, in English (same facts as WASTE_HAZARD). */
+const WASTE_HAZARD_EN: Record<WasteKey, string> = {
+  pilas: "zinc, manganese or lithium",
+  electronicos: "lead and other heavy metals",
+  focos: "mercury",
+  aceite: "fats that clog the sewers",
+};
+
+export function deliveryMessage(f: DeliveryFacts, lang: Lang = "es"): string {
   const n = f.amount.value;
+  const num = (value: number) => formatNumber(value, lang);
+  const plural = (count: number, one: string, many: string) => `${num(count)} ${count === 1 ? one : many}`;
+  if (lang === "en") {
+    switch (f.waste) {
+      case "aceite":
+        return `Handing in ${num(n)} L of oil avoids polluting up to ${num(f.waterLiters)} liters of water and protects the sewers of ${f.barrio}.`;
+      case "pilas":
+        return (
+          `Separating ${plural(n, "battery", "batteries")} keeps metals like ${WASTE_HAZARD_EN.pilas} out of the soil and the waterways of Santa Cruz.` +
+          (f.hazardous ? " Saying the battery is damaged prevents a bigger risk." : "")
+        );
+      case "electronicos":
+        return `By handing ${plural(n, "device", "devices")} to an authorized manager, its parts can be recovered and ${WASTE_HAZARD_EN.electronicos} stay out of the environment.`;
+      case "focos":
+        return `Handing in ${plural(n, "bulb", "bulbs")} keeps its ${WASTE_HAZARD_EN.focos} from being released when it breaks in the regular trash.`;
+    }
+  }
   switch (f.waste) {
     case "aceite":
-      return `Entregar ${formatNumber(n)} L de aceite evita contaminar hasta ${formatNumber(f.waterLiters)} litros de agua y protege el alcantarillado de ${f.barrio}.`;
+      return `Entregar ${num(n)} L de aceite evita contaminar hasta ${num(f.waterLiters)} litros de agua y protege el alcantarillado de ${f.barrio}.`;
     case "pilas":
       return (
         `Separar ${plural(n, "pila o batería", "pilas o baterías")} evita que metales como ${WASTE_HAZARD.pilas} lleguen al suelo o a los cursos de agua de Santa Cruz.` +

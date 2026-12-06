@@ -14,8 +14,9 @@ export const narrativeRequestSchema = z.object({
   barrio: z.string().trim().min(1).max(60),
   /** "antes": the citizen is about to deliver; "despues": the waste was already handed over. */
   moment: z.enum(["antes", "despues"]),
+  lang: z.enum(["es", "en"]).optional().default("es"),
 });
-export type NarrativeRequest = z.infer<typeof narrativeRequestSchema>;
+export type NarrativeRequest = z.input<typeof narrativeRequestSchema>;
 
 export type Narrative = { message: string; source: "gemini" | "plantilla" };
 
@@ -26,7 +27,7 @@ export function factsOf(request: NarrativeRequest): DeliveryFacts {
 }
 
 export function templateNarrative(request: NarrativeRequest): Narrative {
-  return { message: deliveryMessage(factsOf(request)), source: "plantilla" };
+  return { message: deliveryMessage(factsOf(request), request.lang ?? "es"), source: "plantilla" };
 }
 
 export const NARRATIVE_SYSTEM = `Eres el asistente de Ponte Pilas, un servicio ciudadano de residuos especiales en Santa Cruz de la Sierra, Bolivia.
@@ -36,6 +37,7 @@ Reglas:
 - Si el momento es "antes", el vecino todavía no lo entregó: cuéntale lo que su entrega puede evitar. Si es "despues", ya lo entregó: agradécele y cuéntale lo que evitó.
 - Usa SOLO las cifras recibidas, tal cual. No inventes, no redondees ni calcules cifras nuevas. Puedes no usar alguna.
 - Escribe los miles con punto y los decimales con coma (1.500 litros, 1,5 L).
+- Si el idioma pedido es "en", escribe el mensaje en inglés sencillo, con miles con coma y decimales con punto (1,500 liters, 1.5 L).
 - Usa referencias de Santa Cruz cuando encajen: los acuíferos que dan agua a la ciudad, el río Piraí, los canales de drenaje, el barrio indicado.
 - Sé prudente: di "hasta" o "puede" con las cifras de agua. Nunca afirmes que algo fue o será reciclado ni des certificaciones.
 - No hables de puntos, premios, retos ni concursos.`;
@@ -47,7 +49,7 @@ export const NARRATIVE_SCHEMA = {
 } as const;
 
 const modelSchema = z.object({ message: z.string().trim().min(10).max(320) });
-const FORBIDDEN = /recicl(ad|ar[aá])|certific|garantiz|100 ?%/i;
+const FORBIDDEN = /recicl(ad|ar[aá])|recycled|will be recycled|certific|garantiz|guarante|100 ?%/i;
 
 /** The AI text if it passes every check, otherwise null (and the template answers). */
 export function checkNarrative(output: unknown, request: NarrativeRequest): string | null {
@@ -60,5 +62,5 @@ export function checkNarrative(output: unknown, request: NarrativeRequest): stri
 }
 
 export function narrativePrompt(request: NarrativeRequest): string {
-  return `Momento: ${request.moment}. Cifras (JSON): ${JSON.stringify(factsOf(request))}\nMensaje de referencia (puedes mejorarlo): ${templateNarrative(request).message}`;
+  return `Idioma: ${request.lang ?? "es"}. Momento: ${request.moment}. Cifras (JSON): ${JSON.stringify(factsOf(request))}\nMensaje de referencia (puedes mejorarlo): ${templateNarrative(request).message}`;
 }

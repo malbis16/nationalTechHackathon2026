@@ -17,9 +17,10 @@ export function distanceKm(a: LatLng, b: LatLng): number {
 }
 
 /** "350 m", "1,2 km", "12 km". */
-export function formatDistance(km: number): string {
+/** "350 m", "1,2 km" (Spanish) or "1.2 km" (English), "13 km". */
+export function formatDistance(km: number, lang: "es" | "en" = "es"): string {
   if (km < 1) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)} m`;
-  if (km < 10) return `${km.toFixed(1).replace(".", ",")} km`;
+  if (km < 10) return `${lang === "es" ? km.toFixed(1).replace(".", ",") : km.toFixed(1)} km`;
   return `${Math.round(km)} km`;
 }
 

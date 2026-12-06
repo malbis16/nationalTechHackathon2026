@@ -12,6 +12,7 @@ import {
 import { APP_DATA } from "./data";
 import { ImpactBubble, upcomingImpact } from "./impact-bubble";
 import { directionsUrl, distanceKm, formatDistance, type LatLng } from "./geo";
+import { useLang } from "./lang-context";
 
 type Photo = { mimeType: "image/jpeg"; data: string; preview: string };
 
@@ -49,6 +50,7 @@ export function AssistantPanel({
   onClose: () => void;
   showToast: (message: string) => void;
 }) {
+  const { tr, lang } = useLang();
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [busy, setBusy] = useState(false);
@@ -61,14 +63,14 @@ export function AssistantPanel({
     try {
       setPhoto(await preparePhoto(file));
     } catch {
-      showToast("No pudimos leer esa imagen. Prueba con una foto JPG o PNG.");
+      showToast(tr("No pudimos leer esa imagen. Prueba con una foto JPG o PNG."));
     }
   };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!text.trim() && !photo) {
-      setError("Escribe qué es o sube una foto.");
+      setError(tr("Escribe qué es o sube una foto."));
       return;
     }
     setBusy(true);
@@ -79,14 +81,15 @@ export function AssistantPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text: text.trim(),
+          lang,
           image: photo ? { mimeType: photo.mimeType, data: photo.data } : undefined,
         }),
       });
       const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "No pudimos consultar");
+      if (!response.ok) throw new Error(body.error ?? tr("No pudimos consultar"));
       setResult(body as AssistantResult);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No pudimos consultar. Revisa tu conexión.");
+      setError(err instanceof Error ? err.message : tr("No pudimos consultar. Revisa tu conexión."));
     } finally {
       setBusy(false);
     }
@@ -114,14 +117,14 @@ export function AssistantPanel({
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#d7f36f] text-[#14301a]">Asistente</span>
-          <h2 className="text-lg font-extrabold text-[#14301a] dark:text-[#f2f7f0] mt-1">¿Qué es esto y dónde lo llevo?</h2>
-          <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Descríbelo o súbele una foto y te decimos a qué punto llevarlo.</p>
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#d7f36f] text-[#14301a]">{tr("Asistente")}</span>
+          <h2 className="text-lg font-extrabold text-[#14301a] dark:text-[#f2f7f0] mt-1">{tr("¿Qué es esto y dónde lo llevo?")}</h2>
+          <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">{tr("Descríbelo o súbele una foto y te decimos a qué punto llevarlo.")}</p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar asistente"
+          aria-label={tr("Cerrar asistente")}
           className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-[#14301a] dark:text-[#f2f7f0] hover:bg-[#e4f1c5] dark:hover:bg-[#162b1a]"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
@@ -135,7 +138,7 @@ export function AssistantPanel({
         <form onSubmit={submit} className="space-y-3">
           <div className="space-y-1">
             <label htmlFor="assistant-text" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
-              ¿Qué quieres desechar?
+              {tr("¿Qué quieres desechar?")}
             </label>
             <textarea
               id="assistant-text"
@@ -143,19 +146,19 @@ export function AssistantPanel({
               onChange={(e) => setText(e.target.value)}
               maxLength={MAX_TEXT}
               rows={3}
-              placeholder="Ej. una batería de celular que está inflada"
+              placeholder={tr("Ej. una batería de celular que está inflada")}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029] text-sm text-[#14301a] dark:text-[#f2f7f0] focus:outline-none focus:border-[#265820] dark:focus:border-[#b6de44]"
             />
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[11px] font-bold text-[#3d5943] dark:text-[#b8ccb9]">Prueba con:</span>
+              <span className="text-[11px] font-bold text-[#3d5943] dark:text-[#b8ccb9]">{tr("Prueba con:")}</span>
               {EXAMPLE_QUESTIONS.map((example) => (
                 <button
                   key={example}
                   type="button"
-                  onClick={() => setText(example)}
+                  onClick={() => setText(tr(example))}
                   className="min-h-[32px] px-2.5 rounded-lg bg-[#f5fdcd] dark:bg-[#162b1a] border border-[#b6de44]/70 dark:border-[#244029] text-[11px] font-bold text-[#14301a] dark:text-[#f2f7f0]"
                 >
-                  {example}
+                  {tr(example)}
                 </button>
               ))}
             </div>
@@ -165,11 +168,11 @@ export function AssistantPanel({
             {photo ? (
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.preview} alt="Foto para el asistente" className="w-20 h-20 rounded-xl object-cover border border-[#e2e8d8]" />
+                <img src={photo.preview} alt={tr("Foto para el asistente")} className="w-20 h-20 rounded-xl object-cover border border-[#e2e8d8]" />
                 <button
                   type="button"
                   onClick={() => setPhoto(null)}
-                  aria-label="Quitar foto"
+                  aria-label={tr("Quitar foto")}
                   className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#14301a] text-white text-xs font-bold"
                 >
                   ✕
@@ -185,7 +188,7 @@ export function AssistantPanel({
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                 <circle cx="12" cy="13" r="4" />
               </svg>
-              {photo ? "Cambiar foto" : "Tomar o subir foto"}
+              {photo ? tr("Cambiar foto") : tr("Tomar o subir foto")}
             </button>
             <input
               ref={fileRef}
@@ -211,10 +214,10 @@ export function AssistantPanel({
             disabled={busy}
             className="w-full min-h-[48px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-sm disabled:opacity-60"
           >
-            {busy ? "Analizando..." : "Consultar"}
+            {busy ? tr("Analizando...") : tr("Consultar")}
           </button>
           <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">
-            Usamos IA (Gemini) para sugerir la categoría. Es una ayuda: revisa la sugerencia antes de entregar.
+            {tr("Usamos IA (Gemini) para sugerir la categoría. Es una ayuda: revisa la sugerencia antes de entregar.")}
           </p>
         </form>
       ) : (
@@ -222,11 +225,11 @@ export function AssistantPanel({
           <div className="p-4 rounded-2xl bg-[#f5fdcd] dark:bg-[#162b1a] border border-[#b6de44]/70 dark:border-[#244029] space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#265820] text-white">
-                {CATEGORY_LABEL[result.category]}
+                {tr(CATEGORY_LABEL[result.category])}
               </span>
               {result.confidence === "baja" && (
                 <span className="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#e2e8d8] text-[#3d5943] dark:text-[#b8ccb9]">
-                  Poca certeza
+                  {tr("Poca certeza")}
                 </span>
               )}
             </div>
@@ -238,10 +241,10 @@ export function AssistantPanel({
             <div className="rounded-2xl overflow-hidden border-2 border-[#141414]">
               <div className="hazard-tape px-3 py-1.5 flex justify-center">
                 <span className="bg-[#141414] text-[#facc15] px-3 py-0.5 rounded-md text-[11px] font-extrabold tracking-wider uppercase">
-                  Residuo peligroso
+                  {tr("Residuo peligroso")}
                 </span>
               </div>
-              <p className="bg-[#fff3eb] px-3 py-2 text-xs font-bold text-[#14301a]">Necesita manejo especial. Sigue estas indicaciones:</p>
+              <p className="bg-[#fff3eb] px-3 py-2 text-xs font-bold text-[#14301a]">{tr("Necesita manejo especial. Sigue estas indicaciones:")}</p>
             </div>
           )}
 
@@ -255,12 +258,12 @@ export function AssistantPanel({
           </ul>
 
           {waste && (
-            <ImpactBubble title="Si lo entregas bien" request={upcomingImpact(waste, text, result.hazardous, "tu barrio")} />
+            <ImpactBubble title={tr("Si lo entregas bien")} request={upcomingImpact(waste, text, result.hazardous, tr("tu barrio"))} />
           )}
 
           {points.length > 0 ? (
             <div className="space-y-2">
-              <h3 className="text-xs font-extrabold uppercase tracking-wide text-[#3d5943] dark:text-[#b8ccb9]">Dónde llevarlo</h3>
+              <h3 className="text-xs font-extrabold uppercase tracking-wide text-[#3d5943] dark:text-[#b8ccb9]">{tr("Dónde llevarlo")}</h3>
               {points.map((p) => (
                 <div key={p.id} className="card-brand p-3.5 space-y-2">
                   <div className="flex items-start justify-between gap-2">
@@ -268,7 +271,7 @@ export function AssistantPanel({
                       <p className="text-sm font-extrabold text-[#14301a] dark:text-[#f2f7f0]">{p.name}</p>
                       <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">
                         {p.barrio} · {p.hours}
-                        {userLocation && <> · a {formatDistance(distanceKm(userLocation, p.location))}</>}
+                        {userLocation && <> · {tr("a {distance}", { distance: formatDistance(distanceKm(userLocation, p.location), lang) })}</>}
                       </p>
                     </div>
                     <span
@@ -276,7 +279,7 @@ export function AssistantPanel({
                         p.status === "open" ? "bg-[#d7f36f] text-[#14301a]" : "bg-[#fff3eb] text-[#d95d1e]"
                       }`}
                     >
-                      {p.status === "open" ? "Abierto" : "Cerrado"}
+                      {p.status === "open" ? tr("Abierto") : tr("Cerrado")}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
@@ -291,7 +294,7 @@ export function AssistantPanel({
                       }
                       className="flex-1 min-h-[42px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-bold text-xs"
                     >
-                      Registrar entrega aquí
+                      {tr("Registrar entrega aquí")}
                     </button>
                     <a
                       href={directionsUrl(p.location)}
@@ -299,7 +302,7 @@ export function AssistantPanel({
                       rel="noreferrer"
                       className="text-xs font-extrabold text-[#265820] dark:text-[#b6de44] underline underline-offset-2"
                     >
-                      Cómo llegar
+                      {tr("Cómo llegar")}
                     </a>
                   </div>
                 </div>
@@ -308,13 +311,13 @@ export function AssistantPanel({
           ) : (
             <p className="text-xs font-semibold text-[#14301a] dark:text-[#f2f7f0] p-3.5 rounded-xl bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029]">
               {result.category === "otro"
-                ? "Los puntos Ponte Pilas no reciben este residuo. No lo tires a la basura común: consulta en la Alcaldía por un punto adecuado."
-                : "Cuéntanos un poco más del objeto para poder sugerirte un punto."}
+                ? tr("Los puntos Ponte Pilas no reciben este residuo. No lo tires a la basura común: consulta en la Alcaldía por un punto adecuado.")
+                : tr("Cuéntanos un poco más del objeto para poder sugerirte un punto.")}
             </p>
           )}
 
           <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">
-            {result.source === "gemini" ? "Sugerencia hecha con IA (Gemini). " : "Sugerencia hecha con reglas básicas. "}
+            {result.source === "gemini" ? tr("Sugerencia hecha con IA (Gemini).") : tr("Sugerencia hecha con reglas básicas.")}{" "}
             {result.notice}
           </p>
 
@@ -323,7 +326,7 @@ export function AssistantPanel({
             onClick={reset}
             className="w-full min-h-[46px] rounded-xl bg-white dark:bg-[#162b1a] text-[#14301a] dark:text-[#f2f7f0] border border-[#e2e8d8] dark:border-[#244029] font-extrabold text-sm"
           >
-            Hacer otra consulta
+            {tr("Hacer otra consulta")}
           </button>
         </div>
       )}

@@ -11,6 +11,7 @@ import type { WasteKey } from "./data";
 import { impactOf, parseAmount } from "./impact";
 import { templateNarrative, type Narrative, type NarrativeRequest } from "./impact-narrative";
 import type { Delivery } from "./tracking";
+import { useLang } from "./lang-context";
 
 /* ---------------------------------------------------------------------------
  * AI messages, cached on this device so each one is asked for once
@@ -93,7 +94,8 @@ const IconSpark = ({ className }: { className: string }) => (
 
 /** A message from the assistant: what this waste avoids in Santa Cruz. */
 export function ImpactBubble({ request, title, note }: { request: NarrativeRequest; title: string; note?: string }) {
-  const { narrative, loading } = useNarrative(request);
+  const { tr, lang } = useLang();
+  const { narrative, loading } = useNarrative({ ...request, lang });
   return (
     <div className="flex items-start gap-2.5 text-left" aria-live="polite">
       <span className="w-8 h-8 rounded-full bg-[#265820] text-[#d7f36f] flex items-center justify-center shrink-0" aria-hidden>
@@ -106,10 +108,10 @@ export function ImpactBubble({ request, title, note }: { request: NarrativeReque
         </p>
         <p className="text-[10px] font-semibold text-[#3d5943] dark:text-[#b8ccb9]">
           {loading
-            ? "El asistente está redactando..."
+            ? tr("El asistente está redactando...")
             : narrative.source === "gemini"
-              ? "Redactado con IA (Gemini) · cifras referenciales"
-              : "Cifras referenciales"}
+              ? tr("Redactado con IA (Gemini) · cifras referenciales")
+              : tr("Cifras referenciales")}
           {note && ` · ${note}`}
         </p>
       </div>
@@ -124,12 +126,13 @@ export function upcomingImpact(waste: WasteKey, quantity: string, hazardous: boo
 
 /** In the tracking detail: what this delivery avoided, once the waste was handed over. */
 export function DeliveryImpactBubble({ delivery }: { delivery: Delivery }) {
+  const { tr } = useLang();
   const impact = impactOf(delivery);
   if (delivery.status === "cancelled" || !impact) return null;
   return (
     <ImpactBubble
-      title="Lo que lograste con esta entrega"
-      note={delivery.demo ? "entrega de ejemplo" : undefined}
+      title={tr("Lo que lograste con esta entrega")}
+      note={delivery.demo ? tr("entrega de ejemplo") : undefined}
       request={{ waste: impact.waste, amount: impact.amount, hazardous: impact.hazardous, barrio: impact.barrio, moment: "despues" }}
     />
   );

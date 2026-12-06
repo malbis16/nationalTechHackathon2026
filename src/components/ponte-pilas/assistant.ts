@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import type { WasteKey } from "./data";
+import { translate, type Lang } from "./i18n";
 
 export const ASSISTANT_CATEGORIES = ["pilas", "electronicos", "focos", "aceite", "otro", "desconocido"] as const;
 export type AssistantCategory = (typeof ASSISTANT_CATEGORIES)[number];
@@ -77,7 +78,7 @@ Recibes una descripción y/o una foto de algo que un vecino quiere desechar. Cla
 - "otro": residuos que estos puntos no reciben (medicamentos, pintura, llantas, escombros, basura común, etc.).
 - "desconocido": si no se puede identificar.
 Marca hazardous=true si hay señales de batería hinchada, sulfatada, rota, caliente o con fugas.
-Responde en español sencillo, sin tecnicismos. Nunca indiques abrir, desarmar, perforar, cortar, quemar ni reparar baterías o aparatos.
+Responde en español sencillo, sin tecnicismos (o en inglés sencillo si se te pide responder en inglés). Nunca indiques abrir, desarmar, perforar, cortar, quemar ni reparar baterías o aparatos.
 No afirmes que algo será reciclado ni des certificaciones. Si dudas, usa confidence "baja".`;
 
 /* ---------------------------------------------------------------------------
@@ -90,21 +91,25 @@ const strip = (text: string) =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "");
 
-const HAZARD_PATTERN = /hinchad|inflad|abombad|sulfat|fuga|derram|gotea|liquido|quemad|caliente|humo|rota|roto|perforad|golpead/;
+const HAZARD_PATTERN =
+  /hinchad|inflad|abombad|sulfat|fuga|derram|gotea|liquido|quemad|caliente|humo|rota|roto|perforad|golpead|swollen|bulging|puffy|leak|corrod|burn|hot\b|smok|broken|crack|punctur|damaged/;
 
 /** Order matters: "batería de laptop" is a battery, not electronics. */
 const KEYWORDS: [AssistantCategory, RegExp][] = [
-  ["aceite", /aceite|fritura|grasa de cocina/],
-  ["pilas", /\bpila|bateria|power ?bank|acumulador|litio|\baa+\b|\b9 ?v\b/],
-  ["focos", /foco|fluorescente|bombilla|\bled\b|lampara|tubo/],
+  ["aceite", /aceite|fritura|grasa de cocina|cooking oil|frying oil|\boil\b|grease/],
+  ["pilas", /\bpila|bateria|power ?bank|acumulador|litio|\baa+\b|\b9 ?v\b|batter|lithium/],
+  ["focos", /foco|fluorescente|bombilla|\bled\b|lampara|tubo|light ?bulb|\bbulb|lamp|\btube/],
   [
     "electronicos",
-    /celular|telefono|smartphone|laptop|computador|notebook|tablet|cargador|cable|teclado|mouse|monitor|impresora|router|radio|televisor|\btv\b|parlante|audifono|consola|microondas|licuadora|plancha|electronic/,
+    /celular|telefono|smartphone|laptop|computador|notebook|tablet|cargador|cable|teclado|mouse|monitor|impresora|router|radio|televisor|\btv\b|parlante|audifono|consola|microondas|licuadora|plancha|electronic|phone|computer|charger|keyboard|printer|speaker|headphone|console|microwave|blender|\biron\b/,
   ],
-  ["otro", /medicament|remedio|pintura|solvente|llanta|neumatico|escombro|vidrio|jeringa|insecticida|veneno/],
+  [
+    "otro",
+    /medicament|remedio|pintura|solvente|llanta|neumatico|escombro|vidrio|jeringa|insecticida|veneno|medicine|medication|pills|paint|solvent|tire|tyre|rubble|glass|syringe|poison/,
+  ],
 ];
 
-const FIXED_TIPS: Record<AssistantCategory, string[]> = {
+export const FIXED_TIPS: Record<AssistantCategory, string[]> = {
   pilas: ["Guárdalas en un frasco o bolsa cerrada, lejos del calor.", "Cubre los polos con cinta adhesiva."],
   electronicos: ["Borra tus datos personales antes de entregarlo.", "Llévalo seco y sin bolsas rotas."],
   focos: ["Envuélvelos en papel periódico o cartón para que no se rompan."],
@@ -120,9 +125,10 @@ export const HAZARD_TIPS = [
   "Entrégala en mano y avisa que está dañada.",
 ];
 
-const UNSAFE_TIP = /abr[ie]|desarm|perfor|cort[ae]|quem|aplast|repar|desmont|pinch|tira(la|r) a la basura/;
+const UNSAFE_TIP =
+  /abr[ie]|desarm|perfor|cort[ae]|quem|aplast|repar|desmont|pinch|tira(la|r) a la basura|\bopen|disassembl|take (it )?apart|punctur|\bcut|burn|crush|repair|fix it|throw (it )?(away|in the trash)/;
 
-export function classifyByRules(text: string, notice?: string): AssistantResult {
+export function classifyByRules(text: string, notice?: string, lang: Lang = "es"): AssistantResult {
   const t = strip(text);
   const match = KEYWORDS.find(([, pattern]) => pattern.test(t));
   const category = match ? match[0] : "desconocido";
@@ -130,17 +136,18 @@ export function classifyByRules(text: string, notice?: string): AssistantResult 
   return applySafetyRules(
     {
       category,
-      itemName: text.trim().slice(0, 60) || "Objeto sin descripción",
+      itemName: text.trim().slice(0, 60) || translate(lang, "Objeto sin descripción"),
       hazardous,
       confidence: match ? "media" : "baja",
       explanation: match
-        ? `Por la descripción, parece ${CATEGORY_LABEL[category].toLowerCase()}.`
-        : "No reconocimos el objeto por la descripción.",
+        ? translate(lang, "Por la descripción, parece {category}.", { category: translate(lang, CATEGORY_LABEL[category]).toLowerCase() })
+        : translate(lang, "No reconocimos el objeto por la descripción."),
       tips: FIXED_TIPS[category],
       source: "reglas",
       notice,
     },
     text,
+    lang,
   );
 }
 
@@ -148,18 +155,20 @@ export function classifyByRules(text: string, notice?: string): AssistantResult 
  * The last word on safety, whoever classified: hazard words in the citizen's text mark the
  * waste as hazardous, hazardous waste gets the fixed tips, and unsafe advice is dropped.
  */
-export function applySafetyRules(result: AssistantResult, text: string): AssistantResult {
+export function applySafetyRules(result: AssistantResult, text: string, lang: Lang = "es"): AssistantResult {
   const t = strip(text);
   const hazardous =
     result.hazardous || (HAZARD_PATTERN.test(t) && (result.category === "pilas" || result.category === "electronicos"));
+  // The fixed tips are written in Spanish and translated; the model already writes in the chosen language.
+  const fixed = (tips: string[]) => tips.map((tip) => translate(lang, tip));
   const tips = hazardous
-    ? HAZARD_TIPS
+    ? fixed(HAZARD_TIPS)
     : result.tips.filter((tip) => !UNSAFE_TIP.test(strip(tip))).slice(0, 3);
-  return { ...result, hazardous, tips: tips.length ? tips : FIXED_TIPS[result.category] };
+  return { ...result, hazardous, tips: tips.length ? tips : fixed(FIXED_TIPS[result.category]) };
 }
 
-export function fromModel(output: ModelOutput, text: string): AssistantResult {
-  return applySafetyRules({ ...output, source: "gemini" }, text);
+export function fromModel(output: ModelOutput, text: string, lang: Lang = "es"): AssistantResult {
+  return applySafetyRules({ ...output, source: "gemini" }, text, lang);
 }
 
 /* ---------------------------------------------------------------------------
@@ -173,6 +182,7 @@ export const MAX_IMAGE_BASE64 = 5_600_000;
 export const assistantRequestSchema = z
   .object({
     text: z.string().trim().max(MAX_TEXT).optional().default(""),
+    lang: z.enum(["es", "en"]).optional().default("es"),
     image: z
       .object({
         mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),

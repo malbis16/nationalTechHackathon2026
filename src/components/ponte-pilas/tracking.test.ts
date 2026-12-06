@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DELIVERIES_KEY,
+  DEMO_CITIZEN,
   STATUS_FLOW,
   cancelDelivery,
   canCancel,
@@ -12,6 +13,7 @@ import {
   nextStatus,
   normalizeCode,
   progressOf,
+  restoreDemoDeliveries,
   saveDeliveries,
   simulateNextStep,
   type NewDelivery,
@@ -116,5 +118,42 @@ describe("storage", () => {
 
     storage.setItem(DELIVERIES_KEY, "{not json");
     expect(loadDeliveries(storage, now)).toEqual([]);
+  });
+});
+
+describe("demo data", () => {
+  const now = new Date("2026-12-05T15:00:00Z");
+
+  it("covers every stage of both modes, with fictitious citizens", () => {
+    const examples = demoDeliveries(now);
+    expect(new Set(examples.map((d) => d.status))).toEqual(
+      new Set(["registered", "requested", "scheduled", "received", "handed_to_manager"]),
+    );
+    expect(new Set(examples.map((d) => d.code)).size).toBe(examples.length);
+    expect(examples.every((d) => d.demo && d.citizenName === DEMO_CITIZEN.name)).toBe(true);
+    expect(examples.filter((d) => d.mode === "pickup").every((d) => d.location)).toBe(true);
+  });
+
+  it("restores the examples without touching the citizen's own deliveries", () => {
+    const own = createDelivery(
+      {
+        mode: "dropoff",
+        wasteType: "Pilas y baterías",
+        quantity: "4 pilas",
+        hazardous: false,
+        citizenName: "Ana",
+        citizenCI: "123 SC",
+        barrio: "Centro",
+        pointId: "pt-centro",
+        pointName: "Punto Verde",
+      },
+      now,
+      new Set(),
+    );
+    const restored = restoreDemoDeliveries([own], now);
+    expect(restored).toContainEqual(own);
+    expect(restored.filter((d) => d.demo)).toHaveLength(demoDeliveries(now).length);
+    // Running it twice does not duplicate the examples.
+    expect(restoreDemoDeliveries(restored, now)).toHaveLength(restored.length);
   });
 });

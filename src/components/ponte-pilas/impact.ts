@@ -4,6 +4,7 @@
  * into words. The factors are reference estimates, shown as such in the app.
  */
 import type { WasteKey } from "./data";
+import type { Lang } from "./i18n";
 import type { Delivery, DeliveryStatus } from "./tracking";
 
 /* ---------------------------------------------------------------------------
@@ -20,9 +21,6 @@ export const WASTE_HAZARD: Record<WasteKey, string> = {
   focos: "mercurio",
   aceite: "grasas que tapan el alcantarillado",
 };
-
-export const METHOD_NOTE =
-  "Cifras referenciales calculadas con factores fijos (por ejemplo, 1 litro de aceite usado puede contaminar hasta 1.000 litros de agua). No certifican el reciclaje: muestran lo que evita una entrega responsable.";
 
 /* ---------------------------------------------------------------------------
  * Deliveries → amounts
@@ -101,82 +99,57 @@ export function impactOf(delivery: Delivery): DeliveryImpact | null {
 }
 
 /* ---------------------------------------------------------------------------
- * Totals
- * ------------------------------------------------------------------------- */
-
-export type ImpactSummary = {
-  deliveries: number;
-  demoDeliveries: number;
-  oilLiters: number;
-  waterLiters: number;
-  pilas: number;
-  electronicos: number;
-  focos: number;
-  hazardousReported: number;
-  items: DeliveryImpact[];
-};
-
-export function summarize(deliveries: Delivery[]): ImpactSummary {
-  const items = deliveries
-    .map(impactOf)
-    .filter((item): item is DeliveryImpact => item !== null)
-    .sort((a, b) => b.confirmedAt.localeCompare(a.confirmedAt));
-  const sumOf = (waste: WasteKey) => items.filter((i) => i.waste === waste).reduce((s, i) => s + i.amount.value, 0);
-  return {
-    deliveries: items.length,
-    demoDeliveries: items.filter((i) => i.demo).length,
-    oilLiters: round1(sumOf("aceite")),
-    waterLiters: items.reduce((s, i) => s + i.waterLiters, 0),
-    pilas: sumOf("pilas"),
-    electronicos: sumOf("electronicos"),
-    focos: sumOf("focos"),
-    hazardousReported: items.filter((i) => i.hazardous).length,
-    items,
-  };
-}
-
-/* ---------------------------------------------------------------------------
  * Messages (the fallback when the AI is not there, and its reference)
  * ------------------------------------------------------------------------- */
 
-export function formatNumber(value: number): string {
+export function formatNumber(value: number, lang: Lang = "es"): string {
   const [int, dec] = round1(value).toString().split(".");
-  return int.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (dec ? `,${dec}` : "");
+  const [thousands, decimal] = lang === "en" ? [",", "."] : [".", ","];
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, thousands) + (dec ? `${decimal}${dec}` : "");
 }
-
-const plural = (n: number, one: string, many: string) => `${formatNumber(n)} ${n === 1 ? one : many}`;
 
 export type DeliveryFacts = Pick<DeliveryImpact, "waste" | "amount" | "hazardous" | "barrio" | "waterLiters">;
 
-export function deliveryMessage(f: DeliveryFacts): string {
+/** What each waste releases, in English (same facts as WASTE_HAZARD). */
+const WASTE_HAZARD_EN: Record<WasteKey, string> = {
+  pilas: "zinc, manganese or lithium",
+  electronicos: "lead and other heavy metals",
+  focos: "mercury",
+  aceite: "fats that clog the sewers",
+};
+
+export function deliveryMessage(f: DeliveryFacts, lang: Lang = "es"): string {
   const n = f.amount.value;
+  const num = (value: number) => formatNumber(value, lang);
+  const plural = (count: number, one: string, many: string) => `${num(count)} ${count === 1 ? one : many}`;
+  if (lang === "en") {
+    switch (f.waste) {
+      case "aceite":
+        return `Handing in ${num(n)} L of oil avoids polluting up to ${num(f.waterLiters)} liters of water and protects the sewers of ${f.barrio}.`;
+      case "pilas":
+        return (
+          `Separating ${plural(n, "battery", "batteries")} keeps metals like ${WASTE_HAZARD_EN.pilas} out of the soil and the waterways of Santa Cruz.` +
+          (f.hazardous ? " Saying the battery is damaged prevents a bigger risk." : "")
+        );
+      case "electronicos":
+        return `By handing ${plural(n, "device", "devices")} to an authorized manager, its parts can be recovered and ${WASTE_HAZARD_EN.electronicos} stay out of the environment.`;
+      case "focos":
+        return `Handing in ${plural(n, "bulb", "bulbs")} keeps its ${WASTE_HAZARD_EN.focos} from being released when it breaks in the regular trash.`;
+    }
+  }
   switch (f.waste) {
     case "aceite":
-      return `Entregar ${formatNumber(n)} L de aceite evita contaminar hasta ${formatNumber(f.waterLiters)} litros de agua y protege el alcantarillado de ${f.barrio}.`;
+      return `Entregar ${num(n)} L de aceite evita contaminar hasta ${num(f.waterLiters)} litros de agua y protege el alcantarillado de ${f.barrio}.`;
     case "pilas":
       return (
         `Separar ${plural(n, "pila o batería", "pilas o baterías")} evita que metales como ${WASTE_HAZARD.pilas} lleguen al suelo o a los cursos de agua de Santa Cruz.` +
-        (f.hazardous ? " Reportar la batería dañada a tiempo previno un riesgo mayor." : "")
+        (f.hazardous ? " Avisar que la batería está dañada previene un riesgo mayor." : "")
       );
     case "electronicos":
       return `Al entregar ${plural(n, "aparato", "aparatos")} a un gestor autorizado, sus componentes pueden recuperarse y se evita liberar ${WASTE_HAZARD.electronicos} al ambiente.`;
     case "focos":
       return `Entregar ${plural(n, "foco", "focos")} evita que su ${WASTE_HAZARD.focos} se libere al romperse en la basura común.`;
   }
-}
-
-export type SummaryFacts = Pick<ImpactSummary, "deliveries" | "oilLiters" | "waterLiters" | "pilas" | "electronicos" | "focos" | "hazardousReported">;
-
-export function summaryMessage(f: SummaryFacts): string {
-  if (f.deliveries === 0) {
-    return "Todavía no tienes entregas confirmadas. Cuando entregues tu primer residuo verás aquí lo que evita en Santa Cruz.";
-  }
-  const parts: string[] = [];
-  if (f.waterLiters > 0) parts.push(`evitaste contaminar hasta ${formatNumber(f.waterLiters)} litros de agua de los acuíferos de Santa Cruz`);
-  if (f.pilas > 0) parts.push(`sacaste ${plural(f.pilas, "pila", "pilas")} de la basura común`);
-  if (f.electronicos + f.focos > 0) parts.push(`entregaste ${plural(f.electronicos + f.focos, "aparato o foco", "aparatos y focos")} con metales tóxicos`);
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1]}` : parts[0];
-  return `Con ${plural(f.deliveries, "entrega confirmada", "entregas confirmadas")}, ${list}.`;
 }
 
 /** The numbers a message may mention: anything else in an AI text is a made-up figure. */

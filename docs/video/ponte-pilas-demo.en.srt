@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:06,600
+Ponte Pilas: special waste collection in Santa Cruz, on the web and on your phone.
+
+2
+00:00:07,000 --> 00:00:12,400
+Describe the waste and the assistant identifies it.
+
+3
+00:00:12,500 --> 00:00:17,900
+If it is hazardous, it gives safety instructions and shows the impact of delivering it properly.
+
+4
+00:00:18,000 --> 00:00:24,900
+Register the delivery at the suggested point, with a hazardous waste alert.
+
+5
+00:00:25,000 --> 00:00:29,400
+You get a code to track your delivery.
+
+6
+00:00:29,500 --> 00:00:38,900
+Map of collection points: hours, status and the one nearest to you.
+
+7
+00:00:39,000 --> 00:00:46,400
+Follow every step with your code. In the demo, a button simulates the progress.
+
+8
+00:00:46,500 --> 00:00:49,900
+Once received, the assistant tells you what you achieved in Santa Cruz.
+
+9
+00:00:50,000 --> 00:00:54,900
+The whole system works in Spanish and English.
+
+10
+00:00:55,000 --> 00:01:00,000
+Ponte Pilas · The data in this video are examples.

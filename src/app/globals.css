@@ -211,3 +211,56 @@ html.dark .card-brand {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Leaflet map (src/components/ponte-pilas/points-map.tsx) */
+.pp-map {
+  background-color: #edf3e4;
+  font-family: inherit;
+}
+html.dark .pp-map {
+  background-color: #0c1a0f;
+}
+/* Night mode: darken the OpenStreetMap tiles, keep the markers in brand colors. */
+.pp-map.is-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+/* Slightly softer tiles so the lime markers stand out. */
+.pp-map:not(.is-dark) .leaflet-tile-pane {
+  filter: saturate(0.75);
+}
+.pp-marker {
+  background: transparent;
+  border: 0;
+}
+.pp-marker-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 3px solid #14301a;
+  box-shadow: 0 4px 10px rgba(20, 48, 26, 0.3);
+  transition: width 0.2s ease, height 0.2s ease;
+}
+.pp-marker-pin.is-open {
+  background-color: #d7f36f;
+}
+.pp-marker-pin.is-closed {
+  background-color: #cbd5c0;
+  border-color: #4d5b4a;
+}
+.pp-marker-pin.is-selected {
+  border-color: #265820;
+  box-shadow: 0 0 0 6px rgba(215, 243, 111, 0.55), 0 6px 14px rgba(20, 48, 26, 0.35);
+}
+.pp-marker-dot {
+  width: 34%;
+  height: 34%;
+  border-radius: 9999px;
+  background-color: #14301a;
+}
+.pp-map .leaflet-tooltip {
+  font-weight: 700;
+  font-size: 11px;
+  color: #14301a;
+}

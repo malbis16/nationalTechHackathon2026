@@ -10,6 +10,7 @@
  * Works the same in a desktop browser and on a phone, where it installs as an app (PWA).
  */
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   APP_DATA,
@@ -41,13 +42,57 @@ import {
   type DeliveryStatus,
   type NewDelivery,
 } from "./tracking";
+import { AssistantPanel, type DeliveryPrefill } from "./assistant-panel";
+import { ZONE_KEY, badgesOf, challengesFor, guessZone, isZone, summarize, type Zone } from "./impact";
+import { DeliveryImpactNote, IconSprout, ImpactHomeCard, ImpactView } from "./impact-view";
+import { directionsUrl, distanceKm, formatDistance, isNearSantaCruz, mapPinUrl, sortByDistance, type LatLng } from "./geo";
+
+/* Leaflet needs the browser: the maps load on the client only. */
+const MapLoading = () => (
+  <div className="h-full w-full flex items-center justify-center bg-[#edf3e4] dark:bg-[#0c1a0f] text-xs font-bold text-[#3d5943] dark:text-[#b8ccb9]">
+    Cargando mapa...
+  </div>
+);
+const PointsMap = dynamic(() => import("./points-map"), { ssr: false, loading: MapLoading });
+const LocationPickerMap = dynamic(() => import("./points-map").then((m) => m.LocationPickerMap), {
+  ssr: false,
+  loading: MapLoading,
+});
+
+/** Asks the browser for the current position (the user decides in the permission prompt). */
+function requestPosition(): Promise<LatLng> {
+  return new Promise((resolve, reject) => {
+    if (!("geolocation" in navigator)) return reject(new Error("unsupported"));
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (err) => reject(err),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  });
+}
+
+function DirectionsLink({ to, className = "" }: { to: LatLng; className?: string }) {
+  return (
+    <a
+      href={directionsUrl(to)}
+      target="_blank"
+      rel="noreferrer"
+      className={`inline-flex items-center gap-1 text-xs font-extrabold text-[#265820] dark:text-[#b6de44] underline underline-offset-2 ${className}`}
+    >
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="3 11 22 2 13 21 11 13 3 11" />
+      </svg>
+      Cómo llegar
+    </a>
+  );
+}
 
 /* =====================================================================
    STATE AND LOCALSTORAGE PERSISTENCE (same key and shape as the reference)
 ====================================================================== */
 const STORAGE_KEY = "ponte_pilas_scz_v1";
 
-type View = "home" | "map" | "deliveries" | "settings";
+type View = "home" | "map" | "deliveries" | "impact" | "settings";
 type User = { name: string; ci: string; avatarType: "preset" | "custom"; avatarValue: string };
 
 const DEFAULT_USER: User = { name: "", ci: "", avatarType: "preset", avatarValue: "av-pila" };
@@ -151,6 +196,7 @@ const DESKTOP_NAV: { view: View; label: string }[] = [
   { view: "home", label: "Inicio" },
   { view: "map", label: "Puntos" },
   { view: "deliveries", label: "Mis entregas" },
+  { view: "impact", label: "Mi impacto" },
   { view: "settings", label: "Configuración" },
 ];
 const drawerItemClass = (active: boolean) =>
@@ -328,10 +374,40 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
     return true;
   };
 
+  /* ---- impact: zone of the neighborhood challenges ---- */
+  const [zone, setZoneState] = useState<Zone>("Equipetrol");
+  /** Today, set once in the browser (the monthly challenges depend on it). */
+  const [today, setToday] = useState<Date | null>(null);
+  const setZone = (next: Zone) => {
+    setZoneState(next);
+    try {
+      localStorage.setItem(ZONE_KEY, next);
+    } catch (err) {
+      console.warn("No se pudo guardar en localStorage:", err);
+    }
+  };
+
+  /** Points earned and badges unlocked when a delivery is confirmed. */
+  const announceImpact = (before: Delivery[], after: Delivery[]) => {
+    const now = new Date();
+    const earnedIds = (list: Delivery[]) => {
+      const summary = summarize(list);
+      return { points: summary.points, badges: badgesOf(summary, challengesFor(zone, summary.items, now)).filter((b) => b.earned) };
+    };
+    const a = earnedIds(before);
+    const b = earnedIds(after);
+    if (b.points > a.points) showToast(`¡+${b.points - a.points} puntos! Mira tu impacto en "Mi impacto"`);
+    for (const badge of b.badges) {
+      if (!a.badges.some((x) => x.id === badge.id)) showToast(`Insignia desbloqueada: ${badge.name}`);
+    }
+  };
+
   const simulateStep = (delivery: Delivery) => {
     const updated = simulateNextStep(delivery, new Date());
-    replaceDelivery(updated);
+    const next = deliveries.map((d) => (d.code === updated.code ? updated : d));
+    updateDeliveries(next);
     showToast(`Demo: ${delivery.code} pasó a "${STATUS_LABEL[updated.status]}"`);
+    announceImpact(deliveries, next);
   };
   const cancelTracked = (delivery: Delivery) => {
     replaceDelivery(cancelDelivery(delivery, new Date()));
@@ -364,6 +440,9 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
     setCfgCI(saved.user.ci);
     const loaded = loadDeliveries(localStorage, new Date());
     setDeliveries(loaded);
+    const savedZone = localStorage.getItem(ZONE_KEY);
+    setZoneState(isZone(savedZone) ? savedZone : guessZone(loaded));
+    setToday(new Date());
     if (initialTrackingCode) {
       const code = normalizeCode(initialTrackingCode);
       if (loaded.some((d) => d.code === code)) setSelectedCode(code);
@@ -428,8 +507,32 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
   };
 
   /* ---- map ---- */
-  const filteredPoints =
-    wasteFilter === "all" ? APP_DATA.points : APP_DATA.points.filter((p) => p.wastes.includes(wasteFilter));
+  const [userLocation, setUserLocation] = useState<LatLng | null>(null);
+  const [locating, setLocating] = useState(false);
+  /** "Cerca de mí": sorts the points by distance and selects the nearest one. */
+  const locateMe = async () => {
+    setLocating(true);
+    try {
+      const at = await requestPosition();
+      setUserLocation(at);
+      if (!isNearSantaCruz(at)) {
+        showToast("Tu ubicación parece estar fuera de Santa Cruz: las distancias serán grandes");
+      } else {
+        const nearest = sortByDistance(filteredPoints, at)[0];
+        if (nearest) setSelectedPointId(nearest.id);
+        showToast("Puntos ordenados por cercanía");
+      }
+    } catch {
+      showToast("No pudimos obtener tu ubicación. Revisa el permiso del navegador.");
+    } finally {
+      setLocating(false);
+    }
+  };
+  const distanceTo = (pt: { location: LatLng }) => (userLocation ? formatDistance(distanceKm(userLocation, pt.location)) : null);
+  const filteredPoints = sortByDistance(
+    wasteFilter === "all" ? APP_DATA.points : APP_DATA.points.filter((p) => p.wastes.includes(wasteFilter)),
+    userLocation,
+  );
   const setWasteFilter = (key: "all" | WasteKey) => {
     setWasteFilterState(key);
     const filtered = key === "all" ? APP_DATA.points : APP_DATA.points.filter((p) => p.wastes.includes(key));
@@ -465,20 +568,33 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
   const [deliveryMode, setDeliveryMode] = useState<"dropoff" | "pickup">("dropoff");
   const [sheetKey, setSheetKey] = useState(0);
   const [sheetSuccess, setSheetSuccess] = useState<SheetSuccess | null>(null);
+  /** Waste type and hazard flag suggested by the assistant, if the sheet comes from it. */
+  const [sheetPrefill, setSheetPrefill] = useState<Omit<DeliveryPrefill, "pointId"> | null>(null);
 
-  const openPointSheet = (pointId: string | null) => {
+  const openPointSheet = (pointId: string | null, prefill?: Omit<DeliveryPrefill, "pointId">) => {
     setSheetPointId(pointId || selectedPointId || APP_DATA.points[0].id);
     setDeliveryMode("dropoff");
     setSheetSuccess(null);
+    setSheetPrefill(prefill ?? null);
     setSheetKey((k) => k + 1);
     sheet.open();
   };
 
+  /* ---- assistant ---- */
+  const assistant = usePanel(240);
+  const [assistantKey, setAssistantKey] = useState(0);
+  const openAssistant = () => {
+    drawer.close();
+    setAssistantKey((k) => k + 1);
+    assistant.open();
+  };
+
   /* ---- Escape closes the open panel (keyboard users on desktop) ---- */
-  const anyPanelOpen = sheet.mounted || modal.mounted || drawer.mounted;
+  const anyPanelOpen = sheet.mounted || modal.mounted || drawer.mounted || assistant.mounted;
   const { close: closeSheet } = sheet;
   const { close: closeModal } = modal;
   const { close: closeDrawer } = drawer;
+  const { close: closeAssistant } = assistant;
   useEffect(() => {
     if (!anyPanelOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -486,10 +602,11 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
       closeSheet();
       closeModal();
       closeDrawer();
+      closeAssistant();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [anyPanelOpen, closeSheet, closeModal, closeDrawer]);
+  }, [anyPanelOpen, closeSheet, closeModal, closeDrawer, closeAssistant]);
 
   const copyTrackingCode = async (code: string) => {
     try {
@@ -618,6 +735,23 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                   <span>Entregar residuo</span>
                 </button>
               </div>
+
+              <div className="rounded-2xl bg-[#265820] dark:bg-[#1a331f] text-white p-4 md:p-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex-1">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#d7f36f]">Asistente con IA</p>
+                  <h2 className="text-base md:text-lg font-extrabold leading-snug">¿No sabes qué es o dónde llevarlo?</h2>
+                  <p className="text-xs text-white/80">Descríbelo o sácale una foto y te decimos el punto más adecuado.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={openAssistant}
+                  className="min-h-[46px] px-4 rounded-xl bg-[#d7f36f] text-[#14301a] font-extrabold text-sm shrink-0 hover:opacity-95"
+                >
+                  Preguntar al asistente
+                </button>
+              </div>
+
+              {today && <ImpactHomeCard deliveries={deliveries} zone={zone} now={today} onOpen={() => navigateTo("impact")} />}
 
               <TrackingSearch onTrack={trackCode} onOpenList={() => navigateTo("deliveries")} />
 
@@ -748,6 +882,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                               <polyline points="12 6 12 12 16 14" />
                             </svg>
                             <span>Horario hoy: {pt.hours}</span>
+                            <DirectionsLink to={pt.location} className="ml-auto" />
                           </div>
 
                           <div className="flex flex-wrap gap-1.5">
@@ -785,11 +920,30 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
             <section id="view-map" className="view-section flex-1 flex flex-col">
               <div className="bg-[#fafbf7] dark:bg-[#0f1f12] border-b border-[#e2e8d8] dark:border-[#244029]">
               <div className="mx-auto w-full max-w-6xl px-4 md:px-6 lg:px-8 pt-3 md:pt-6 pb-2.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
                     <h1 className="text-lg md:text-2xl font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Puntos Ponte Pilas</h1>
-                    <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Toca un marcador en los anillos de Santa Cruz</p>
+                    <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Toca un marcador para ver el punto y cómo llegar</p>
                   </div>
+                  <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={locateMe}
+                    disabled={locating}
+                    aria-pressed={userLocation !== null}
+                    className={`min-h-[44px] px-3 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors disabled:opacity-60 ${
+                      userLocation
+                        ? "bg-[#d7f36f] text-[#14301a]"
+                        : "bg-white dark:bg-[#162b1a] text-[#14301a] dark:text-[#f2f7f0] border border-[#e2e8d8] dark:border-[#244029] hover:bg-[#e4f1c5]/60"
+                    }`}
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                      <circle cx="12" cy="12" r="7" />
+                    </svg>
+                    {locating ? "Buscando..." : "Cerca de mí"}
+                  </button>
                   <div className="lg:hidden inline-flex rounded-xl p-1 bg-[#e4f1c5]/70 dark:bg-[#162b1a] border border-[#e2e8d8] dark:border-[#244029]">
                     <button type="button" id="btn-mode-map" onClick={() => setMapViewMode("map")} className={modeBtnClass(mapViewMode === "map")}>
                       Mapa
@@ -797,6 +951,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                     <button type="button" id="btn-mode-list" onClick={() => setMapViewMode("list")} className={modeBtnClass(mapViewMode === "list")}>
                       Lista
                     </button>
+                  </div>
                   </div>
                 </div>
 
@@ -823,11 +978,17 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
               <div className="flex-1 flex flex-col lg:flex-row lg:items-start lg:gap-6 mx-auto w-full max-w-6xl lg:px-8 lg:py-6">
                 <div
                   id="map-canvas-wrapper"
-                  className={`${mapViewMode === "map" ? "block" : "hidden"} lg:block relative flex-1 min-h-[470px] lg:min-h-0 lg:h-[calc(100dvh-230px)] lg:max-h-[680px] lg:rounded-2xl lg:border lg:border-[#e2e8d8] dark:lg:border-[#244029] bg-[#edf3e4] dark:bg-[#0c1a0f] overflow-hidden select-none`}
+                  className={`${mapViewMode === "map" ? "block" : "hidden"} lg:block relative isolate lg:flex-1 h-[calc(100dvh-250px)] min-h-[440px] lg:min-h-0 lg:h-[calc(100dvh-230px)] lg:max-h-[680px] lg:rounded-2xl lg:border lg:border-[#e2e8d8] dark:lg:border-[#244029] bg-[#edf3e4] dark:bg-[#0c1a0f] overflow-hidden select-none`}
                 >
-                  <SczMap points={filteredPoints} selectedPointId={mapPoint?.id ?? ""} onSelect={selectPointFromMap} />
+                  <PointsMap
+                    points={filteredPoints}
+                    selectedPointId={mapPoint?.id ?? ""}
+                    onSelect={selectPointFromMap}
+                    userLocation={userLocation}
+                    dark={darkMode}
+                  />
 
-                  <div className="absolute top-3 left-3 bg-white/90 dark:bg-[#162b1a]/90 backdrop-blur-sm border border-[#e2e8d8] dark:border-[#244029] rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-3 text-[11px] font-semibold">
+                  <div className="absolute z-[500] top-3 right-3 bg-white/90 dark:bg-[#162b1a]/90 backdrop-blur-sm border border-[#e2e8d8] dark:border-[#244029] rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-3 text-[11px] font-semibold">
                     <span className="flex items-center gap-1.5 text-[#14301a] dark:text-[#f2f7f0]">
                       <span className="w-2.5 h-2.5 rounded-full bg-[#87b92a] inline-block"></span> Abierto
                     </span>
@@ -836,7 +997,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                     </span>
                   </div>
 
-                  <div id="map-selected-card" className="lg:hidden absolute bottom-3 left-3 right-3 md:right-auto md:w-[360px] card-brand p-4 shadow-xl transition-all duration-300">
+                  <div id="map-selected-card" className="lg:hidden absolute z-[500] bottom-6 left-3 right-3 md:right-auto md:w-[360px] card-brand p-4 shadow-xl transition-all duration-300">
                     {!mapPoint ? (
                       <p className="text-xs font-bold text-center text-[#3d5943]">No hay puntos con ese filtro.</p>
                     ) : (
@@ -854,8 +1015,12 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                               </span>
                             </div>
                             <h2 className="text-sm font-extrabold text-[#14301a] dark:text-[#f2f7f0] mt-0.5">{mapPoint.name}</h2>
-                            <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">Horario: {mapPoint.hours}</p>
+                            <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">
+                              Horario: {mapPoint.hours}
+                              {distanceTo(mapPoint) && <> · a {distanceTo(mapPoint)}</>}
+                            </p>
                           </div>
+                          <DirectionsLink to={mapPoint.location} className="shrink-0 min-h-[32px]" />
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           <WasteChips keys={mapPoint.wastes} />
@@ -904,6 +1069,9 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                             <span className="text-[11px] font-extrabold uppercase text-[#265820] dark:text-[#87b92a]">{pt.barrio}</span>
                             <h3 className="text-base font-extrabold text-[#14301a] dark:text-[#f2f7f0]">{pt.name}</h3>
                             <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9] mt-0.5">{pt.address}</p>
+                            {distanceTo(pt) && (
+                              <p className="text-xs font-bold text-[#265820] dark:text-[#b6de44] mt-0.5">A {distanceTo(pt)} en línea recta</p>
+                            )}
                           </button>
                           <span
                             className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${
@@ -916,13 +1084,16 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                         <div className="flex flex-wrap gap-1.5">
                           <WasteChips keys={pt.wastes} />
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => openPointSheet(pt.id)}
-                          className="w-full min-h-[46px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-xs"
-                        >
-                          Ir al punto / Más info
-                        </button>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => openPointSheet(pt.id)}
+                            className="flex-1 min-h-[46px] rounded-xl bg-[#265820] dark:bg-[#87b92a] text-white dark:text-[#0f1f12] font-extrabold text-xs"
+                          >
+                            Registrar entrega
+                          </button>
+                          <DirectionsLink to={pt.location} className="min-h-[46px] px-1" />
+                        </div>
                       </div>
                     );
                   })}
@@ -950,6 +1121,22 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
               onShare={shareTracking}
               onRemoveExamples={removeExamples}
               onNew={() => openPointSheet(null)}
+            />
+          )}
+
+          {/* 3C. IMPACT */}
+          {currentView === "impact" && today && (
+            <ImpactView
+              deliveries={deliveries}
+              zone={zone}
+              now={today}
+              onZoneChange={setZone}
+              onOpenDelivery={(code) => {
+                setSelectedCode(code);
+                navigateTo("deliveries");
+              }}
+              onNewDelivery={() => openPointSheet(null)}
+              onRemoveExamples={removeExamples}
             />
           )}
 
@@ -1104,7 +1291,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
         {/* BOTTOM TAB BAR */}
         <nav
           aria-label="Navegación rápida"
-          className="md:hidden sticky bottom-0 z-20 bg-[#ffffff]/95 dark:bg-[#162b1a]/95 backdrop-blur-md border-t border-[#e2e8d8] dark:border-[#244029] px-3 py-1.5 grid grid-cols-4 gap-1"
+          className="md:hidden sticky bottom-0 z-20 bg-[#ffffff]/95 dark:bg-[#162b1a]/95 backdrop-blur-md border-t border-[#e2e8d8] dark:border-[#244029] px-2 py-1.5 grid grid-cols-5 gap-0.5"
         >
           <button type="button" onClick={() => navigateTo("home")} className={navBtnClass(currentView === "home")}>
             <IconHome className="w-5 h-5" />
@@ -1122,6 +1309,10 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
             <IconTrack className="w-5 h-5" />
             <span>Entregas</span>
           </button>
+          <button type="button" onClick={() => navigateTo("impact")} className={navBtnClass(currentView === "impact")}>
+            <IconSprout className="w-5 h-5" />
+            <span>Impacto</span>
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -1131,7 +1322,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
             className={navBtnClass(currentView === "settings")}
           >
             <IconGear className="w-5 h-5" />
-            <span>Configuración</span>
+            <span>Ajustes</span>
           </button>
         </nav>
 
@@ -1188,6 +1379,17 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                     <IconTrack className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
                     <span>Mis entregas</span>
                   </button>
+                  <button type="button" onClick={() => goFromDrawer("impact")} className={drawerItemClass(currentView === "impact")}>
+                    <IconSprout className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
+                    <span>Mi impacto y retos</span>
+                  </button>
+                  <button type="button" onClick={openAssistant} className={drawerItemClass(false)}>
+                    <svg className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" />
+                      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+                    </svg>
+                    <span>Asistente: ¿dónde lo llevo?</span>
+                  </button>
                   <button type="button" onClick={() => goFromDrawer("settings")} className={drawerItemClass(currentView === "settings")}>
                     <IconGear className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
                     <span>Configuración</span>
@@ -1241,11 +1443,13 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                 ) : (
                   <DeliveryForm
                     key={sheetKey}
+                    prefill={sheetPrefill}
                     pointId={sheetPointId}
                     onPointChange={setSheetPointId}
                     mode={deliveryMode}
                     onModeChange={setDeliveryMode}
                     user={user}
+                    dark={darkMode}
                     showToast={showToast}
                     onConfirm={(input, modeSummary) => {
                       // Save name and CI when they were empty in settings.
@@ -1297,6 +1501,31 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
           </div>
         )}
 
+        {/* ASSISTANT */}
+        {assistant.mounted && (
+          <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Asistente">
+            <div onClick={assistant.close} className={`fixed inset-0 bg-black/55 transition-opacity ${assistant.shown ? "" : "opacity-0"}`}></div>
+            <div className="fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
+              <div
+                className={`pointer-events-auto w-full max-w-[480px] md:max-w-xl max-h-[92dvh] bg-[#fafbf7] dark:bg-[#0f1f12] rounded-t-3xl sm:rounded-3xl border border-[#e2e8d8] dark:border-[#244029] shadow-2xl overflow-y-auto p-5 transform transition-all duration-250 ${
+                  assistant.shown ? "" : "translate-y-6 opacity-0"
+                }`}
+              >
+                <AssistantPanel
+                  key={assistantKey}
+                  userLocation={userLocation}
+                  showToast={showToast}
+                  onClose={assistant.close}
+                  onRegister={({ pointId, ...prefill }) => {
+                    assistant.close();
+                    openPointSheet(pointId, prefill);
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* TOASTS */}
         <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] pointer-events-none flex flex-col items-center gap-2" role="status" aria-live="polite">
           {toasts.map((toast) => (
@@ -1316,115 +1545,6 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
 }
 
 /* =====================================================================
-   MAP OF SANTA CRUZ DE LA SIERRA (rings, avenues, Piraí river)
-====================================================================== */
-function SczMap({
-  points,
-  selectedPointId,
-  onSelect,
-}: {
-  points: typeof APP_DATA.points;
-  selectedPointId: string;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <svg id="scz-map-svg" viewBox="0 0 440 500" className="w-full h-full object-cover" aria-label="Mapa de anillos y puntos de acopio de Santa Cruz de la Sierra">
-      <defs>
-        <radialGradient id="cityGlow" cx="50%" cy="46%" r="52%">
-          <stop offset="0%" stopColor="#f5fdcd" stopOpacity="0.75" />
-          <stop offset="65%" stopColor="#e4f1c5" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#d8e6c8" stopOpacity="0.1" />
-        </radialGradient>
-      </defs>
-
-      <rect width="440" height="500" className="fill-[#eef4e6] dark:fill-[#0c1a0f]" />
-      <circle cx="215" cy="235" r="220" fill="url(#cityGlow)" className="dark:opacity-20" />
-
-      <path d="M 65 0 Q 42 135 55 245 T 32 500" fill="none" stroke="#9ecae1" strokeWidth="18" strokeLinecap="round" opacity="0.55" />
-      <path d="M 65 0 Q 42 135 55 245 T 32 500" fill="none" stroke="#7fb8d8" strokeWidth="4" strokeDasharray="10 8" opacity="0.7" />
-      <text x="24" y="135" transform="rotate(-84 24 135)" className="fill-[#477996] dark:fill-[#7ab0cf] text-[9px] font-bold tracking-widest uppercase">
-        Río Piraí
-      </text>
-
-      <circle cx="242" cy="245" r="14" className="fill-[#cde6a8] dark:fill-[#1d3b22]" />
-      <circle cx="155" cy="180" r="12" className="fill-[#cde6a8] dark:fill-[#1d3b22]" />
-      <ellipse cx="385" cy="195" rx="22" ry="15" className="fill-[#cde6a8] dark:fill-[#1d3b22]" />
-
-      <g className="stroke-[#ffffff] dark:stroke-[#1e3823]" strokeWidth="3.2" strokeLinecap="round">
-        <line x1="215" y1="235" x2="215" y2="10" />
-        <line x1="215" y1="235" x2="105" y2="55" />
-        <line x1="215" y1="235" x2="430" y2="195" />
-        <line x1="215" y1="235" x2="415" y2="330" />
-        <line x1="215" y1="235" x2="78" y2="415" />
-        <line x1="215" y1="235" x2="310" y2="485" />
-      </g>
-
-      <circle cx="215" cy="235" r="158" fill="none" className="stroke-[#ffffff] dark:stroke-[#26472c]" strokeWidth="5" />
-      <circle cx="215" cy="235" r="158" fill="none" className="stroke-[#b6de44]/60 dark:stroke-[#87b92a]/40" strokeWidth="1.2" strokeDasharray="6 4" />
-      <circle cx="215" cy="235" r="116" fill="none" className="stroke-[#ffffff] dark:stroke-[#26472c]" strokeWidth="4.2" />
-      <circle cx="215" cy="235" r="76" fill="none" className="stroke-[#ffffff] dark:stroke-[#26472c]" strokeWidth="4.5" />
-      <circle cx="215" cy="235" r="40" fill="none" className="stroke-[#ffffff] dark:stroke-[#2d5434]" strokeWidth="4.5" />
-
-      <g className="fill-[#56735c] dark:fill-[#8fb094] text-[8.5px] font-bold">
-        <text x="215" y="191" textAnchor="middle">1er Anillo</text>
-        <text x="215" y="154" textAnchor="middle">2do Anillo</text>
-        <text x="215" y="114" textAnchor="middle">3er Anillo</text>
-        <text x="215" y="72" textAnchor="middle">4to Anillo</text>
-      </g>
-
-      <g className="fill-[#3d5943] dark:fill-[#a4bfa8] text-[9.5px] font-extrabold tracking-tight uppercase opacity-80">
-        <text x="215" y="238" textAnchor="middle">Centro</text>
-        <text x="128" y="118" textAnchor="middle">Equipetrol</text>
-        <text x="368" y="168" textAnchor="middle">Pampa de la Isla</text>
-        <text x="366" y="305" textAnchor="middle">Villa 1ro de Mayo</text>
-        <text x="302" y="445" textAnchor="middle">Plan 3000</text>
-      </g>
-
-      <g id="map-markers-layer">
-        {points.map((pt) => {
-          const isSelected = pt.id === selectedPointId;
-          const isOpen = pt.status === "open";
-          const fillMain = isSelected ? "#265820" : isOpen ? "#87b92a" : "#78857a";
-          const fillInner = isSelected ? "#d7f36f" : "#ffffff";
-          const scale = isSelected ? 1.22 : 1;
-          return (
-            <g
-              key={pt.id}
-              transform={`translate(${pt.coords.x}, ${pt.coords.y})`}
-              onClick={() => onSelect(pt.id)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") onSelect(pt.id);
-              }}
-              className="cursor-pointer"
-              role="button"
-              tabIndex={0}
-              aria-label={`Seleccionar ${pt.name}`}
-            >
-              {isSelected && <circle cx="0" cy="-14" r="22" fill="#87b92a" className="marker-pulse" />}
-              <g transform={`scale(${scale})`}>
-                <ellipse cx="0" cy="3" rx="9" ry="3.5" fill="rgba(20,48,26,0.25)" />
-                <path
-                  d="M0 -34C-10.5 -34 -19 -25.5 -19 -15C-19 -4 0 2 0 2C0 2 19 -4 19 -15C19 -25.5 10.5 -34 0 -34Z"
-                  fill={fillMain}
-                  stroke="#14301a"
-                  strokeWidth="2.4"
-                />
-                <circle cx="0" cy="-16" r="7.5" fill={fillInner} />
-                <rect x="-3.5" y="-19" width="7" height="6" rx="1.5" fill="#14301a" />
-              </g>
-              <rect x="-38" y="6" width="76" height="16" rx="8" fill={isSelected ? "#14301a" : "#ffffff"} stroke="#14301a" strokeWidth="1" />
-              <text x="0" y="17" textAnchor="middle" fill={isSelected ? "#d7f36f" : "#14301a"} fontSize="8.5" fontWeight="800">
-                {pt.barrio}
-              </text>
-            </g>
-          );
-        })}
-      </g>
-    </svg>
-  );
-}
-
-/* =====================================================================
    DELIVERY FORM (bottom sheet): "Lo llevo yo" / "Que vengan a recoger",
    hazardous waste stamp, name and CI from settings, tracking code.
 ====================================================================== */
@@ -1434,9 +1554,13 @@ function DeliveryForm({
   mode,
   onModeChange,
   user,
+  dark,
+  prefill,
   showToast,
   onConfirm,
 }: {
+  dark: boolean;
+  prefill: { wasteType: string; hazardous: boolean } | null;
   pointId: string;
   onPointChange: (id: string) => void;
   mode: "dropoff" | "pickup";
@@ -1447,16 +1571,31 @@ function DeliveryForm({
 }) {
   const pt = APP_DATA.points.find((p) => p.id === pointId) || APP_DATA.points[0];
   const [tomorrow] = useState(() => new Date(Date.now() + 86400000).toISOString().split("T")[0]);
-  const [wasteType, setWasteType] = useState("Pilas y baterías");
+  const [wasteType, setWasteType] = useState(prefill?.wasteType ?? "Pilas y baterías");
   const [quantity, setQuantity] = useState("");
-  const [hazardous, setHazardous] = useState(false);
+  const [hazardous, setHazardous] = useState(prefill?.hazardous ?? false);
   const [address, setAddress] = useState("");
   const [barrio, setBarrio] = useState("Equipetrol");
   const [date, setDate] = useState(tomorrow);
   const [slot, setSlot] = useState("Mañana (08:30 - 12:00)");
   const [citizenName, setCitizenName] = useState(user.name);
   const [citizenCI, setCitizenCI] = useState(user.ci);
+  const [pickupLocation, setPickupLocation] = useState<LatLng | null>(null);
+  const [locatingPickup, setLocatingPickup] = useState(false);
   const addressRef = useRef<HTMLInputElement>(null);
+
+  const useMyLocation = async () => {
+    setLocatingPickup(true);
+    try {
+      const at = await requestPosition();
+      setPickupLocation(at);
+      if (!isNearSantaCruz(at)) showToast("Esa ubicación parece estar fuera de Santa Cruz: ajusta el punto en el mapa");
+    } catch {
+      showToast("No pudimos obtener tu ubicación: marca el punto tocando el mapa");
+    } finally {
+      setLocatingPickup(false);
+    }
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -1490,7 +1629,7 @@ function DeliveryForm({
     onConfirm(
       mode === "dropoff"
         ? { ...common, mode, pointId: pt.id, pointName: pt.name, barrio: pt.barrio }
-        : { ...common, mode, barrio, address: address.trim(), date, slot },
+        : { ...common, mode, barrio, address: address.trim(), date, slot, location: pickupLocation ?? undefined },
       modeSummary,
     );
   };
@@ -1538,6 +1677,7 @@ function DeliveryForm({
             <p className="text-[11px] font-semibold text-[#265820] dark:text-[#87b92a] mt-1">
               Horario: {pt.hours} • Ref: {pt.reference}
             </p>
+            <DirectionsLink to={pt.location} className="mt-1.5" />
           </div>
         </div>
       )}
@@ -1631,6 +1771,27 @@ function DeliveryForm({
                 placeholder="Ej. Calle Las Begonias #45, portón verde"
                 className={`${inputBase} bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029] text-xs font-medium text-[#14301a] dark:text-[#f2f7f0]`}
               />
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">Ubicación en el mapa (opcional)</span>
+                <button
+                  type="button"
+                  onClick={useMyLocation}
+                  disabled={locatingPickup}
+                  className="min-h-[36px] px-3 rounded-lg bg-[#e4f1c5] dark:bg-[#244029] text-[#14301a] dark:text-[#d7f36f] text-[11px] font-bold disabled:opacity-60"
+                >
+                  {locatingPickup ? "Buscando..." : "Usar mi ubicación"}
+                </button>
+              </div>
+              <div className="relative isolate h-48 rounded-xl overflow-hidden border border-[#e2e8d8] dark:border-[#244029]">
+                <LocationPickerMap value={pickupLocation} onChange={setPickupLocation} dark={dark} />
+              </div>
+              <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">
+                {pickupLocation
+                  ? "Listo: el recolector verá este punto. Puedes arrastrar el marcador para ajustarlo."
+                  : "Toca el mapa para marcar tu casa: ayuda al recolector a encontrarte."}
+              </p>
             </div>
             <div className="space-y-1">
               <label htmlFor="req-barrio" className="block text-xs font-bold text-[#14301a] dark:text-[#f2f7f0]">
@@ -2169,16 +2330,42 @@ function DeliveryDetail({
         )}
       </ol>
 
+      <DeliveryImpactNote delivery={d} />
+
       {/* Details */}
       <dl className="grid gap-x-4 gap-y-2 text-xs sm:grid-cols-2 p-4 rounded-2xl bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029]">
         <Detail label="Residuo" value={`${d.wasteType} (${d.quantity})`} />
         <Detail label="Modalidad" value={d.mode === "dropoff" ? "Lo llevo yo" : "Recojo a domicilio"} />
         {d.mode === "dropoff" ? (
-          <Detail label="Punto de acopio" value={`${d.pointName ?? "—"} (${d.barrio})`} />
+          <div>
+            <dt className="font-bold text-[#3d5943] dark:text-[#b8ccb9]">Punto de acopio</dt>
+            <dd className="font-semibold text-[#14301a] dark:text-[#f2f7f0]">
+              {d.pointName ?? "—"} ({d.barrio})
+            </dd>
+            {(() => {
+              const point = APP_DATA.points.find((p) => p.id === d.pointId);
+              return point && !isClosed(d) ? <DirectionsLink to={point.location} className="mt-0.5" /> : null;
+            })()}
+          </div>
         ) : (
           <>
             <Detail label="Dirección" value={`${d.address ?? "—"} (${d.barrio})`} />
             <Detail label="Fecha y franja" value={d.date ? `${formatDay(d.date)} · ${d.slot ?? ""}` : "—"} />
+            {d.location && (
+              <div>
+                <dt className="font-bold text-[#3d5943] dark:text-[#b8ccb9]">Ubicación</dt>
+                <dd>
+                  <a
+                    href={mapPinUrl(d.location)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-extrabold text-[#265820] dark:text-[#b6de44] underline underline-offset-2"
+                  >
+                    Ver en el mapa
+                  </a>
+                </dd>
+              </div>
+            )}
           </>
         )}
         <Detail label="Ciudadano" value={`${d.citizenName} (CI: ${d.citizenCI})`} />

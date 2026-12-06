@@ -66,6 +66,8 @@ export type Delivery = {
   address?: string;
   date?: string;
   slot?: string;
+  /** Pin placed by the citizen for the pickup. */
+  location?: { lat: number; lng: number };
   createdAt: string;
   status: DeliveryStatus;
   history: TrackingEvent[];

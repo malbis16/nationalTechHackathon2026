@@ -41,6 +41,8 @@ export const EN: Record<string, string> = {
   "Cuéntanos un poco más del objeto para poder sugerirte un punto.": "Tell us a bit more about the item so we can suggest a point.",
   "Sugerencia hecha con IA (Gemini).": "Suggestion made with AI (Gemini).",
   "Sugerencia hecha con reglas básicas.": "Suggestion made with basic rules.",
+  "Sin conexión, las fotos no se pueden analizar: escribe qué es el objeto.": "No connection, photos can't be analyzed: write what the item is.",
+  "Sin conexión: te mostramos una sugerencia básica hecha en tu teléfono.": "No connection: here is a basic suggestion made on your phone.",
   "Hacer otra consulta": "Ask something else",
   "Batería de celular hinchada": "Swollen phone battery",
   "2 litros de aceite usado": "2 liters of used oil",

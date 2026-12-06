@@ -128,6 +128,11 @@ export const HAZARD_TIPS = [
 const UNSAFE_TIP =
   /abr[ie]|desarm|perfor|cort[ae]|quem|aplast|repar|desmont|pinch|tira(la|r) a la basura|\bopen|disassembl|take (it )?apart|punctur|\bcut|burn|crush|repair|fix it|throw (it )?(away|in the trash)/;
 
+/** True when a tip suggests something dangerous (opening, puncturing, burning...). */
+export function isUnsafeTip(tip: string): boolean {
+  return UNSAFE_TIP.test(strip(tip));
+}
+
 export function classifyByRules(text: string, notice?: string, lang: Lang = "es"): AssistantResult {
   const t = strip(text);
   const match = KEYWORDS.find(([, pattern]) => pattern.test(t));
@@ -163,7 +168,7 @@ export function applySafetyRules(result: AssistantResult, text: string, lang: La
   const fixed = (tips: string[]) => tips.map((tip) => translate(lang, tip));
   const tips = hazardous
     ? fixed(HAZARD_TIPS)
-    : result.tips.filter((tip) => !UNSAFE_TIP.test(strip(tip))).slice(0, 3);
+    : result.tips.filter((tip) => !isUnsafeTip(tip)).slice(0, 3);
   return { ...result, hazardous, tips: tips.length ? tips : fixed(FIXED_TIPS[result.category]) };
 }
 

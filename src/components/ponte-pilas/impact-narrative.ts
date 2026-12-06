@@ -1,72 +1,39 @@
 /**
- * Impact narrative: the AI turns the fixed impact figures into a short local message.
- * It can only reword: a text with numbers that are not in the facts, or that promises
- * recycling, is discarded and the template answers instead.
+ * Impact messages: the AI turns the fixed impact figures of one item into a short local
+ * message, shown where the citizen is (assistant, registration, tracking). It can only
+ * reword: a text with numbers that are not in the facts, or that promises recycling, is
+ * discarded and the template answers instead.
  */
 import { z } from "zod";
-import {
-  WATER_LITERS_PER_OIL_LITER,
-  allowedNumbers,
-  deliveryMessage,
-  summaryMessage,
-  usesOnlyFacts,
-  type DeliveryFacts,
-  type SummaryFacts,
-} from "./impact";
+import { WATER_LITERS_PER_OIL_LITER, allowedNumbers, deliveryMessage, usesOnlyFacts, type DeliveryFacts } from "./impact";
 
-const wasteSchema = z.enum(["pilas", "electronicos", "focos", "aceite"]);
-const count = z.number().min(0).max(100_000);
-
-export const narrativeRequestSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("delivery"),
-    waste: wasteSchema,
-    amount: z.object({ value: z.number().positive().max(200), unit: z.enum(["litros", "unidades"]) }),
-    hazardous: z.boolean(),
-    barrio: z.string().trim().min(1).max(60),
-  }),
-  z.object({
-    kind: z.literal("summary"),
-    deliveries: count,
-    oilLiters: count,
-    pilas: count,
-    electronicos: count,
-    focos: count,
-    hazardousReported: count,
-  }),
-]);
+export const narrativeRequestSchema = z.object({
+  waste: z.enum(["pilas", "electronicos", "focos", "aceite"]),
+  amount: z.object({ value: z.number().positive().max(200), unit: z.enum(["litros", "unidades"]) }),
+  hazardous: z.boolean(),
+  barrio: z.string().trim().min(1).max(60),
+  /** "antes": the citizen is about to deliver; "despues": the waste was already handed over. */
+  moment: z.enum(["antes", "despues"]),
+});
 export type NarrativeRequest = z.infer<typeof narrativeRequestSchema>;
 
 export type Narrative = { message: string; source: "gemini" | "plantilla" };
 
 /** The facts the message is built from. Water is always recomputed here, never trusted. */
-export function factsOf(request: NarrativeRequest): DeliveryFacts | SummaryFacts {
-  if (request.kind === "delivery") {
-    const { waste, amount, hazardous, barrio } = request;
-    return { waste, amount, hazardous, barrio, waterLiters: waste === "aceite" ? Math.round(amount.value * WATER_LITERS_PER_OIL_LITER) : 0 };
-  }
-  const { deliveries, oilLiters, pilas, electronicos, focos, hazardousReported } = request;
-  return {
-    deliveries,
-    oilLiters,
-    pilas,
-    electronicos,
-    focos,
-    hazardousReported,
-    waterLiters: Math.round(oilLiters * WATER_LITERS_PER_OIL_LITER),
-  };
+export function factsOf(request: NarrativeRequest): DeliveryFacts {
+  const { waste, amount, hazardous, barrio } = request;
+  return { waste, amount, hazardous, barrio, waterLiters: waste === "aceite" ? Math.round(amount.value * WATER_LITERS_PER_OIL_LITER) : 0 };
 }
 
 export function templateNarrative(request: NarrativeRequest): Narrative {
-  const facts = factsOf(request);
-  const message = request.kind === "delivery" ? deliveryMessage(facts as DeliveryFacts) : summaryMessage(facts as SummaryFacts);
-  return { message, source: "plantilla" };
+  return { message: deliveryMessage(factsOf(request)), source: "plantilla" };
 }
 
-export const NARRATIVE_SYSTEM = `Eres la voz de Ponte Pilas, un servicio ciudadano de residuos especiales en Santa Cruz de la Sierra, Bolivia.
-Recibes cifras YA CALCULADAS sobre lo que entregó un vecino. Escribe un mensaje de impacto en español sencillo, cálido y local.
+export const NARRATIVE_SYSTEM = `Eres el asistente de Ponte Pilas, un servicio ciudadano de residuos especiales en Santa Cruz de la Sierra, Bolivia.
+Recibes cifras YA CALCULADAS sobre un residuo de un vecino. Escribe un mensaje breve sobre el impacto real y local de entregarlo bien, en español sencillo y cálido.
 Reglas:
 - Máximo 2 frases y 280 caracteres. Habla de tú.
+- Si el momento es "antes", el vecino todavía no lo entregó: cuéntale lo que su entrega puede evitar. Si es "despues", ya lo entregó: agradécele y cuéntale lo que evitó.
 - Usa SOLO las cifras recibidas, tal cual. No inventes, no redondees ni calcules cifras nuevas. Puedes no usar alguna.
 - Escribe los miles con punto y los decimales con coma (1.500 litros, 1,5 L).
 - Usa referencias de Santa Cruz cuando encajen: los acuíferos que dan agua a la ciudad, el río Piraí, los canales de drenaje, el barrio indicado.
@@ -88,12 +55,10 @@ export function checkNarrative(output: unknown, request: NarrativeRequest): stri
   if (!parsed.success) return null;
   const { message } = parsed.data;
   if (FORBIDDEN.test(message)) return null;
-  if (!usesOnlyFacts(message, allowedNumbers(factsOf(request) as Record<string, unknown>))) return null;
+  if (!usesOnlyFacts(message, allowedNumbers(factsOf(request)))) return null;
   return message;
 }
 
 export function narrativePrompt(request: NarrativeRequest): string {
-  const facts = factsOf(request);
-  const label = request.kind === "delivery" ? "Una entrega confirmada" : "Resumen de todas las entregas confirmadas del vecino";
-  return `${label}. Cifras (JSON): ${JSON.stringify(facts)}\nMensaje de referencia (puedes mejorarlo): ${templateNarrative(request).message}`;
+  return `Momento: ${request.moment}. Cifras (JSON): ${JSON.stringify(factsOf(request))}\nMensaje de referencia (puedes mejorarlo): ${templateNarrative(request).message}`;
 }

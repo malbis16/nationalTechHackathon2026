@@ -43,8 +43,8 @@ import {
   type NewDelivery,
 } from "./tracking";
 import { AssistantPanel, type DeliveryPrefill } from "./assistant-panel";
-import { impactOf } from "./impact";
-import { DeliveryImpactNote, IconSprout, ImpactHomeCard, ImpactView } from "./impact-view";
+import { impactOf, wasteKeyOf } from "./impact";
+import { DeliveryImpactBubble, ImpactBubble, upcomingImpact } from "./impact-bubble";
 import { directionsUrl, distanceKm, formatDistance, isNearSantaCruz, mapPinUrl, sortByDistance, type LatLng } from "./geo";
 
 /* Leaflet needs the browser: the maps load on the client only. */
@@ -92,7 +92,7 @@ function DirectionsLink({ to, className = "" }: { to: LatLng; className?: string
 ====================================================================== */
 const STORAGE_KEY = "ponte_pilas_scz_v1";
 
-type View = "home" | "map" | "deliveries" | "impact" | "settings";
+type View = "home" | "map" | "deliveries" | "settings";
 type User = { name: string; ci: string; avatarType: "preset" | "custom"; avatarValue: string };
 
 const DEFAULT_USER: User = { name: "", ci: "", avatarType: "preset", avatarValue: "av-pila" };
@@ -196,7 +196,6 @@ const DESKTOP_NAV: { view: View; label: string }[] = [
   { view: "home", label: "Inicio" },
   { view: "map", label: "Puntos" },
   { view: "deliveries", label: "Mis entregas" },
-  { view: "impact", label: "Mi impacto" },
   { view: "settings", label: "Configuración" },
 ];
 const drawerItemClass = (active: boolean) =>
@@ -297,6 +296,7 @@ type SheetSuccess = {
   quantity: string;
   modeSummary: ReactNode;
   isHazardous: boolean;
+  barrio: string;
 };
 
 type Toast = { id: number; message: string; visible: boolean };
@@ -379,7 +379,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
     const next = deliveries.map((d) => (d.code === updated.code ? updated : d));
     updateDeliveries(next);
     showToast(`Demo: ${delivery.code} pasó a "${STATUS_LABEL[updated.status]}"`);
-    if (!impactOf(delivery) && impactOf(updated)) showToast("Entrega confirmada: mira su impacto aquí y en \"Mi impacto\"");
+    if (!impactOf(delivery) && impactOf(updated)) showToast("Entrega confirmada: el asistente te cuenta lo que lograste");
   };
   const cancelTracked = (delivery: Delivery) => {
     replaceDelivery(cancelDelivery(delivery, new Date()));
@@ -719,8 +719,6 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                   Preguntar al asistente
                 </button>
               </div>
-
-              <ImpactHomeCard deliveries={deliveries} onOpen={() => navigateTo("impact")} />
 
               <TrackingSearch onTrack={trackCode} onOpenList={() => navigateTo("deliveries")} />
 
@@ -1093,19 +1091,6 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
             />
           )}
 
-          {/* 3C. IMPACT */}
-          {currentView === "impact" && (
-            <ImpactView
-              deliveries={deliveries}
-              onOpenDelivery={(code) => {
-                setSelectedCode(code);
-                navigateTo("deliveries");
-              }}
-              onNewDelivery={() => openPointSheet(null)}
-              onRemoveExamples={removeExamples}
-            />
-          )}
-
           {/* 3B. SETTINGS */}
           {currentView === "settings" && (
             <section id="view-settings" className="view-section mx-auto w-full max-w-2xl px-4 md:px-6 pt-5 md:pt-8 pb-24 md:pb-12 space-y-5">
@@ -1257,7 +1242,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
         {/* BOTTOM TAB BAR */}
         <nav
           aria-label="Navegación rápida"
-          className="md:hidden sticky bottom-0 z-20 bg-[#ffffff]/95 dark:bg-[#162b1a]/95 backdrop-blur-md border-t border-[#e2e8d8] dark:border-[#244029] px-2 py-1.5 grid grid-cols-5 gap-0.5"
+          className="md:hidden sticky bottom-0 z-20 bg-[#ffffff]/95 dark:bg-[#162b1a]/95 backdrop-blur-md border-t border-[#e2e8d8] dark:border-[#244029] px-3 py-1.5 grid grid-cols-4 gap-1"
         >
           <button type="button" onClick={() => navigateTo("home")} className={navBtnClass(currentView === "home")}>
             <IconHome className="w-5 h-5" />
@@ -1275,10 +1260,6 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
             <IconTrack className="w-5 h-5" />
             <span>Entregas</span>
           </button>
-          <button type="button" onClick={() => navigateTo("impact")} className={navBtnClass(currentView === "impact")}>
-            <IconSprout className="w-5 h-5" />
-            <span>Impacto</span>
-          </button>
           <button
             type="button"
             onClick={() => {
@@ -1288,7 +1269,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
             className={navBtnClass(currentView === "settings")}
           >
             <IconGear className="w-5 h-5" />
-            <span>Ajustes</span>
+            <span>Configuración</span>
           </button>
         </nav>
 
@@ -1344,10 +1325,6 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                   <button type="button" onClick={() => goFromDrawer("deliveries")} className={drawerItemClass(currentView === "deliveries")}>
                     <IconTrack className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
                     <span>Mis entregas</span>
-                  </button>
-                  <button type="button" onClick={() => goFromDrawer("impact")} className={drawerItemClass(currentView === "impact")}>
-                    <IconSprout className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" />
-                    <span>Mi impacto</span>
                   </button>
                   <button type="button" onClick={openAssistant} className={drawerItemClass(false)}>
                     <svg className="w-5 h-5 text-[#265820] dark:text-[#d7f36f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -1437,6 +1414,7 @@ export function PontePilasApp({ initialTrackingCode }: { initialTrackingCode?: s
                         quantity: delivery.quantity,
                         modeSummary,
                         isHazardous: delivery.hazardous,
+                        barrio: delivery.barrio,
                       });
                     }}
                   />
@@ -1907,6 +1885,15 @@ function SheetSuccessView({
           <p className="text-[#d95d1e] font-extrabold pt-1">Incluye alerta de Residuo Peligroso (batería con daño/fuga).</p>
         )}
       </div>
+      {(() => {
+        const waste = wasteKeyOf(success.wasteType);
+        return waste ? (
+          <ImpactBubble
+            title="Cuando lo entregues"
+            request={upcomingImpact(waste, success.quantity, success.isHazardous, success.barrio)}
+          />
+        ) : null;
+      })()}
       <p className="text-[11px] text-[#3d5943] dark:text-[#b8ccb9]">
         Guarda este código: con él sigues tu entrega en &quot;Mis entregas&quot; y lo muestras al entregar.
       </p>
@@ -2296,7 +2283,7 @@ function DeliveryDetail({
         )}
       </ol>
 
-      <DeliveryImpactNote delivery={d} />
+      <DeliveryImpactBubble delivery={d} />
 
       {/* Details */}
       <dl className="grid gap-x-4 gap-y-2 text-xs sm:grid-cols-2 p-4 rounded-2xl bg-[#fafbf7] dark:bg-[#0f1f12] border border-[#e2e8d8] dark:border-[#244029]">

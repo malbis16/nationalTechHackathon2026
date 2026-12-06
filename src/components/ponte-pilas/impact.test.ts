@@ -6,12 +6,10 @@ import {
   formatNumber,
   impactOf,
   parseAmount,
-  summarize,
-  summaryMessage,
   usesOnlyFacts,
 } from "./impact";
 import { checkNarrative, templateNarrative } from "./impact-narrative";
-import { createDelivery, demoDeliveries, simulateNextStep, type Delivery, type NewDelivery } from "./tracking";
+import { createDelivery, simulateNextStep, type Delivery, type NewDelivery } from "./tracking";
 
 const NOW = new Date("2026-12-05T15:00:00Z");
 
@@ -81,18 +79,6 @@ describe("impact of a delivery", () => {
   });
 });
 
-describe("summary", () => {
-  it("adds up the demo deliveries and flags them as examples", () => {
-    const summary = summarize(demoDeliveries(NOW));
-    // PP-DEMA23 is only scheduled: it does not count yet.
-    expect(summary.deliveries).toBe(2);
-    expect(summary.demoDeliveries).toBe(2);
-    expect(summary.oilLiters).toBe(3);
-    expect(summary.waterLiters).toBe(3000);
-    expect(summary.electronicos).toBe(3);
-  });
-});
-
 describe("messages", () => {
   it("formats numbers the Bolivian way", () => {
     expect(formatNumber(1500)).toBe("1.500");
@@ -105,12 +91,7 @@ describe("messages", () => {
     expect(text).toContain("1.500 litros de agua");
     const battery = deliveryMessage({ waste: "pilas", amount: { value: 1, unit: "unidades" }, hazardous: true, barrio: "Centro", waterLiters: 0 });
     expect(battery).toContain("dañada");
-  });
-
-  it("summarizes, or invites to start", () => {
-    const base = { deliveries: 0, oilLiters: 0, waterLiters: 0, pilas: 0, electronicos: 0, focos: 0, hazardousReported: 0 };
-    expect(summaryMessage(base)).toContain("Todavía");
-    expect(summaryMessage({ ...base, deliveries: 2, oilLiters: 2, waterLiters: 2000, pilas: 5 })).toContain("2.000 litros");
+    expect(battery).toContain("1 pila o batería");
   });
 
   it("rejects AI text with numbers that are not in the facts", () => {
@@ -123,11 +104,11 @@ describe("messages", () => {
 
 describe("AI narrative checks", () => {
   const request = {
-    kind: "delivery" as const,
     waste: "aceite" as const,
     amount: { value: 2, unit: "litros" as const },
     hazardous: false,
     barrio: "Plan 3000",
+    moment: "despues" as const,
   };
 
   it("recomputes the water on the server", () => {

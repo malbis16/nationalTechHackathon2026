@@ -10,6 +10,7 @@ import {
   type AssistantResult,
 } from "./assistant";
 import { APP_DATA } from "./data";
+import { ImpactBubble, upcomingImpact } from "./impact-bubble";
 import { directionsUrl, distanceKm, formatDistance, type LatLng } from "./geo";
 
 type Photo = { mimeType: "image/jpeg"; data: string; preview: string };
@@ -231,6 +232,10 @@ export function AssistantPanel({
               </li>
             ))}
           </ul>
+
+          {waste && (
+            <ImpactBubble title="Si lo entregas bien" request={upcomingImpact(waste, text, result.hazardous, "tu barrio")} />
+          )}
 
           {points.length > 0 ? (
             <div className="space-y-2">

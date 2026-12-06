@@ -162,6 +162,8 @@ export const EN: Record<string, string> = {
   "Electrónicos": "Electronics",
   "Focos": "Bulbs",
   "Aceite usado": "Used oil",
+  "Puntos de ejemplo para la demostración: no son puntos oficiales.": "Example points for the demo: they are not official points.",
+  "Puntos de ejemplo, no oficiales": "Example points, not official",
   "No hay puntos con ese filtro.": "No points match that filter.",
   "Horario: {hours}": "Hours: {hours}",
   "Ir al punto / Más info": "Go to the point / More info",

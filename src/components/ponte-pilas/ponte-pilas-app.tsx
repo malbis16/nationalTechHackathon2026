@@ -962,7 +962,10 @@ function App({ initialTrackingCode }: { initialTrackingCode?: string }) {
                   <>
                     {homeFilter === "all" && (
                       <div className="pt-2 flex items-center justify-between">
-                        <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#3d5943] dark:text-[#b8ccb9]">{tr("Puntos de Acopio Hoy")}</h2>
+                        <div>
+                          <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#3d5943] dark:text-[#b8ccb9]">{tr("Puntos de Acopio Hoy")}</h2>
+                          <p className="text-[11px] font-semibold text-[#3d5943] dark:text-[#b8ccb9]">{tr("Puntos de ejemplo, no oficiales")}</p>
+                        </div>
                         <button
                           type="button"
                           onClick={() => navigateTo("map")}
@@ -1043,6 +1046,7 @@ function App({ initialTrackingCode }: { initialTrackingCode?: string }) {
                   <div className="min-w-0">
                     <h1 className="text-lg md:text-2xl font-extrabold text-[#14301a] dark:text-[#f2f7f0]">Puntos Ponte Pilas</h1>
                     <p className="text-xs text-[#3d5943] dark:text-[#b8ccb9]">{tr("Toca un marcador para ver el punto y cómo llegar")}</p>
+                    <p className="text-[11px] font-semibold text-[#3d5943] dark:text-[#b8ccb9]">{tr("Puntos de ejemplo para la demostración: no son puntos oficiales.")}</p>
                   </div>
                   <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2">
                   <button

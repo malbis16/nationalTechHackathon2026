@@ -7,7 +7,7 @@ Las cifras de la IA vienen de la [evaluación del asistente](EVALUACION-IA.md).
 
 | Dato | Fuente | Cómo se muestra |
 |---|---|---|
-| Puntos de acopio y campañas | Datos **de ejemplo** creados por el equipo, con ubicaciones aproximadas en barrios reales de Santa Cruz. No son puntos oficiales. | Los afiches dicen "Ejemplo". Falta marcar también los puntos como "de ejemplo" en el mapa. |
+| Puntos de acopio y campañas | Datos **de ejemplo** creados por el equipo, con ubicaciones aproximadas en barrios reales de Santa Cruz. No son puntos oficiales. | Los afiches dicen "Ejemplo" y el mapa y el inicio aclaran que los puntos son de ejemplo, no oficiales. |
 | Entregas de demostración | Ficticias ("Vecina de ejemplo", CI 0000000 SC). | Llevan la etiqueta "Ejemplo". El interruptor "Datos simulados" las muestra u oculta y "Reiniciar" las restablece. |
 | Mapa | OpenStreetMap (licencia ODbL). | Con la atribución visible en el mapa. |
 | Factores de impacto | Referencias usadas en campañas ambientales (por ejemplo, 1 L de aceite puede contaminar hasta 1.000 L de agua). | Siempre como "cifras referenciales", nunca como medición. |

@@ -33,8 +33,8 @@ export type CollectionPoint = {
   status: "open" | "closed";
   statusText: string;
   wastes: WasteKey[];
-  /** Position on the illustrated ring map (viewBox 440×500). */
-  coords: { x: number; y: number };
+  /** Approximate location in Santa Cruz de la Sierra (example points, not official ones). */
+  location: { lat: number; lng: number };
 };
 
 export const WASTE_META: Record<WasteKey, { label: string; short: string; svg: string }> = {
@@ -117,7 +117,7 @@ export const APP_DATA: { campaigns: Campaign[]; points: CollectionPoint[] } = {
       status: 'open',
       statusText: 'Abierto ahora',
       wastes: ['pilas', 'electronicos', 'focos', 'aceite'],
-      coords: { x: 132, y: 108 }
+      location: { lat: -17.7598, lng: -63.1972 }
     },
     {
       id: 'pt-centro',
@@ -129,7 +129,7 @@ export const APP_DATA: { campaigns: Campaign[]; points: CollectionPoint[] } = {
       status: 'open',
       statusText: 'Abierto ahora',
       wastes: ['pilas', 'electronicos', 'focos'],
-      coords: { x: 215, y: 235 }
+      location: { lat: -17.7834, lng: -63.1821 }
     },
     {
       id: 'pt-plan3000',
@@ -141,7 +141,7 @@ export const APP_DATA: { campaigns: Campaign[]; points: CollectionPoint[] } = {
       status: 'open',
       statusText: 'Abierto ahora',
       wastes: ['pilas', 'electronicos', 'aceite'],
-      coords: { x: 295, y: 428 }
+      location: { lat: -17.8050, lng: -63.1190 }
     },
     {
       id: 'pt-pampa',
@@ -153,7 +153,7 @@ export const APP_DATA: { campaigns: Campaign[]; points: CollectionPoint[] } = {
       status: 'open',
       statusText: 'Abierto ahora',
       wastes: ['pilas', 'focos', 'aceite'],
-      coords: { x: 375, y: 198 }
+      location: { lat: -17.7700, lng: -63.1080 }
     },
     {
       id: 'pt-villa1mayo',
@@ -165,7 +165,7 @@ export const APP_DATA: { campaigns: Campaign[]; points: CollectionPoint[] } = {
       status: 'closed',
       statusText: 'Cerrado hoy (abre lunes)',
       wastes: ['pilas', 'electronicos'],
-      coords: { x: 356, y: 325 }
+      location: { lat: -17.7565, lng: -63.1420 }
     }
   ]
 };

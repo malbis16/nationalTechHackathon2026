@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:06,600
+Ponte Pilas: acopio de residuos especiales en Santa Cruz, en la web y en el celular.
+
+2
+00:00:07,000 --> 00:00:12,400
+Describe el residuo y el asistente lo identifica.
+
+3
+00:00:12,500 --> 00:00:17,900
+Si es peligroso, da indicaciones de seguridad y muestra el impacto de entregarlo bien.
+
+4
+00:00:18,000 --> 00:00:24,900
+Registra la entrega en el punto sugerido, con aviso de residuo peligroso.
+
+5
+00:00:25,000 --> 00:00:29,400
+Recibes un código para seguir tu entrega.
+
+6
+00:00:29,500 --> 00:00:38,900
+Mapa de puntos de acopio: horarios, estado y el más cercano a ti.
+
+7
+00:00:39,000 --> 00:00:46,400
+Sigue cada paso con tu código. En la demo, un botón simula el avance.
+
+8
+00:00:46,500 --> 00:00:49,900
+Al recibirse, el asistente te cuenta lo que lograste en Santa Cruz.
+
+9
+00:00:50,000 --> 00:00:54,900
+Todo el sistema funciona en español e inglés.
+
+10
+00:00:55,000 --> 00:01:00,000
+Ponte Pilas · Los datos del video son de ejemplo.

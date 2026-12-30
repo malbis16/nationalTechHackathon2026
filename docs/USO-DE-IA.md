@@ -8,9 +8,9 @@ ayudó a **construir** el proyecto y la IA que forma parte del **producto**.
 
 | Herramienta | Uso |
 | --- | --- |
-| **ChatGPT** (OpenAI) | Investigación sobre el problema y su contexto, y apoyo en el diseño de la experiencia y la interfaz (UX/UI). |
-| **Gemini** (Google) | Ayuda para centrar el flujo de la solución: ordenar los pasos del vecino y enfocar la propuesta. |
-| **Claude** (Anthropic, vía Claude Code) | Escritura del código y conexión a las APIs (mapa con OpenStreetMap, Gemini en el servidor). |
+| **ChatGPT** (OpenAI) | Branding del proyecto, investigación sobre el problema y su contexto, y apoyo en el diseño de la experiencia y la interfaz (UX/UI). |
+| **Gemini** (Google) | Investigación de mercado y ayuda para centrar el flujo de la solución: ordenar los pasos del vecino y enfocar la propuesta. |
+| **Claude** (Anthropic, vía Claude Code) | Escritura de la mayor parte del código y conexión a las APIs (mapa con OpenStreetMap, Gemini en el servidor). |
 
 **Supervisión humana**
 - Las decisiones del producto fueron del equipo:

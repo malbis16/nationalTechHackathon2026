@@ -1,5 +1,7 @@
 # Equipo y aportes — Ponte Pilas
 
+🏆 **Primer lugar de la ronda nacional — NationalTech 2026 (Bolivia)**
+
 | Integrante | Aportes |
 | --- | --- |
 | **Mijael** | Desarrollo del sistema, parte inicial de la idea, gestión de versiones (repositorio y ramas en Git/GitHub) y video demo. |

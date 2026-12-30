@@ -4,6 +4,8 @@ Registro de los cambios del proyecto, en orden, con el motivo de cada decisión.
 Proyecto presentado al hackathon NationalTech 2026 (Santa Cruz de la Sierra, Bolivia).
 El trabajo se hizo entre el 5 y el 6 de diciembre de 2026.
 
+🏆 **Resultado: primer lugar de la ronda nacional.**
+
 Cada entrada indica los commits donde quedó el cambio (`git show <hash>` para verlo).
 
 ---
@@ -198,10 +200,16 @@ Cada entrada indica los commits donde quedó el cambio (`git show <hash>` para v
 - El nivel gratuito permite 20 consultas al día al modelo por defecto; la primera corrida de la evaluación (49 casos) lo agotó y dejó la app sin IA por varias horas.
 - El equipo decidió no activar la facturación. Para cuidar el cupo de la demo, la evaluación con Gemini se omitió: la columna de Gemini del reporte queda pendiente y se puede completar cuando haya cupo.
 
+## 15. Resultado: primer lugar nacional
+
+**Qué pasó**
+- Ponte Pilas ganó el **primer lugar de la ronda nacional** de NationalTech 2026.
+
 ---
 
 ## Estado actual
 
+- 🏆 Primer lugar de la ronda nacional de NationalTech 2026.
 - App ciudadana web, adaptable a móvil e instalable (PWA), en español e inglés.
 - Funciones: campañas, mapa de puntos, registro de entregas y recojos con código de seguimiento, voluntariado, perfil con modo noche, asistente con IA (también sin conexión) y mensajes de impacto.
 - **IA:** Gemini en el nivel gratuito (`gemini-flash-lite-latest`), con reglas de seguridad encima y respaldo por reglas cuando falla, se agota el cupo o no hay conexión.

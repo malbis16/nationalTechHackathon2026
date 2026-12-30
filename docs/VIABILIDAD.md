@@ -1,6 +1,6 @@
 # Viabilidad y sostenibilidad — Ponte Pilas
 
-> Los campos marcados **[por definir]** los completa el equipo luego de la hackathon en caso de ganar. Los precios de Gemini se tomaron de la
+> Los campos marcados **[por definir]** los completará el equipo en la siguiente etapa, tras ganar la ronda nacional de NationalTech 2026. Los precios de Gemini se tomaron de la
 > [página oficial de precios](https://ai.google.dev/gemini-api/docs/pricing) el 6 de diciembre de 2026 y cambian
 > con frecuencia: confirmarlos antes de presentar.
 

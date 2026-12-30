@@ -1,5 +1,7 @@
 # Ponte Pilas
 
+> 🏆 **Primer lugar de la ronda nacional — NationalTech 2026 (Bolivia)**
+
 Acopio y recojo ciudadano de residuos especiales (pilas, electrónicos, focos, aceite usado)
 en Santa Cruz de la Sierra — MVP de hackathon. Web para escritorio, adaptable a móvil e
 instalable como app (PWA).
